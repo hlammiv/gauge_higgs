@@ -42,6 +42,16 @@ struct GeneralRep : Representation<N> {
   std::string repname;
   bool use_fast = false;                 // exp(i w.T_R) fast path (set by self-check; see ctor)
 
+  // ---- SU(2) single-row closed-form D^(j)(U) = S^n(U) (symmetric power) ----
+  // For N==2 single-row {2j}, GeneralRep's basis IS the orthonormal symmetric (multiset)
+  // basis, so D^(j)(U) is exactly the n-th symmetric power of the 2x2 link, built by the
+  // Wigner-D generating function in O(d^2) complex mul/add -- no expm, no tensor lift.
+  bool su2_closed = false;               // enabled for N==2, rows.size()==1
+  std::vector<int> su2_q;                // su2_q[l] = #(index 1) in basis vector l (col index)
+  std::vector<Real> su2_sqrtCl;          // sqrt(C(n,q_l)) per column
+  std::vector<Real> su2_invsqrtCr;       // 1/sqrt(C(n,r)) per row
+  std::vector<std::vector<Real>> su2_binom;  // su2_binom[p][k] = C(p,k), p=0..n
+
   // Convert SU(N) Dynkin labels [a_1..a_{N-1}] to Young row lengths.
   static std::vector<int> rows_from_dynkin(const std::vector<int>& dynkin) {
     std::vector<int> r(dynkin.size(), 0);
@@ -94,6 +104,7 @@ struct GeneralRep : Representation<N> {
   // exp(i w.T_R), w extracted from the fundamental link (homomorphism). O(d^3) vs O(N^n):
   // wins for large irreps (e.g. SU(2) spin-6 = {12}: d=13 but N^n = 2^12 = 4096).
   DMat fast_D(const Cmat<N>& U) const {
+    if (su2_closed) return su2_closed_D(U);
     GH_PROF_SCOPE(fast_D);
     AlgVec<N> w;
     { GH_PROF_SCOPE(fast_D_fund_alg);
@@ -109,6 +120,56 @@ struct GeneralRep : Representation<N> {
     }
     GH_PROF_SCOPE(fast_D_expi);
     return dmat_expi(A);
+  }
+
+  // SU(2) single-row closed form: D = S^n(U), built from the 2x2 link via the
+  // generating-function expansion in the orthonormal symmetric-tensor basis.
+  // Bit-close to rep_matrix_tensor (verified by enable_fast_if_valid's <1e-7 gate).
+  DMat su2_closed_D(const Cmat<N>& U) const {
+    GH_PROF_SCOPE(fast_D);
+    const Complex a = U(0, 0), b = U(0, 1), c = U(1, 0), dd = U(1, 1);
+    const int dloc = this->d;
+    // P0 = (a e0 + c e1)^p coefficients, P1 = (b e0 + dd e1)^q coefficients (reused buffers).
+    static thread_local std::vector<Complex> ap, cp, bp, dp, P0, P1, prod;
+    if (static_cast<int>(ap.size()) < n + 1) {
+      ap.resize(n + 1); cp.resize(n + 1); bp.resize(n + 1); dp.resize(n + 1);
+      P0.resize(n + 1); P1.resize(n + 1); prod.resize(n + 1);
+    }
+    ap[0] = Complex(1, 0); cp[0] = Complex(1, 0); bp[0] = Complex(1, 0); dp[0] = Complex(1, 0);
+    for (int k = 1; k <= n; ++k) { ap[k] = ap[k-1]*a; cp[k] = cp[k-1]*c; bp[k] = bp[k-1]*b; dp[k] = dp[k-1]*dd; }
+    DMat D(dloc, dloc);
+    for (int l = 0; l < dloc; ++l) {
+      const int q = su2_q[l], p = n - q;
+      const std::vector<Real>& bcp = su2_binom[p];
+      const std::vector<Real>& bcq = su2_binom[q];
+      for (int k = 0; k <= p; ++k) P0[k] = Complex(bcp[k], 0) * ap[p-k] * cp[k];
+      for (int k = 0; k <= q; ++k) P1[k] = Complex(bcq[k], 0) * bp[q-k] * dp[k];
+      for (int r = 0; r <= n; ++r) prod[r] = Complex(0, 0);
+      for (int i = 0; i <= p; ++i) { const Complex pi = P0[i];
+        for (int k = 0; k <= q; ++k) prod[i + k] += pi * P1[k]; }
+      const Real sCl = su2_sqrtCl[l];   // sqrt(C(n,q))
+      for (int r = 0; r < dloc; ++r) D(r, l) = prod[r] * Complex(sCl * su2_invsqrtCr[r], 0);
+    }
+    return D;
+  }
+
+  // Precompute the multiset-basis bookkeeping (q per column, binomials, norm factors)
+  // matching build_symmetric_basis's odometer ordering, so su2_closed_D matches the basis.
+  void setup_su2_closed() {
+    su2_q.assign(this->d, 0);
+    { std::vector<int> t(n, 0); int l = 0;
+      while (true) { int ones = 0; for (int x : t) ones += x; su2_q[l++] = ones;
+        int j = n - 1; while (j >= 0 && t[j] == N - 1) --j; if (j < 0) break;
+        ++t[j]; for (int k = j + 1; k < n; ++k) t[k] = t[j]; } }
+    su2_binom.assign(n + 1, {});
+    for (int p = 0; p <= n; ++p) { su2_binom[p].assign(p + 1, 1.0);
+      for (int k = 1; k <= p; ++k) su2_binom[p][k] = su2_binom[p][k-1] * (p - k + 1) / k; }
+    std::vector<Real> Cn(n + 1);  // C(n,r)
+    Cn[0] = 1.0; for (int r = 1; r <= n; ++r) Cn[r] = Cn[r-1] * (n - r + 1) / r;
+    su2_invsqrtCr.assign(this->d, 0.0);
+    for (int r = 0; r < this->d; ++r) su2_invsqrtCr[r] = 1.0 / std::sqrt(Cn[r]);
+    su2_sqrtCl.assign(this->d, 0.0);
+    for (int l = 0; l < this->d; ++l) su2_sqrtCl[l] = std::sqrt(Cn[su2_q[l]]);
   }
 
   // Per-link D^(R)(U) cache hook (pure memoization; see Representation). Only the fast
@@ -164,6 +225,22 @@ struct GeneralRep : Representation<N> {
   // is correct for ANY N; the fast path is a pure, checked speedup for large irreps.
   void enable_fast_if_valid() {
     use_fast = false;
+    // SU(2) single-row reps: the O(d^2) closed-form S^n(U) is cheaper than BOTH the tensor
+    // apply and dmat_expi for every j>=3/2, so always prefer it (gated by the same <1e-7
+    // cross-check against the tensor ground truth). This subsumes the generic heuristic below.
+    if (N == 2 && rows.size() == 1 && this->d >= 4) {
+      setup_su2_closed();
+      su2_closed = true;
+      Real worst = 0.0;
+      for (int t = 0; t < 3; ++t) {
+        AlgVec<N> v{};
+        for (int a = 0; a < n_gen<N>(); ++a) v[a] = 0.37 * std::sin(1.0 + a + 2.0 * t) + 0.11 * (t + 1);
+        const Cmat<N> Ut = expi<N>(alg_to_mat<N>(v));
+        worst = std::max(worst, fnorm(su2_closed_D(Ut) - rep_matrix_tensor(Ut)));
+      }
+      if (worst < 1e-7) { use_fast = true; return; }
+      su2_closed = false;   // fell through -> keep exact tensor path
+    }
     const double dd = static_cast<double>(this->d);
     const double expm_cost   = 24.0 * dd * dd * dd;
     const double tensor_cost = (2.0 * dd + 2.0 * n * N) * static_cast<double>(dimT);
