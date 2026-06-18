@@ -15,8 +15,10 @@ import sys, re, numpy as np
 
 def load(fn, resid_max=0.04):
     """columns: e0 A0 a1 acc_hmc resid_e meanE avg_plaq L_link [side]. Keep only well-sampled cells
-    (resid_e <= resid_max); on duplicate e (two-sided overlap) keep the smaller-resid one."""
-    best = {}                                    # e0 -> (resid, A, a1)
+    (resid_e <= resid_max); on duplicate e (two-sided overlap) keep the smaller-resid one. Returns
+    e, A, a1, meanE -- meanE is the action density the cell ACTUALLY equilibrated to (which physical
+    branch it sits on), needed to detect a branch-pinned (single-branch) construction."""
+    best = {}                                    # e0 -> (resid, A, a1, meanE)
     for ln in open(fn):
         if ln.startswith('#') or not ln.strip(): continue
         p = ln.split()
@@ -25,12 +27,14 @@ def load(fn, resid_max=0.04):
         except ValueError: continue
         if 'DRIVE_FAIL' in ln: continue
         resid = float(p[4]) if len(p) > 4 else 0.0
+        mE = float(p[5]) if len(p) > 5 else float('nan')
         if resid > resid_max: continue           # poorly-sampled cell (failed to confine)
         key = round(ee, 5)
-        if key not in best or resid < best[key][0]: best[key] = (resid, AA, aa)
+        if key not in best or resid < best[key][0]: best[key] = (resid, AA, aa, mE)
     e = np.array(sorted(best))
     A = np.array([best[k][1] for k in e]); a1 = np.array([best[k][2] for k in e])
-    return e, A, a1
+    mE = np.array([best[k][3] for k in e])
+    return e, A, a1, mE
 
 def beta_f(A, a1):
     """ln rho via trapezoid cumulative integral of a1 over A; beta_f = global-max-basin crossover."""
@@ -56,8 +60,11 @@ def beta_f(A, a1):
 def main():
     if len(sys.argv) < 2: print(__doc__); return
     fn = sys.argv[1]
-    e, A, a1 = load(fn)
+    e, A, a1, mE = load(fn)
     if len(A) < 4: print(f"only {len(A)} usable cells; need >=4"); return
+    if not (np.any(mE < 0.25) and np.any(mE > 0.35)):
+        print(f"WARNING: surviving cells span meanE [{np.nanmin(mE):.3f},{np.nanmax(mE):.3f}] -- "
+              f"single-branch (no coexistence gap sampled); beta_f BRANCH-PINNED, not a real Maxwell crossing")
     # recover kappa + n_plaq from the header for reporting
     txt = open(fn).read()
     mk = re.search(r'kappa=([\d.]+)', txt); kap = float(mk.group(1)) if mk else float('nan')
