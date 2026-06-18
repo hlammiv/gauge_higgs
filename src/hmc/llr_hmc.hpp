@@ -19,6 +19,7 @@
 // MERGE-SAFE: additive; touches nothing in the HMC engine (only sets hmc.beta around its own kicks).
 // =====================================================================================
 #include "hmc/gauge_higgs_hmc.hpp"
+#include "hmc/gauge_link_updater.hpp"  // staple, link_dSh, expi/alg_to_mat/n_gen (heatbath reuse)
 #include "action/gauge_wilson.hpp"
 #include "action/scalar_higgs.hpp"
 #include "measure/autocorr.hpp"     // tau_int / kSokalC for tau-adaptive K
@@ -34,6 +35,11 @@ struct LLRWindow {
   GaugeHiggsHMC<D, N>& hmc;
   std::uint64_t rmctr = 0;           // accept-RNG counter
   long traj_tot = 0, traj_acc = 0;   // HMC acceptance diagnostics
+  // ---- HEATBATH path (GH_LLR_HEATBATH): local SU(2) gauge update (no nmd-24 gauge MD) + scalar-only HMC.
+  bool use_heatbath = false;         // dispatch flag (set by driver from env)
+  Real hb_width = 0.30; int hb_nhit = 6;   // gauge multi-hit Metropolis proposal width / hits per link
+  Real A_run = 0.0;                  // incrementally-tracked A (gauge sweep updates it; resync per RM iter)
+  std::uint64_t gctr = 0, sctr = 0;  // RNG counters for the gauge sweep / scalar HMC
 
   explicit LLRWindow(GaugeHiggsHMC<D, N>& h) : hmc(h) {}
 
@@ -85,10 +91,16 @@ struct LLRWindow {
     return acc;
   }
 
-  // Seed: run nseed restrained trajectories to pull A toward A0 from wherever it is.
+  // Seed: run nseed trajectories to pull A toward A0 from wherever it is (heatbath or restraint path).
   void seed(Real a1, Real A0, Real lw, Real kappa, int nseed) {
     hmc.kappa = kappa;
-    for (int i = 0; i < nseed; ++i) restrained_traj(a1, A0, lw);
+    if (use_heatbath) {
+      A_run = A();                                                 // resync incremental tracker at cell start
+      for (int i = 0; i < nseed; ++i) heatbath_traj(a1, A0, lw, kappa);
+      hmc.U.reunitarize_all(); A_run = A();                        // kill accumulated drift
+    } else {
+      for (int i = 0; i < nseed; ++i) restrained_traj(a1, A0, lw);
+    }
   }
 
   // Robbins-Monro solve for a1(A0): pin <A>=A0. Step 12/(W^2 (m+1)). tau-ADAPTIVE K (item 1):
@@ -99,36 +111,131 @@ struct LLRWindow {
   // series at the (now near-converged) a1, estimate tau, then K_use = clamp(ceil(c*tau), Kfloor, Kmax)
   // for the remaining iterations. White-noise cells drop to Kfloor; back-bending cells keep ~Kmax.
   // K is the tracking window of CONTINUOUS RM -> trades variance for cost, does NOT bias the a1 fixed pt.
+  // TWO-PHASE RM (item 3): the bare 12/(W^2 (m+1)) harmonic gain decays too fast to close the gap from
+  // the far cold/hot bracket a1 at L=8 -> under-convergence (the kappa=5 beta_f outlier; resid_e does NOT
+  // catch it -- the restraint pins <A>~A0 while a1 is still off). Split into a FIND phase (slow 1/sqrt(m)
+  // decay -> fast approach from the bracket; the 12/W^2 factor is the window-variance slope-normalization
+  // = L-adaptive, so it does NOT diverge) then an AVERAGE phase (fresh 1/m' clock) returning the
+  // Polyak-Ruppert tail-AVERAGED a1 (noise reduction, free). K-adaptation (item 1) is done at the
+  // find->average boundary so tau is measured at the CONVERGED a1 (avoids the off-branch under-sampling
+  // the gate caught). Net: faster, unbiased, and de-noises beta_f.
   Real rm_solve(Real A0, Real hw, Real lw, Real a1_0, Real kappa, int Kmax, int NRM,
                 int Kfloor, bool adaptive,
                 double* acc_hmc = nullptr, double* resid = nullptr, double* meanA_out = nullptr,
                 int* Kused_out = nullptr) {
     hmc.kappa = kappa;
     const Real W = 2.0 * hw;
+    const Real g0 = 12.0 / (W * W);                               // window-variance slope normalization
+    const int n_find = std::max(1, NRM / 2);                      // FIND phase length (then AVERAGE)
     Real a1 = a1_0;
-    const int tail = std::max(1, NRM / 4);
-    const int warm = adaptive ? std::max(2, NRM / 5) : NRM;        // full-Kmax warmup before adapting
-    Real sumr = 0, sumA = 0; int nt = 0;
+    Real sumr = 0, sumA = 0, a1sum = 0; int nt = 0, a1n = 0;
     const long t0 = traj_tot, a0 = traj_acc;
     int K_use = Kmax;
-    std::vector<Real> Abuf;                                        // RM A-series (warmup) for tau
+    std::vector<Real> Abuf;                                        // FIND-phase A-series (converged-a1 tau)
     for (int m = 0; m < NRM; ++m) {
       Real s = 0;
-      for (int k = 0; k < K_use; ++k) { restrained_traj(a1, A0, lw); const Real Ak = A(); s += Ak;
-                                        if (adaptive && m < warm) Abuf.push_back(Ak); }
+      for (int k = 0; k < K_use; ++k) {
+        Real Ak;
+        if (use_heatbath) { heatbath_traj(a1, A0, lw, kappa); Ak = A_run; }
+        else              { restrained_traj(a1, A0, lw);      Ak = A(); }
+        s += Ak; if (adaptive && m < n_find) Abuf.push_back(Ak);
+      }
+      if (use_heatbath) { hmc.U.reunitarize_all(); A_run = A(); }   // resync per RM iter (kills drift)
       const Real meanA = s / K_use;
-      a1 += (12.0 / (W * W * (m + 1))) * (meanA - A0);
-      if (adaptive && m + 1 == warm) {                            // adapt K from the in-RM (on-branch) tau
+      const Real g = (m < n_find) ? g0 / std::sqrt(static_cast<Real>(m + 1))   // FIND: slow sqrt decay
+                                  : g0 / static_cast<Real>(m - n_find + 1);    // AVERAGE: fresh 1/m' clock
+      a1 += g * (meanA - A0);
+      if (adaptive && m + 1 == n_find) {                          // adapt K at the CONVERGED a1 (on-branch tau)
         const Real tau = tau_int(Abuf);
         K_use = std::max(Kfloor, std::min(Kmax, static_cast<int>(std::ceil(kSokalC * tau))));
       }
-      if (m + tail >= NRM) { sumr += (meanA - A0) * (meanA - A0); sumA += meanA; ++nt; }
+      if (m >= n_find) { a1sum += a1; ++a1n; }                    // Polyak-Ruppert tail-average of a1
+      if (m >= n_find) { sumr += (meanA - A0) * (meanA - A0); sumA += meanA; ++nt; }
     }
     if (acc_hmc) { const long dt = traj_tot - t0, da = traj_acc - a0; *acc_hmc = dt ? double(da) / double(dt) : 0.0; }
     if (resid)    *resid    = nt ? std::sqrt(sumr / nt) : 0.0;
     if (meanA_out) *meanA_out = nt ? sumA / nt : A();
     if (Kused_out) *Kused_out = K_use;
-    return a1;
+    return a1n ? a1sum / a1n : a1;                                 // tail-averaged a1
+  }
+
+  // ============================ HEATBATH PATH (GH_LLR_HEATBATH) ============================
+  // Replaces the nmd-24 gauge MD with a cheap LOCAL SU(2) gauge sweep (multi-hit Metropolis on the
+  // LLR-tilted+restrained gauge action, matter at physical kappa) + a SCALAR-ONLY HMC for phi (links
+  // fixed -> A unchanged). Reuses staple/expi/link_dSh from gauge_link_updater. A_run tracked
+  // incrementally (resynced per RM iteration). ~24x cheaper on the gauge sector (1 sweep vs 24 force
+  // evals) -> targets the ~50% gauge cost; same first-order beta_f (validated vs the restraint path).
+
+  // One LLR-tilted local gauge Metropolis sweep. Effective gauge action = a1*A + (lw/2)(A-A0)^2; per
+  // link the change is dSg = beta_eff*dA + (lw/2)dA^2, beta_eff = a1 + lw*(A_run-A0); plus the physical
+  // matter-bond change dSh = -2 kappa Re[phi_x^dag (D(Up)-D(Uo)) phi_y]. A_run updated on accept.
+  double gauge_sweep_llr(Real a1, Real A0, Real lw, std::uint64_t sweepid) {
+    long acc = 0, tot = 0;
+    for (std::int64_t s = 0; s < hmc.lat.vol; ++s)
+      for (int mu = 0; mu < D; ++mu) {
+        const Cmat<N> Sig = staple<D, N>(hmc.U, s, mu);
+        const std::int64_t y = hmc.lat.neighbor_fwd(s, mu);
+        const DVec px = hmc.phi.get(s), py = hmc.phi.get(y);
+        for (int hh = 0; hh < hb_nhit; ++hh) {
+          AlgVec<N> g{};
+          for (int a = 0; a < n_gen<N>(); ++a)
+            g[a] = hb_width * hmc.rng.gauss(Rng::key(0xB1A7, sweepid, s, mu,
+                                                     static_cast<std::uint64_t>(a) * 64 + hh));
+          const Cmat<N> Uo = hmc.U(s, mu);
+          const Cmat<N> Up = expi<N>(alg_to_mat<N>(g)) * Uo;
+          Cmat<N> dU = Up; dU -= Uo;
+          const Real dA  = -(1.0 / N) * reTrProd(dU, Sig);          // A change (beta=1, extensive)
+          const Real beff = a1 + lw * (A_run - A0);
+          const Real dSg = beff * dA + 0.5 * lw * dA * dA;          // d[a1*A + (lw/2)(A-A0)^2]
+          const Real dSh = -2.0 * hmc.kappa * (dot(px, hmc.rep->rotate(Up, py)).real()
+                                             - dot(px, hmc.rep->rotate(Uo, py)).real());
+          const Real dS = dSg + dSh;
+          const double r = hmc.rng.uniform(Rng::key(0xB1A8, sweepid, s, mu, hh));
+          if (dS <= 0.0 || r < std::exp(-dS)) { hmc.U(s, mu) = Up; A_run += dA; ++acc; }
+          ++tot;
+        }
+      }
+    return tot ? double(acc) / double(tot) : 0.0;
+  }
+
+  // Scalar-only HMC at physical kappa (links FIXED -> A invariant). Omelyan on (phi,pi) using the
+  // engine's scalar_force + geodesic drift (frozen) / linear drift. Accept on the matter dH only.
+  bool scalar_hmc(Real kappa) {
+    hmc.kappa = kappa;
+    hmc.pi.gaussian(hmc.rng, Rng::key(0xB1C0, sctr), hmc.rep->real);
+    if (hmc.frozen_phi) hmc.project_pi_tangent();
+    std::vector<Complex> phi_save = hmc.phi.data;
+    const Real Hi = hmc.pi.kinetic() + S_matter();
+    const Real lam = kOmelyanLambda, eps = hmc.tau / hmc.nmd;
+    auto kick_s = [&](Real e) {
+      if (hmc.potential) scalar_force<D, N>(hmc.phi, hmc.U, *hmc.rep, kappa, *hmc.potential, hmc.Fphi);
+      else               scalar_force<D, N>(hmc.phi, hmc.U, *hmc.rep, kappa, hmc.lambda, hmc.Fphi);
+      for (std::size_t i = 0; i < hmc.pi.data.size(); ++i) hmc.pi.data[i] += Complex(e, 0) * hmc.Fphi.data[i];
+      if (hmc.frozen_phi) hmc.project_pi_tangent();
+    };
+    auto drift_s = [&](Real e) {
+      if (hmc.frozen_phi) hmc.geodesic_drift(e);
+      else for (std::size_t i = 0; i < hmc.phi.data.size(); ++i) hmc.phi.data[i] += Complex(e, 0) * hmc.pi.data[i];
+    };
+    kick_s(lam * eps);
+    for (int i = 0; i < hmc.nmd; ++i) {
+      drift_s(0.5 * eps); kick_s((1.0 - 2.0 * lam) * eps);
+      drift_s(0.5 * eps); kick_s((i != hmc.nmd - 1 ? 2.0 * lam : lam) * eps);
+    }
+    const Real Hf = hmc.pi.kinetic() + S_matter();
+    ++sctr;
+    const double r = hmc.rng.uniform(Rng::key(0xB1C1, sctr));
+    if ((Hf - Hi) <= 0.0 || r < std::exp(-(Hf - Hi))) return true;
+    hmc.phi.data = phi_save; return false;                          // reject -> A still unchanged
+  }
+
+  // One heatbath "trajectory": a gauge sweep + a scalar-only HMC. A_run tracks the gauge sweep.
+  // acc_hmc diagnostic = the scalar-HMC acceptance (the matter-sector health metric).
+  void heatbath_traj(Real a1, Real A0, Real lw, Real kappa) {
+    hmc.kappa = kappa;
+    gauge_sweep_llr(a1, A0, lw, gctr++);
+    if (scalar_hmc(kappa)) ++traj_acc;
+    ++traj_tot;
   }
 };
 

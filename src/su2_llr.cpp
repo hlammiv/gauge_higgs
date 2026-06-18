@@ -99,6 +99,11 @@ int main(int argc, char** argv) {
   std::printf("# the unstable middle. Filter cells by small resid_e in the post-processor.\n");
 
   LLRWindow<kDim, kN> llr(hmc);
+  if (std::getenv("GH_LLR_HEATBATH")) {            // local SU(2) gauge sweep + scalar-only HMC (no gauge MD)
+    llr.use_heatbath = true;
+    std::printf("# HEATBATH path ON: local SU(2) gauge Metropolis (width=%.2f hits=%d) + scalar-only HMC\n",
+                llr.hb_width, llr.hb_nhit);
+  }
   const int nmid = ncells / 2;
   const int overlap = 2;                          // both passes penetrate the middle by this many cells
 

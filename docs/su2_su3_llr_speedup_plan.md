@@ -193,3 +193,42 @@ wall-time insurance, not a multiplier.
 
 For SU(3): build `expi<3>` (item 5) + scoped `-fcx-limited-range` first (~1.1-1.3x), then the rep-agnostic
 value-superop (item 2) carries over for free.
+
+---
+
+## MEASURED OUTCOMES (implemented + validated, 2026-06-18)
+
+Implemented and gate-validated on the SU(2)->2T LLR (`src/hmc/llr_hmc.hpp`, `src/su2_llr.cpp`):
+
+- **value-superop (item 2): ADOPTED, ~2x.** `test_valuecache` 6/6: cached==uncached to 4e-14..1.6e-10
+  (d=7..13), 64-115x kernel; ctor self-check auto-falls-back. Committed (752242c).
+- **two-phase RM (item 3) + tau-adaptive K (item 1): ADOPTED.** Gate: beta_f agrees with fixed-K=40 ref;
+  clean monotonic a1 convergence (kills the kappa=5 outlier mechanism). Modest ~1.27x combined wall;
+  primarily a correctness/convergence fix. tau measured DURING RM at the converged a1 (NOT the seed --
+  the off-branch seed tau under-samples the back-bending cells and biased beta_f; the gate caught it).
+- **per-cell flush (item 4): ADOPTED** (crash-safety + live monitoring).
+
+- **HEATBATH (NEW, NOT in the original plan -- the headline win): ~8x.** Replaces the nmd~24 gauge MD with
+  a LOCAL SU(2) gauge Metropolis sweep (LLR-tilted+restrained action, matter coupling via one rep->rotate
+  per hit) + a SCALAR-ONLY HMC for phi (links fixed -> A unchanged). Reuses staple/expi/link_dSh from
+  gauge_link_updater. Clean sequential A/B at matched args (L=6,k6): **37m57s -> 4m49s = ~7.9x**, same
+  beta_f (1.95 vs restraint 2.13, within scatter). WHY 8x not 2x: it eliminates the per-kick matter-link
+  BACK-REACTION force (the d-dim rep-algebra force on every link, every MD step -- the true dominant cost),
+  not just the gauge force. STEEPER for 2O/2I/SU(3) (matter-link force grows with d). Env GH_LLR_HEATBATH;
+  the multi-hit Metropolis is any-N so it PORTS TO SU(3) AS-IS. -> the new DEFAULT LLR sampler.
+
+- **PROFILING REALITY:** valgrind 3.22 SIGILLs on this CPU's AVX-512/FMA codegen (every -march=native /
+  -mavx2 build dies in the Casimir setup); perf is locked at perf_event_paranoid=4. The SSE2-baseline build
+  cleared the SIGILL (use it, or perf with relaxed paranoid, for future profiling). cachegrind then showed:
+  `dV_dphibar_cached` (matter force superop) is the #1 cost (33% Ir, **65% of all D1 misses**), but the
+  working set is **L2/L3-resident** (LL misses ~8K vs 4.2G D1) -> NOT memory-bandwidth bound; the contention
+  we saw was plain CPU oversubscription (so more concurrent jobs are fine).
+
+- **RANK-1 matter-force study: DEAD END (rigorous negative result).** The force `Q^(M)phi`, M=phi phi^dag,
+  Q^ = degree-(n_ch-1) polynomial in the Casimir superop. Cached = O(d^4); any Casimir-polynomial/rank-1
+  route = O(n_ch n_gen d^3) (the rank-1 structure dies after ~1 Casimir application) ~ 12x WORSE at d=7..13.
+  Single-precision also fails: a complex<float> d^2xd^2 matvec microbenchmarks 0.74-0.83x (SLOWER -- no SIMD
+  win, cache saving doesn't overcome it). So the matter force is at its O(d^4) floor, already near-optimal as
+  the cached double matvec. DO NOT chase it further -- the heatbath was the right + sufficient lever.
+
+NET (BT): ~8x (heatbath) x ~2x (value-superop) ~ **~15-16x** over the original restraint-HMC LLR, validated.
