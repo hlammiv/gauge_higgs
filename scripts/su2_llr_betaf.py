@@ -1,13 +1,19 @@
 #!/usr/bin/env python3
-"""Maxwell (equal-area) construction on an LLR a1(e) curve -> first-order beta_f.
+"""EQUAL-WEIGHT (Borgs-Kotecky) first-order beta_f from an LLR a1(e) microcanonical curve.
 
-Input: a su2_llr output file (columns: e0 A0 a1 acc_window acc_hmc resid_e avg_plaq L_link).
+Input: a su2_llr output file (columns: e0 A0 a1 acc_hmc resid_e meanE avg_plaq L_link side).
 a1(A0) = d ln rho / dA  (the microcanonical beta as a function of the extensive gauge energy A).
-The canonical weight is ln P_beta(A) = ln rho(A) - beta*A,  ln rho(A) = cumulative integral of a1 dA.
-At a 1st-order transition ln P_beta is double-peaked; beta_f = the beta where the two peaks have EQUAL
-height (equal weight) -- equivalently the Maxwell equal-area level of the back-bending a1(A) curve. We
-locate it as the beta at which the GLOBAL maximum of ln P jumps between the ordered (low-A) and the
-disordered (high-A) basin. Latent heat = the A-gap between the two coexisting peaks (-> 0 at kappa*).
+Canonical weight ln P_beta(A) = ln rho(A) - beta*A,  ln rho(A) = cumulative integral of a1 dA. At a
+1st-order transition ln P_beta is DOUBLE-peaked; beta_f = the beta where the two basins carry EQUAL
+integrated PROBABILITY (free-energy-degenerate phases), split at the ln P barrier minimum.
+
+Two guards make this honest (the old version had neither -- it located the global-argmax-flip, which is
+equal-peak-HEIGHT not equal-WEIGHT, and emitted a spurious finite beta_f even on a pure crossover):
+  * BACK-BEND GATE: a1(A) must be non-monotone (a van der Waals loop -- some beta level crossed >=3
+    times). If a1 is monotone there is NO transition; we return None instead of faking one.
+  * EQUAL-WEIGHT (not height): we integrate the two basin probabilities and bisect beta to equalise
+    them. Equal-height == equal-weight only for symmetric lobes; real lobes are asymmetric.
+Latent heat = the A-gap between the two coexisting peaks (-> 0 at kappa*).
 
   usage: su2_llr_betaf.py <llr_out_file> [--plot out.png]
 """
@@ -36,26 +42,47 @@ def load(fn, resid_max=0.04):
     mE = np.array([best[k][3] for k in e])
     return e, A, a1, mE
 
-def beta_f(A, a1):
-    """ln rho via trapezoid cumulative integral of a1 over A; beta_f = global-max-basin crossover."""
-    lnrho = np.concatenate([[0.0], np.cumsum(0.5*(a1[1:]+a1[:-1])*np.diff(A))])
-    nplaq_guess = None
-    betas = np.linspace(float(min(a1)), float(max(a1)), 4000)
-    Amid = 0.5*(A[0]+A[-1])
-    locs = np.array([A[np.argmax(lnrho - b*A)] for b in betas])
-    side = locs > Amid                             # True = disordered basin wins
-    # beta_f = where the winning basin flips from disordered (low beta) to ordered (high beta)
-    flip = np.where(side[:-1] & ~side[1:])[0]
-    if len(flip) == 0:
-        return None, lnrho, None, None
-    bi = flip[0]
-    bf = 0.5*(betas[bi]+betas[bi+1])
-    # coexisting A's at beta_f: the two peaks of lnP
-    lnP = lnrho - bf*A
-    lo = A[:np.searchsorted(A, Amid)]; hi = A[np.searchsorted(A, Amid):]
-    A1 = A[np.argmax((lnrho-bf*A)[:len(lo)])] if len(lo) else None
-    A2 = A[len(lo)+np.argmax((lnrho-bf*A)[len(lo):])] if len(hi) else None
-    return bf, lnrho, A1, A2
+def beta_f(A, a1, ngrid=4000):
+    """EQUAL-WEIGHT first-order beta_f from a back-bending a1(A)=d ln rho/dA. Returns
+    (bf, lnrho_cells, A1, A2) with A1<A2 the coexisting peaks, or (None, lnrho_cells, None, None) if
+    a1(A) is MONOTONE (crossover -- no transition; we refuse to emit a number) or no equal-weight beta
+    exists. a1 is linearly interpolated onto a dense A-grid before integrating, so the basin weights are
+    not dominated by the few measured cells. Equal-WEIGHT (basin probability), NOT equal-peak-height."""
+    A = np.asarray(A, float); a1 = np.asarray(a1, float)
+    o = np.argsort(A); A = A[o]; a1 = a1[o]
+    Ad = np.linspace(A[0], A[-1], ngrid)
+    a1d = np.interp(Ad, A, a1)
+    lnrho_d = np.concatenate([[0.0], np.cumsum(0.5*(a1d[1:]+a1d[:-1])*np.diff(Ad))])
+    lnrho_cells = np.interp(A, Ad, lnrho_d)
+    # BACK-BEND GATE: need a beta level crossed >=3 times by a1(A) (S-shape / van der Waals loop).
+    def ncross(b):
+        s = np.sign(a1d - b); s = s[s != 0]
+        return int(np.sum(s[1:] != s[:-1])) if s.size else 0
+    lo, hi = float(a1d.min()), float(a1d.max())
+    if not (hi - lo > 1e-9 and any(ncross(b) >= 3 for b in np.linspace(lo, hi, 200)[1:-1])):
+        return None, lnrho_cells, None, None        # monotone -> crossover, NOT first-order
+    # EQUAL-WEIGHT: ln P=ln rho-beta A, split at the interior barrier (ln P minimum), equalise basin
+    # probabilities. imbalance=ln(W_hi/W_lo) is monotone DECREASING in beta (higher beta favours low-A).
+    def imbalance(b):
+        lnP = lnrho_d - b*Ad
+        i = 1 + int(np.argmin(lnP[1:-1]))            # barrier = interior ln P minimum
+        m = float(lnP.max())
+        wlo = np.trapz(np.exp(lnP[:i+1] - m), Ad[:i+1])
+        whi = np.trapz(np.exp(lnP[i:]   - m), Ad[i:])
+        return np.log(whi) - np.log(wlo)
+    blo, bhi = lo, hi
+    if imbalance(blo) * imbalance(bhi) > 0:
+        return None, lnrho_cells, None, None         # no equal-weight beta in [min a1, max a1]
+    for _ in range(80):                               # bisection (imbalance>0 => beta too low)
+        bm = 0.5*(blo+bhi)
+        if imbalance(bm) > 0: blo = bm
+        else: bhi = bm
+    bf = 0.5*(blo+bhi)
+    lnP = lnrho_d - bf*Ad
+    i = 1 + int(np.argmin(lnP[1:-1]))
+    A1 = float(Ad[:i+1][np.argmax(lnP[:i+1])])
+    A2 = float(Ad[i:][np.argmax(lnP[i:])])
+    return bf, lnrho_cells, A1, A2
 
 def main():
     if len(sys.argv) < 2: print(__doc__); return
@@ -86,7 +113,7 @@ def main():
         ax[0].set_title(f'LLR a1(e), kappa={kap:.2f} (Maxwell level = beta_f)'); ax[0].legend(); ax[0].grid(alpha=.3)
         lnP = lnrho - bf*A
         ax[1].plot(A/nplaq, lnP-lnP.max(), '-o', ms=4); ax[1].set_xlabel('e'); ax[1].set_ylabel('ln P_betaf(A) (shifted)')
-        ax[1].set_title('canonical ln P at beta_f (equal-height double peak)'); ax[1].grid(alpha=.3)
+        ax[1].set_title('canonical ln P at beta_f (equal-WEIGHT double peak)'); ax[1].grid(alpha=.3)
         if A1: ax[1].axvline(A1/nplaq, ls=':', color='g');
         if A2: ax[1].axvline(A2/nplaq, ls=':', color='purple')
         plt.tight_layout(); plt.savefig(out, dpi=120); print(f"wrote {out}")
