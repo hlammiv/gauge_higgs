@@ -156,7 +156,7 @@ int main(int argc, char** argv) {
 #endif
 
   hmc.traj_count = 0; hmc.accept_count = 0;
-  Stats plaq, Lphi, Llink, poly;
+  Stats plaq, Lphi, Llink, poly, poly_abs;   // poly = signed (Z2-cancels in <.>); poly_abs = |P_fund| modulus
   // Wilson-loop accumulators wl[R][T], R,T = 0..Rmax (index 0 unused, mirrors W[R][T]).
   std::vector<std::vector<Stats>> wl(Rmax + 1, std::vector<Stats>(Rmax + 1));
 
@@ -183,7 +183,7 @@ int main(int argc, char** argv) {
     plaq.add(avg_plaquette<kDim, kN>(hmc.U));
     Lphi.add(higgs_length<kDim>(hmc.phi));
     Llink.add(link_energy<kDim, kN>(hmc.phi, hmc.U, *rep));
-    poly.add(polyakov_loop<kDim, kN>(hmc.U));
+    { const Real pl = polyakov_loop<kDim, kN>(hmc.U); poly.add(pl); poly_abs.add(std::abs(pl)); }
     for (int R = 1; R <= Rmax; ++R)
       for (int T = 1; T <= Rmax; ++T)
         wl[R][T].add(wilson_loop_fund<kDim, kN>(hmc.U, R, T));
@@ -217,6 +217,13 @@ int main(int argc, char** argv) {
   { long vol = 1; for (int d = 0; d < kDim; ++d) vol *= Lext; long Vpl = vol * kDim * (kDim - 1) / 2;
     std::printf("chi_plaq = %.6f   (V_plaq*Var(plaq), V_plaq=%ld ; Var=%.4e)\n",
                 static_cast<double>(Vpl) * plaq.var(), Vpl, plaq.var()); }
+  // Fundamental Polyakov MODULUS |P_fund| = per-config |(1/Vsp) sum_x ReTr P_x / N|: the deconfinement
+  // order parameter (the SIGNED <P> cancels by exact Z_2). Confined floor ~ O(1/sqrt(Vsp)); lift-off +
+  // a chi_P peak flags deconfinement. P1 corroborator of sigma_fund (symmetric-L caveat: not a clean
+  // finite-T order parameter -- report beneath sigma_fund). chi_P = Vsp*Var(|P|), Vsp = L^(D-1).
+  { long vsp = 1; for (int d = 0; d < kDim - 1; ++d) vsp *= Lext;
+    std::printf("P_fund_abs = %.6f +/- %.6f   chi_P = %.6f   (|P_fund| modulus deconf. order param; chi_P=Vsp*Var, Vsp=%ld)\n",
+                poly_abs.mean(), poly_abs.binned_error(16), poly_abs.susceptibility(static_cast<double>(vsp)), vsp); }
   report_string_tension(/*label=*/"", jk, in);
   return 0;
 }
