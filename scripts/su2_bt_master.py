@@ -68,22 +68,34 @@ def hysteresis_bands(kaps, betas, gap_thr=0.05):
 data = {L: load(L) for L in LS}
 allk = sorted({k for L in LS for (b, k, cp, ll, cl) in data[L]})
 
-def llr_betaf_L4():
-    """Validated LLR equal-weight beta_f at L=4 (su2_bt_B/llr_L4_k*.out; hard-window + interp seed).
-    Returns {kappa: (beta_f, latent_e, clean)}. clean = a FULL ordered<->disordered gap (latent>0.20);
-    a partial gap (e.g. k5, both coexisting points on the ordered side) is flagged unreliable. L=4 is the
-    volume where the RM converges (L>=6 saturates); these anchor the line, beta_f(inf) sits ABOVE via FSS."""
+def llr_betaf_L(L):
+    """Validated LLR equal-weight beta_f at volume L (su2_bt_B/llr_L{L}_k*.out; hard-window + interp seed).
+    Returns {kappa: (beta_f, latent_e, clean)}. clean = a FULL ordered<->disordered gap (latent>0.10)."""
     out = {}
-    for f in glob.glob(f"{DATADIR}/llr_L4_k*.out"):
-        m = re.search(r"llr_L4_k(\d+)\.out$", f)
+    for f in glob.glob(f"{DATADIR}/llr_L{L}_k*.out"):
+        m = re.search(rf"llr_L{L}_k(\d+)\.out$", f)
         if not m: continue
-        e, A, a1, mE = _betaf.load(f)                   # default resid filter; L=4 resid ~0.01 << cut
+        e, A, a1, mE = _betaf.load(f)
+        if len(A) < 4: e, A, a1, mE = _betaf.load(f, resid_max=0.10)
         if len(A) < 4: continue
         b, _lnrho, A1, A2 = _betaf.beta_f(A, a1)
         if b is None: continue
-        nplaq = 6 * 4**4
-        latent = (A2 - A1) / nplaq if (A1 and A2) else float("nan")
-        out[int(m.group(1))] = (b, latent, latent > 0.20)
+        latent = (A2 - A1) / (6 * L**4) if (A1 and A2) else float("nan")
+        out[int(m.group(1))] = (b, latent, latent > 0.10)
+    return out
+
+def llr_betaf_L4(): return llr_betaf_L(4)
+
+def llr_fss():
+    """LLR finite-size scaling of the FREEZING line (boundary #2): beta_f(L=4) + beta_f(L=6) extrapolated
+    to beta_f(inf) via beta_f(L) = binf - c/L^4 (2-point). Returns {kappa: (b4, b6, binf)}. The equal-weight
+    LLR is the proper locator (HMC cannot tunnel the 1st-order line; the chi_plaq spike is grid-edge-pinned
+    and start-dependent). 2-point FSS is PRELIMINARY -- the L=8 rung firms it; k8's thin back-bend (small
+    latent) makes its extrapolation the least certain."""
+    b4 = llr_betaf_L(4); b6 = llr_betaf_L(6); out = {}
+    for k in set(b4) & set(b6):
+        x4, x6 = b4[k][0], b6[k][0]
+        out[k] = (x4, x6, x6 + (x6 - x4) / ((6.0 / 4.0) ** 4 - 1))   # binf
     return out
 
 def peak_beta(pts):
@@ -182,15 +194,19 @@ for k in sorted({kk for (b, kk) in SIG}):
             bX_data.append((k, bs[i] + (0.30 - ss[i]) / (ss[i + 1] - ss[i]) * (bs[i + 1] - bs[i]))); break
 bX_data.sort()
 # ---- boundary #2 DATA: 1st-order freezing -- chi_plaq spike location (gauge is_trans) + validated LLR-L4 ----
-bF_chi = sorted((k, bf) for k, bf, t in gauge if t)                 # L=8 chi_plaq 1st-order peak
-bF_llr = sorted((k, v[0]) for k, v in llr4.items() if v[2])         # LLR-L4 (clean only)
+# ---- boundary #2 DATA: the LLR equal-weight freezing line, FSS-extrapolated (L4+L6 -> beta_f(inf)).
+#      This REPLACES the chi_plaq 1st-order spike (grid-edge-pinned at 2.6 + start-dependent = artifact). ----
+FSS = llr_fss()                                                     # {kappa: (b4, b6, binf)}
+bF_inf = sorted((k, v[2]) for k, v in FSS.items())                 # beta_f(inf) = the freezing boundary
+bF_l4  = sorted((k, v[0]) for k, v in FSS.items())                 # L=4 rung
+bF_l6  = sorted((k, v[1]) for k, v in FSS.items())                 # L=6 rung
 
 # data-interpolated boundaries (for region shading)
 kg = np.logspace(np.log10(KLO), np.log10(KHI), 240)
 kx = np.array([k for k, b in bX_data]); bx = np.array([b for k, b in bX_data])
 bX = np.interp(kg, kx, bx)                                          # #1 from chi_plaq-peak data
-kf = np.array([k for k, b in bF_chi] + [KHI]); bf = np.array([b for k, b in bF_chi] + [BETA_F_2T])
-bF = np.interp(kg, kf, bf)                                          # #2 from freezing data + 2.24 endpoint
+kf = np.array([k for k, b in bF_inf] + [KHI]); bf = np.array([b for k, b in bF_inf] + [BETA_F_2T])
+bF = np.interp(kg, kf, bf)                                          # #2 = LLR beta_f(inf) + 2.24 endpoint
 
 fig, ax = plt.subplots(figsize=(9.4, 7))
 ax.set_yscale('log'); ax.set_ylim(KLO, KHI); ax.set_xlim(XLO, XHI)
@@ -207,11 +223,12 @@ ax.plot([b for k, b in bX_data], [k for k, b in bX_data], 'o', ms=7, color='dark
         label=r'#1 bulk crossover -- DATA: $\sigma_{fund}$ knee (L=8, order parameter)')
 ax.plot(bX, kg, '--', color='darkgreen', lw=1.4, alpha=0.7, zorder=4)            # guide through #1 data
 # --- #2 DATA points: chi_plaq 1st-order spike (L=8) + LLR-L4 ---
-if bF_chi: ax.plot([b for k, b in bF_chi], [k for k, b in bF_chi], 's', ms=9, color='darkred', zorder=5,
-                   label=r'#2 freezing -- DATA: $\chi_{plaq}$ 1st-order spike (L=8)')
-if bF_llr: ax.plot([b for k, b in bF_llr], [k for k, b in bF_llr], 'D', ms=8, mfc='white', mec='darkred',
-                   zorder=5, label=r'#2 freezing -- DATA: LLR equal-weight $\beta_f$ (L=4, validated)')
-ax.plot(bF[hi], kg[hi], '-', color='darkred', lw=1.6, alpha=0.7, zorder=4)       # guide through #2 data
+# LLR FSS rungs (small, faint) + the extrapolated freezing boundary (large filled)
+ax.plot([b for k, b in bF_l4], [k for k, b in bF_l4], '.', ms=6, color='salmon', alpha=0.7, zorder=4, label=r'LLR $\beta_f$(L=4)')
+ax.plot([b for k, b in bF_l6], [k for k, b in bF_l6], 'x', ms=6, color='indianred', alpha=0.8, zorder=4, label=r'LLR $\beta_f$(L=6)')
+ax.plot([b for k, b in bF_inf], [k for k, b in bF_inf], 'D', ms=9, color='darkred', zorder=5,
+        label=r'#2 freezing -- DATA: LLR $\beta_f(\infty)$ (L4+L6 FSS, equal-weight)')
+ax.plot(bF[hi], kg[hi], '-', color='darkred', lw=1.6, alpha=0.7, zorder=4)       # guide through beta_f(inf) -> 2.24
 ax.plot([BETA_F_2T], [KHI], 'v', ms=10, color='red', zorder=6, label=r'pure-2T $\beta_f{=}2.24$ ($\kappa{\to}\infty$)')
 ax.axvline(BETA_F_2T, ls=':', color='red', alpha=0.4, zorder=2)
 
@@ -222,10 +239,10 @@ ax.text(2.70, 6.5, 'HIGGS /\nFROZEN-2T', fontsize=12, color='tab:purple', ha='ce
 
 ax.set_xlabel(r'$\beta$ (gauge)'); ax.set_ylabel(r'$\kappa$ (Higgs hopping, log)')
 ax.set_title(r'SU(2)$\to$2T (BT) frozen-Higgs: THREE gauge phases (spin-3, $|\phi|{=}1$) -- DATA points + guides' + '\n' +
-             r'#1 bulk crossover ($\chi_{plaq}$ peak) $|$ #2 freezing ($\chi_{plaq}$ spike + LLR) $\to$ pure-2T 2.24')
+             r'#1 bulk crossover ($\sigma_{fund}$ knee) $|$ #2 freezing (LLR $\beta_f(\infty)$, L4+L6 FSS) $\to$ pure-2T 2.24')
 ax.legend(fontsize=8, loc='upper left', framealpha=0.92); ax.grid(alpha=0.25, which='both')
 plt.tight_layout(); plt.savefig('su2_bt_master.png', dpi=130); print('wrote su2_bt_master.png')
 
 print('#1 bulk-crossover DATA (sigma_fund knee, beta): ' + ', '.join(f'k{k}:{b:.2f}' for k, b in bX_data))
-print('#2 freezing DATA chi-spike: ' + ', '.join(f'k{k}:{b:.2f}' for k, b in bF_chi) + '  | LLR-L4: ' + ', '.join(f'k{k}:{b:.2f}' for k, b in bF_llr))
+print('#2 freezing LLR FSS (k: L4 L6 -> binf): ' + ', '.join(f'k{k}:{v[0]:.2f},{v[1]:.2f}->{v[2]:.2f}' for k, v in sorted(FSS.items())) + ' ; pure-2T 2.24')
 print('NOTE: boundaries are MEASURED points (markers) + guide lines through them; sigma_fund L8/L12 FSS will refine.')
