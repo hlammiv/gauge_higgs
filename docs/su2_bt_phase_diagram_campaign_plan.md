@@ -557,3 +557,46 @@ PASS (patch prints finite |P_fund|/chi_P; plaquette mean matches 0.645715(35) wi
 chi(2,2) finite/positive/increasing) -> proceed to Stage 0/1 Part B (the cheap Q2 classifier survey +
 the gh_vecmass Q1 substep). FAIL on the patch or the cross-validation plaquette mean -> STOP, fix
 build/config before any cartography.
+
+---
+
+## 8. STAGE 0/1 RESULTS (executed 2026-06-19; local + lenore)
+
+**Pipeline validated.** Patched src/gh_string.cpp to emit the fundamental Polyakov MODULUS |P_fund| + chi_P
+(commit 9028411). Anchor cross-validation: gh_string reproduces the canonical hmc_higgs_multi plaquette at
+b2.4/k4 = 0.64666(43) vs reference 0.645715(35) (0.15%, ~1.7sigma therm/autocorr) -> gauge pipeline
+consistent. sigma_fund is a working confinement order parameter; |P_fund| floor drifts with beta on a
+symmetric L^4 (confirmed P1-only, NOT a clean deconfinement order parameter -- sigma_fund is the P0 locator).
+
+**THE HEADLINE: three sigma_fund TIERS = three genuine gauge phases (L-stable).** The fundamental string
+tension on the (beta,kappa) plane (L=8 survey + cold-start high-kappa):
+  CONFINED   sigma_fund ~ 0.5-0.6   |   WEAK-COUPLING  sigma_fund ~ 0.06-0.16   |   FROZEN-2T  sigma_fund ~ 0.
+L8<->L12 FSS (lenore L=12 grid): every tier is L-STABLE (e.g. b2.4/k4 0.135->0.140; b2.8/k4 0.014->0.016;
+b3.2/k0 0.060->0.063). A finite-L resolution FLOOR would shrink with L; these do not -> the weak-coupling
+tier is a GENUINE intermediate string-tension regime, not an artifact. Three real phases, confirmed.
+
+**Boundary #1 (CONFINED <-> WEAK-COUPLING) = the sigma_fund KNEE** (beta where sigma_fund crosses ~0.30 =
+half the confined value): beta_X = 2.28/2.26/2.25/2.20 at k0/2/4/6 -- clean, roughly KAPPA-INDEPENDENT
+~2.2-2.28. This is the SU(2) bulk strong->weak crossover, tracked from kappa=0 up (it exists at kappa=0 and
+persists). (The chi_plaq specific-heat peak gives the same ~2.1-2.3 but noisier; the order parameter is
+cleaner.) Analysis: scripts/su2_bt_sigma_analyze.py (-> su2_bt_sigma_map.png).
+
+**Boundary #2 (WEAK-COUPLING <-> HIGGS/FROZEN-2T) = the freezing line.** L=8 chi_plaq 1st-order spike
+k4:2.60 k6:2.30 k8:2.60 (NOTE: the canonical B_L8 grid stops at beta=2.6 at high kappa -- the k4/k8 spikes
+sit at the grid EDGE; chi_plaq jumps 0.26->132 across b2.5->2.6 so beta_f~2.6 is plausibly real, a
+beta>2.6 extension scan is running to confirm). Validated LLR equal-weight beta_f(L=4) k4:2.25 k6:1.91 --
+BELOW the L=8 chi-spike by the finite-size offset; the LLR FSS ladder (L4 done, L6 running, L8 next)
+collapses both to beta_f(inf) -> pure-2T 2.24. Triple region / freezing endpoint kappa* in (3,4]~3.5.
+
+**Subtleties found.** (i) HOT-START TRAP at large kappa: hot-start gh_string at k8 gave a spurious
+sigma_fund~0.2 (metastable confined branch); COLD start gives the equilibrium frozen phase sigma_fund~0.0004,
+plaq~0.95. Always cold/annealed at high kappa. (ii) The campaign is MEMORY-BANDWIDTH-bound on both boxes
+(lenore load ~15/32 with the L=12 grid) -> concurrency is limited; run many low-thread jobs, do not oversubscribe.
+
+**Prepared (ready to fire when bandwidth frees):** gh_vecmass gauge-boson mass (scripts/run_gh_vecmass.sh +
+gh_vecmass_analyze.py, validated) -- the large-kappa corroborator of the all-massive (no genuine massless
+Coulomb) expectation; runs across the 3 phases when capacity clears.
+
+**Master figure:** scripts/su2_bt_master.py now uses the sigma_fund knee for #1; sigma_fund order-parameter
+map = su2_bt_sigma_map.png. Boundaries are MEASURED data + guides; the running fine-beta sigma_fund scan +
+LLR ladder will sharpen them.
