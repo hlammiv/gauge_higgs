@@ -38,6 +38,12 @@ struct LLRWindow {
   // ---- HEATBATH path (GH_LLR_HEATBATH): local SU(2) gauge update (no nmd-24 gauge MD) + scalar-only HMC.
   bool use_heatbath = false;         // dispatch flag (set by driver from env)
   Real hb_width = 0.30; int hb_nhit = 6;   // gauge multi-hit Metropolis proposal width / hits per link
+  // HARD WINDOW (GH_LLR_HARDWIN): on the LOCAL heatbath path, replace the soft (lw/2)(A-A0)^2 restraint
+  // with the reference/U(1)-LLR HARD reflective window -- reject any per-link move leaving [A0-hw,A0+hw],
+  // in-window weight exp(-a1*dA) only (no quadratic). The soft restraint cannot confine the unstable
+  // back-bend (F''=lw-|lnrho''|<0 => saddle); the hard wall confines regardless. Soft stays the default
+  // (and the only option on the global-MD path, where dA per kick >> hw makes a hard window unusable).
+  bool hard_window = false;
   Real A_run = 0.0;                  // incrementally-tracked A (gauge sweep updates it; resync per RM iter)
   std::uint64_t gctr = 0, sctr = 0;  // RNG counters for the gauge sweep / scalar HMC
 
@@ -92,11 +98,14 @@ struct LLRWindow {
   }
 
   // Seed: run nseed trajectories to pull A toward A0 from wherever it is (heatbath or restraint path).
-  void seed(Real a1, Real A0, Real lw, Real kappa, int nseed) {
+  void seed(Real a1, Real A0, Real lw, Real hw, Real kappa, int nseed) {
     hmc.kappa = kappa;
     if (use_heatbath) {
       A_run = A();                                                 // resync incremental tracker at cell start
-      for (int i = 0; i < nseed; ++i) heatbath_traj(a1, A0, lw, kappa);
+      if (hard_window)                                            // pull A into [A0-hw,A0+hw] first (greedy)
+        for (int i = 0; i < 300 && std::abs(A_run - A0) > hw; ++i)
+          gauge_sweep_llr(a1, A0, lw, hw, /*driveIn=*/true, gctr++);
+      for (int i = 0; i < nseed; ++i) heatbath_traj(a1, A0, lw, hw, kappa);
       hmc.U.reunitarize_all(); A_run = A();                        // kill accumulated drift
     } else {
       for (int i = 0; i < nseed; ++i) restrained_traj(a1, A0, lw);
@@ -136,8 +145,8 @@ struct LLRWindow {
       Real s = 0;
       for (int k = 0; k < K_use; ++k) {
         Real Ak;
-        if (use_heatbath) { heatbath_traj(a1, A0, lw, kappa); Ak = A_run; }
-        else              { restrained_traj(a1, A0, lw);      Ak = A(); }
+        if (use_heatbath) { heatbath_traj(a1, A0, lw, hw, kappa); Ak = A_run; }
+        else              { restrained_traj(a1, A0, lw);         Ak = A(); }
         s += Ak; if (adaptive && m < n_find) Abuf.push_back(Ak);
       }
       if (use_heatbath) { hmc.U.reunitarize_all(); A_run = A(); }   // resync per RM iter (kills drift)
@@ -169,8 +178,9 @@ struct LLRWindow {
   // One LLR-tilted local gauge Metropolis sweep. Effective gauge action = a1*A + (lw/2)(A-A0)^2; per
   // link the change is dSg = beta_eff*dA + (lw/2)dA^2, beta_eff = a1 + lw*(A_run-A0); plus the physical
   // matter-bond change dSh = -2 kappa Re[phi_x^dag (D(Up)-D(Uo)) phi_y]. A_run updated on accept.
-  double gauge_sweep_llr(Real a1, Real A0, Real lw, std::uint64_t sweepid) {
+  double gauge_sweep_llr(Real a1, Real A0, Real lw, Real hw, bool driveIn, std::uint64_t sweepid) {
     long acc = 0, tot = 0;
+    const Real Alo = A0 - hw, Ahi = A0 + hw;                        // hard-window edges (if hard_window)
     for (std::int64_t s = 0; s < hmc.lat.vol; ++s)
       for (int mu = 0; mu < D; ++mu) {
         const Cmat<N> Sig = staple<D, N>(hmc.U, s, mu);
@@ -185,13 +195,34 @@ struct LLRWindow {
           const Cmat<N> Up = expi<N>(alg_to_mat<N>(g)) * Uo;
           Cmat<N> dU = Up; dU -= Uo;
           const Real dA  = -(1.0 / N) * reTrProd(dU, Sig);          // A change (beta=1, extensive)
-          const Real beff = a1 + lw * (A_run - A0);
-          const Real dSg = beff * dA + 0.5 * lw * dA * dA;          // d[a1*A + (lw/2)(A-A0)^2]
+          const Real An  = A_run + dA;
           const Real dSh = -2.0 * hmc.kappa * (dot(px, hmc.rep->rotate(Up, py)).real()
                                              - dot(px, hmc.rep->rotate(Uo, py)).real());
-          const Real dS = dSg + dSh;
           const double r = hmc.rng.uniform(Rng::key(0xB1A8, sweepid, s, mu, hh));
-          if (dS <= 0.0 || r < std::exp(-dS)) { hmc.U(s, mu) = Up; A_run += dA; ++acc; }
+          bool accept;
+          if (hard_window) {                                       // ----- HARD reflective window -----
+            const bool inbox_now = (A_run >= Alo && A_run <= Ahi);
+            const bool inbox_new = (An >= Alo && An <= Ahi);
+            if (driveIn && !inbox_now) {                           // seeding: greedy pull toward A0
+              accept = (std::abs(An - A0) < std::abs(A_run - A0));
+            } else if (inbox_new) {                               // PURE hard window: exp(-a1*dA - dSh).
+              // No soft (lw) term -- a harmonic restraint MASKS a1 (it holds <A>=A0 by force, so the RM
+              // signal <A>-A0 -> 0 regardless of whether a1 is the true microcanonical value -> a1 just
+              // echoes the seed). The wall alone defines the constrained ensemble; the RM then determines
+              // a1 PURELY from the tilt requirement <A>=A0, so it can resolve the back-bend. With a good
+              // (interpolated) seed the 12/W^2 gain is a Newton step => converges in O(few) iters.
+              const Real dS = a1 * dA + dSh;
+              accept = (dS <= 0.0 || r < std::exp(-dS));
+            } else {
+              accept = false;                                     // proposal leaves the box -> reject (wall)
+            }
+          } else {                                                // ----- SOFT harmonic restraint -----
+            const Real beff = a1 + lw * (A_run - A0);
+            const Real dSg = beff * dA + 0.5 * lw * dA * dA;       // d[a1*A + (lw/2)(A-A0)^2]
+            const Real dS = dSg + dSh;
+            accept = (dS <= 0.0 || r < std::exp(-dS));
+          }
+          if (accept) { hmc.U(s, mu) = Up; A_run = An; ++acc; }
           ++tot;
         }
       }
@@ -231,9 +262,9 @@ struct LLRWindow {
 
   // One heatbath "trajectory": a gauge sweep + a scalar-only HMC. A_run tracks the gauge sweep.
   // acc_hmc diagnostic = the scalar-HMC acceptance (the matter-sector health metric).
-  void heatbath_traj(Real a1, Real A0, Real lw, Real kappa) {
+  void heatbath_traj(Real a1, Real A0, Real lw, Real hw, Real kappa) {
     hmc.kappa = kappa;
-    gauge_sweep_llr(a1, A0, lw, gctr++);
+    gauge_sweep_llr(a1, A0, lw, hw, /*driveIn=*/false, gctr++);
     if (scalar_hmc(kappa)) ++traj_acc;
     ++traj_tot;
   }

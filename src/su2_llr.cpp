@@ -103,6 +103,11 @@ int main(int argc, char** argv) {
     llr.use_heatbath = true;
     std::printf("# HEATBATH path ON: local SU(2) gauge Metropolis (width=%.2f hits=%d) + scalar-only HMC\n",
                 llr.hb_width, llr.hb_nhit);
+    if (std::getenv("GH_LLR_HARDWIN")) {           // hard reflective A-window (confines the unstable back-bend)
+      llr.hard_window = true;
+      std::printf("# HARD WINDOW ON: reject moves leaving [A0-hw,A0+hw], in-window weight exp(-a1*dA); "
+                  "greedy driveIn seeding (replaces the soft (lw/2)(A-A0)^2 restraint)\n");
+    }
   }
   const int nmid = ncells / 2;
   const int overlap = 2;                          // both passes penetrate the middle by this many cells
@@ -113,11 +118,20 @@ int main(int argc, char** argv) {
     std::printf("%.4f %.1f %.5f %.3f %.4g %.5f %.5f %.5f %d\n",
                 r.e0, r.A0, r.a1, r.accH, r.resid / nplaq, r.meanA / nplaq, r.avgpl, r.llink, r.side);
   };
+  // Per-pass bracket a1: cold starts ABOVE beta_f (ordered branch slope ~3.0), hot BELOW (disordered ~1.8).
+  const Real a1_cold = argf(17, 3.0), a1_hot = argf(18, 1.8);
   auto run_cell = [&](int i, Real& a1g, int side) {
     const Real e0 = e_lo + i * de, A0 = e0 * nplaq;
-    llr.seed(a1g, A0, lw, kappa, nseed);
+    // HARD-WINDOW seeding: the RM signal saturates at +-hw so a1 crawls from a far bracket. Seed each cell
+    // by linear interpolation between the ordered (a1_cold) and disordered (a1_hot) branch slopes -> the
+    // gap cells start NEAR their true a1(A0) (~0.1 away, not ~0.7), so the RM converges in O(NRM) iters.
+    // Soft path keeps the threaded warm-start (its unsaturated signal already converges fast).
+    Real a1seed = a1g;
+    if (llr.hard_window && ncells > 1)
+      a1seed = a1_cold + (a1_hot - a1_cold) * (e0 - e_lo) / (e_hi - e_lo);
+    llr.seed(a1seed, A0, lw, hw, kappa, nseed);
     double accH = 0, resid = 0, meanA = 0; int Kused = 0;
-    const Real a1 = llr.rm_solve(A0, hw, lw, a1g, kappa, K, NRM, Kfloor, adaptiveK,
+    const Real a1 = llr.rm_solve(A0, hw, lw, a1seed, kappa, K, NRM, Kfloor, adaptiveK,
                                  &accH, &resid, &meanA, &Kused);   // K=Kmax; tau-adaptive in-RM (item 1)
     a1g = a1;
     Row r{e0, A0, a1, (Real)accH, (Real)resid, (Real)meanA,
@@ -126,10 +140,6 @@ int main(int argc, char** argv) {
     emit(r); std::fflush(stdout);                 // per-cell flush: crash/timeout recovery + live monitoring
   };
 
-  // Per-pass starting a1 must keep beta_eff on the correct side of beta_f so the seed does NOT nucleate
-  // the wrong phase: cold pass starts ABOVE beta_f (stays ordered), hot pass BELOW (stays disordered).
-  // 3.0/1.8 bracket beta_f for the whole BT high-kappa range (~2.1-2.6); RM then relaxes a1 to a1(e).
-  const Real a1_cold = argf(17, 3.0), a1_hot = argf(18, 1.8);
   // pass A: COLD (ordered) start, ascend e from e_lo to just past the middle
   hmc.U.cold(); hmc.phi.cold(1.0); if (frozen) hmc.normalize_phi();
   { Real a1g = a1_cold; for (int i = 0; i <= std::min(ncells - 1, nmid + overlap); ++i) run_cell(i, a1g, 0); }
