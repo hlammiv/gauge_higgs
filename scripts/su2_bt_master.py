@@ -19,7 +19,11 @@ TOPOLOGY (center-blind Higgs: spin-3 -> 2T keeps the Z_2 center => at least TWO 
 Reusable: edit DATADIR / LS / KMAX / FSS_GROW. Reads su2_bt_B/B_L{L}_b*_k*.out.
 """
 import re, glob, os, numpy as np, collections
+import importlib.util as _u
 import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
+
+_spec = _u.spec_from_file_location('betaf', os.path.join(os.path.dirname(__file__), 'su2_llr_betaf.py'))
+_betaf = _u.module_from_spec(_spec); _spec.loader.exec_module(_betaf)   # validated equal-weight beta_f
 
 DATADIR = "su2_bt_B"; BETA_F_2T = 2.24; LS = [16, 12, 8]; KMAX = 8.5
 BMIN_LINE = 1.4    # ignore the strong-coupling chi_plaq hump below this when locating the gauge peak
@@ -63,6 +67,24 @@ def hysteresis_bands(kaps, betas, gap_thr=0.05):
 
 data = {L: load(L) for L in LS}
 allk = sorted({k for L in LS for (b, k, cp, ll, cl) in data[L]})
+
+def llr_betaf_L4():
+    """Validated LLR equal-weight beta_f at L=4 (su2_bt_B/llr_L4_k*.out; hard-window + interp seed).
+    Returns {kappa: (beta_f, latent_e, clean)}. clean = a FULL ordered<->disordered gap (latent>0.20);
+    a partial gap (e.g. k5, both coexisting points on the ordered side) is flagged unreliable. L=4 is the
+    volume where the RM converges (L>=6 saturates); these anchor the line, beta_f(inf) sits ABOVE via FSS."""
+    out = {}
+    for f in glob.glob(f"{DATADIR}/llr_L4_k*.out"):
+        m = re.search(r"llr_L4_k(\d+)\.out$", f)
+        if not m: continue
+        e, A, a1, mE = _betaf.load(f)                   # default resid filter; L=4 resid ~0.01 << cut
+        if len(A) < 4: continue
+        b, _lnrho, A1, A2 = _betaf.beta_f(A, a1)
+        if b is None: continue
+        nplaq = 6 * 4**4
+        latent = (A2 - A1) / nplaq if (A1 and A2) else float("nan")
+        out[int(m.group(1))] = (b, latent, latent > 0.20)
+    return out
 
 def peak_beta(pts):
     """Locate the gauge feature in beta. A 1st-order SPIKE (max chi_plaq>1) -> its argmax location.
@@ -139,11 +161,31 @@ if band_k:
                      label='1st-order COEXISTENCE (hot/cold hysteresis loop; widens with kappa)')
     mid = [0.5*(bands[k][0]+bands[k][1]) for k in band_k]      # beta_f bracket = band midpoint
     ax.plot(mid, band_k, '--s', color='darkred', lw=2.0, ms=7, zorder=5,
-            label='beta_f bracket (band midpoint; LLR for precise value)')
+            label='L=8 hysteresis band midpoint (HMC bracket only)')
 # bridge crossover -> band at kappa*
 if cross and band_k:
     ax.plot([cross[-1][1], bands[min(band_k)][0]], [cross[-1][0], min(band_k)],
             ':', color='darkred', lw=1.2, alpha=0.6, zorder=3)
+
+# LLR equal-weight beta_f at L=4 (VALIDATED density-of-states; cross-checked vs canonical 4^4 spinodal
+# bracket + coexisting plaquettes). These are the first real beta_f values (not band midpoints). L=4 sits
+# BELOW beta_f(inf) -- arrows toward the L=8 chi-peak show the finite-size shift.
+llr4 = llr_betaf_L4()
+if llr4:
+    clean = sorted((b, k) for k, (b, lat, ok) in llr4.items() if ok)
+    susp  = [(b, k) for k, (b, lat, ok) in llr4.items() if not ok]
+    if clean:
+        ax.plot([b for b, k in clean], [k for b, k in clean], 'D-', color='black', lw=1.6, ms=8,
+                mfc='black', zorder=6, label='LLR equal-weight beta_f (L=4, VALIDATED)')
+    for b, k in susp:
+        ax.plot([b], [k], 'D', color='black', ms=8, mfc='white', mec='black', zorder=6)
+    # finite-size arrows: L=4 LLR point -> L=8 chi_plaq peak (same kappa)
+    for k, (b, lat, ok) in llr4.items():
+        b8 = peaks[8].get(k, (None,))[0]
+        if b8 and ok:
+            ax.annotate('', xy=(b8, k), xytext=(b, k),
+                        arrowprops=dict(arrowstyle='->', color='gray', lw=0.8, ls=':'), zorder=5)
+    ax.plot([], [], 'D', mfc='white', mec='black', label='LLR L=4 partial-gap (k5: unreliable, re-center window)')
 
 # matter ordering CROSSOVER line (horizontal: L_link beta-flat; dashed = crossover, chi_link has no peak)
 if matter_k is not None:
@@ -170,12 +212,14 @@ if kstar:
     ax.annotate(f"critical endpoint\nkappa*~{kstar:.0f} (crossover->1st order)", xy=(bands[min(band_k)][0], min(band_k)),
                 xytext=(1.25, min(band_k)+0.6), fontsize=7.5, color='darkred',
                 arrowprops=dict(arrowstyle='->', color='darkred', lw=0.8))
-ax.text(2.52, 3.25, "precise beta_f -> LLR\n(HMC can't tunnel this line)", fontsize=7, color='darkred', ha='center', style='italic')
+ax.text(1.55, 7.4, "LLR equal-weight beta_f VALIDATED at L=4\n(cross-checked vs canonical 4^4); gray arrows\n= finite-size shift L=4 -> L=8; beta_f(inf) via FSS",
+        fontsize=6.8, color='black', ha='center', style='italic')
 
 ax.set_ylim(-0.1, KMAX); ax.set_xlim(0.4, 3.0)
 ax.set_xlabel('beta (gauge)'); ax.set_ylabel('kappa (Higgs hopping)')
 ax.set_title('SU(2)->2T (BT) frozen-Higgs phase diagram (spin-3, |phi|=1)\n'
-             'gauge freezing crossover -> 1st-order at kappa->inf (beta_f=2.24); matter/Higgs line; no mode_zq')
+             'gauge freezing: CROSSOVER (kappa<=3) -> 1st-order (kappa>=4, kappa*~3-4) -> pure-2T 2.24; '
+             'LLR equal-weight beta_f validated (L=4)')
 ax.legend(fontsize=8, loc='upper left'); ax.grid(alpha=0.3)
 plt.tight_layout(); plt.savefig('su2_bt_master.png', dpi=130); print('wrote su2_bt_master.png')
 
