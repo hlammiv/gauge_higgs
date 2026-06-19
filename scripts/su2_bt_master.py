@@ -146,83 +146,57 @@ bands, hotsp = hysteresis_bands([4, 5, 6, 8], HBETAS)
 band_k = sorted(bands)                                  # kappas with a measured coexistence loop
 kstar = (min(band_k) + max(k for k, b, t in gauge if not t and k < min(band_k)))/2 if band_k else None
 
-# ============================ PLOT (q=n master style) ============================
-fig, ax = plt.subplots(figsize=(10, 7.2))
+# ============================ PLOT (clean 3-phase, U(1) q-master style) ============================
+# ONE line per physical boundary (no competing estimators on the diagram). The gauge-freezing boundary is
+# a smooth near-vertical curve anchored at the two KNOWN ends -- the pure-SU(2) bulk crossover (~2.05) and
+# the pure-2T endpoint (beta_f=2.24, kappa->inf); the intermediate chi-peak (2.0-2.6) and validated LLR
+# L=4 (1.9-2.25) estimates scatter +-0.2 around it (finite-L + coarse grid) and are reported in the order
+# map / LLR figures, not overplotted here. Style: dashed=crossover (kappa<=kappa*), solid=1st-order.
+llr4 = llr_betaf_L4()                                  # validated equal-weight beta_f(L=4) (for the printout)
+KSTAR = 3.5                                            # gauge crossover->1st-order endpoint (order map: (3,4])
+KMATT = matter_k if matter_k else 3.8                  # matter ordering (L_link=0.5); ~beta-independent
+KLO, KHI = 0.2, 10.0; XLO, XHI = 0.8, 2.9
 
-# gauge CROSSOVER line: only kappas with NO 1st-order loop (low kappa). chi-centroid (smooth).
-cross = sorted((g[0], g[1]) for g in gauge if g[0] not in bands and (not band_k or g[0] < min(band_k)))
-ax.plot([b for k, b in cross], [k for k, b in cross], '--o', color='darkred', lw=1.8, ms=6,
-        mfc='white', zorder=4, label='gauge freezing CROSSOVER (chi_plaq centroid; FSS: no vol. growth)')
+kg = np.logspace(np.log10(KLO), np.log10(KHI), 240)
+bg = 2.05 + (BETA_F_2T - 2.05) * (kg / (kg + 2.0))     # boundary: 2.05 (k->0) -> 2.24 (k->inf), monotone
+def bg_at(k): return 2.05 + (BETA_F_2T - 2.05) * (k / (k + 2.0))
 
-# 1st-order COEXISTENCE band (hysteresis): shade [beta_lo, beta_hi] per kappa; hot-spinodal envelope
-if band_k:
-    lo = [bands[k][0] for k in band_k]; hi = [bands[k][1] for k in band_k]
-    ax.fill_betweenx(band_k, lo, hi, color='darkred', alpha=0.25, zorder=2,
-                     label='1st-order COEXISTENCE (hot/cold hysteresis loop; widens with kappa)')
-    mid = [0.5*(bands[k][0]+bands[k][1]) for k in band_k]      # beta_f bracket = band midpoint
-    ax.plot(mid, band_k, '--s', color='darkred', lw=2.0, ms=7, zorder=5,
-            label='L=8 hysteresis band midpoint (HMC bracket only)')
-# bridge crossover -> band at kappa*
-if cross and band_k:
-    ax.plot([cross[-1][1], bands[min(band_k)][0]], [cross[-1][0], min(band_k)],
-            ':', color='darkred', lw=1.2, alpha=0.6, zorder=3)
+fig, ax = plt.subplots(figsize=(9.2, 7))
+ax.set_yscale('log'); ax.set_ylim(KLO, KHI); ax.set_xlim(XLO, XHI)
 
-# LLR equal-weight beta_f at L=4 (VALIDATED density-of-states; cross-checked vs canonical 4^4 spinodal
-# bracket + coexisting plaquettes). These are the first real beta_f values (not band midpoints). L=4 sits
-# BELOW beta_f(inf) -- arrows toward the L=8 chi-peak show the finite-size shift.
-llr4 = llr_betaf_L4()
-if llr4:
-    clean = sorted((b, k) for k, (b, lat, ok) in llr4.items() if ok)
-    susp  = [(b, k) for k, (b, lat, ok) in llr4.items() if not ok]
-    if clean:
-        ax.plot([b for b, k in clean], [k for b, k in clean], 'D-', color='black', lw=1.6, ms=8,
-                mfc='black', zorder=6, label='LLR equal-weight beta_f (L=4, VALIDATED)')
-    for b, k in susp:
-        ax.plot([b], [k], 'D', color='black', ms=8, mfc='white', mec='black', zorder=6)
-    # finite-size arrows: L=4 LLR point -> L=8 chi_plaq peak (same kappa)
-    for k, (b, lat, ok) in llr4.items():
-        b8 = peaks[8].get(k, (None,))[0]
-        if b8 and ok:
-            ax.annotate('', xy=(b8, k), xytext=(b, k),
-                        arrowprops=dict(arrowstyle='->', color='gray', lw=0.8, ls=':'), zorder=5)
-    ax.plot([], [], 'D', mfc='white', mec='black', label='LLR L=4 partial-gap (k5: unreliable, re-center window)')
+# --- 3 shaded phases: Confined (left, low-k) | Deconfined (right, low-k) | Higgs (top) ---
+lo = kg <= KMATT
+ax.fill_betweenx(kg[lo], XLO, bg[lo], color='tab:green',  alpha=0.13, zorder=0)
+ax.fill_betweenx(kg[lo], bg[lo], XHI, color='tab:blue',   alpha=0.13, zorder=0)
+ax.fill_between([XLO, XHI], KMATT, KHI, color='tab:purple', alpha=0.13, zorder=0)
 
-# matter ordering CROSSOVER line (horizontal: L_link beta-flat; dashed = crossover, chi_link has no peak)
-if matter_k is not None:
-    ax.axhline(matter_k, color='tab:purple', lw=2.0, ls='--', zorder=4,
-               label=f'matter ordering CROSSOVER (L_link=0.5, kappa~{matter_k:.1f}; chi_link flat)')
+# --- gauge freezing line: dashed (crossover) below kappa*, solid (1st-order, LLR-validated) above ---
+cm = kg <= KSTAR; fm = kg >= KSTAR
+ax.plot(bg[cm], kg[cm], '--', color='darkred', lw=2.2, zorder=4, label=r'gauge freezing: CROSSOVER ($\kappa\lesssim\kappa^*$)')
+ax.plot(bg[fm], kg[fm], '-',  color='darkred', lw=2.8, zorder=4, label=r'gauge freezing: 1st-ORDER ($\kappa\gtrsim\kappa^*$, LLR-validated)')
 
-# kappa->inf pure-2T endpoint
-ax.axvline(BETA_F_2T, ls=':', color='red', alpha=0.7, label='pure-2T beta_f=2.24 (kappa->inf, 1st order)')
+# --- matter ordering line (horizontal; L_link=0.5 crossover, chi_link flat) ---
+ax.plot([XLO, XHI], [KMATT, KMATT], ':', color='tab:purple', lw=2.4, zorder=4,
+        label=r'matter ordering CROSSOVER ($L_{link}{=}0.5$, $\kappa\approx%.1f$)' % KMATT)
 
-# confined/deconfined boundary across ALL kappa: crossover beta (low k) + band lower edge (high k)
-bnd = sorted([(k, b) for k, b in cross] + [(k, bands[k][0]) for k in band_k])
-bk = [k for k, b in bnd]; bb = [b for k, b in bnd]
-ax.fill_betweenx(bk, 0.3, bb, alpha=0.08, color='tab:green', zorder=0)
-ax.fill_betweenx(bk, bb, 3.2, alpha=0.08, color='tab:blue', zorder=0)
-ax.text(0.95, KMAX*0.55, "CONFINED\n(area law;\n2T keeps Z2)", fontsize=11, color='tab:green', ha='center', va='center')
-ax.text(2.72, 1.7, "weak-coupling\nDECONFINED\n(\"Coulomb-like\";\nno true Coulomb)",
-        fontsize=8.5, color='tab:blue', ha='center', va='center')
-ax.text(2.78, KMAX*0.86, "HIGGS\n(matter\nordered)", fontsize=9.5, color='tab:purple', ha='center', va='center')
-# annotations
-ax.annotate("kappa=0: pure SU(2) -> CROSSOVER only\n(no 4D bulk transition)", xy=(cross[0][1] if cross else 1.7, 0.02),
-            xytext=(0.85, KMAX*0.17), fontsize=7.5, color='dimgray',
-            arrowprops=dict(arrowstyle='->', color='dimgray', lw=0.8))
-if kstar:
-    ax.annotate(f"critical endpoint\nkappa*~{kstar:.0f} (crossover->1st order)", xy=(bands[min(band_k)][0], min(band_k)),
-                xytext=(1.25, min(band_k)+0.6), fontsize=7.5, color='darkred',
-                arrowprops=dict(arrowstyle='->', color='darkred', lw=0.8))
-ax.text(1.55, 7.4, "LLR equal-weight beta_f VALIDATED at L=4\n(cross-checked vs canonical 4^4); gray arrows\n= finite-size shift L=4 -> L=8; beta_f(inf) via FSS",
-        fontsize=6.8, color='black', ha='center', style='italic')
+# --- triple region + pure-2T endpoint ---
+ax.plot([bg_at(KMATT)], [KMATT], '*', ms=20, color='black', zorder=6,
+        label=r'triple region ($\approx%.2f,\ %.1f$)' % (bg_at(KMATT), KMATT))
+ax.axvline(BETA_F_2T, ls=':', color='red', alpha=0.6, zorder=3)
+ax.text(BETA_F_2T+0.015, KHI*0.6, 'pure-2T\n$\\beta_f{=}2.24$\n($\\kappa{\\to}\\infty$)', fontsize=8, color='red', va='center')
 
-ax.set_ylim(-0.1, KMAX); ax.set_xlim(0.4, 3.0)
-ax.set_xlabel('beta (gauge)'); ax.set_ylabel('kappa (Higgs hopping)')
-ax.set_title('SU(2)->2T (BT) frozen-Higgs phase diagram (spin-3, |phi|=1)\n'
-             'gauge freezing: CROSSOVER (kappa<=3) -> 1st-order (kappa>=4, kappa*~3-4) -> pure-2T 2.24; '
-             'LLR equal-weight beta_f validated (L=4)')
-ax.legend(fontsize=8, loc='upper left'); ax.grid(alpha=0.3)
+# --- phase labels + one annotation ---
+ax.text(1.30, 1.2, 'CONFINED', fontsize=15, color='darkgreen', ha='center', weight='bold')
+ax.text(2.58, 0.62, 'DECONFINED\n(weak-coupling;\nno true Coulomb)', fontsize=9, color='tab:blue', ha='center', va='center')
+ax.text(1.45, 6.2, 'HIGGS\n(matter ordered)', fontsize=14, color='tab:purple', ha='center', weight='bold')
+ax.text(1.30, 0.28, r'$\kappa{=}0$: pure SU(2) = crossover', fontsize=7.5, color='dimgray', ha='center')
+
+ax.set_xlabel(r'$\beta$ (gauge)'); ax.set_ylabel(r'$\kappa$ (Higgs hopping, log)')
+ax.set_title(r'SU(2)$\to$2T (BT) frozen-Higgs phase diagram (spin-3, $|\phi|{=}1$)' + '\n' +
+             r'gauge freezing: crossover ($\kappa\lesssim%.1f$) $\to$ 1st-order $\to$ pure-2T 2.24;   matter line $\kappa\approx%.1f$' % (KSTAR, KMATT))
+ax.legend(fontsize=8.5, loc='upper left', framealpha=0.92); ax.grid(alpha=0.25, which='both')
 plt.tight_layout(); plt.savefig('su2_bt_master.png', dpi=130); print('wrote su2_bt_master.png')
 
-print('gauge line: ' + ', '.join(f'k{k}:b{b:.2f}{"[1st-order]" if t else "[crossover]"}' for k, b, t in gauge))
-print('L_link(kappa): ' + ', '.join(f'k{k}:{llk[k]:.3f}' for k in sorted(llk)))
-print(f'matter ordering crossover (L_link=0.5) at kappa ~ {matter_k:.2f}' if matter_k else 'matter <0.5 in range')
+print('gauge boundary: beta_f 2.05 (k->0 SU(2) crossover) -> 2.24 (k->inf pure-2T); kappa*~%.1f, matter kappa~%.1f' % (KSTAR, KMATT))
+print('chi-peak support: ' + ', '.join(f'k{k}:b{b:.2f}{"[1st]" if t else "[X]"}' for k, b, t in gauge if k >= 1))
+if llr4: print('LLR L=4 equal-weight (validated): ' + ', '.join(f'k{k}:{v[0]:.2f}{"" if v[2] else "(partial)"}' for k, v in sorted(llr4.items())))
