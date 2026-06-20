@@ -159,6 +159,12 @@ int main(int argc, char** argv) {
   Stats plaq, Lphi, Llink, poly, poly_abs;   // poly = signed (Z2-cancels in <.>); poly_abs = |P_fund| modulus
   // Wilson-loop accumulators wl[R][T], R,T = 0..Rmax (index 0 unused, mirrors W[R][T]).
   std::vector<std::vector<Stats>> wl(Rmax + 1, std::vector<Stats>(Rmax + 1));
+  // Higgs-rep (spin-3) Wilson loops -> V_rep(R) SCREENING: the gauge-field weak<->Higgs discriminant.
+  // The probe rep IS the condensing rep (*rep): a static spin-3 charge is SCREENED by the condensate iff the
+  // system is Higgsed (spin-3 = lowest tetrahedral-invariant l, so it is the smallest screened rep). Screened
+  // -> perimeter law -> V_rep(R) FLAT (Higgs); unscreened -> area law -> V_rep(R) RISES (weak-coupling). The
+  // FUNDAMENTAL (half-integer, center-protected) is NEVER screened -> it owns boundary #1, blind to this one.
+  std::vector<std::vector<Stats>> wlR(Rmax + 1, std::vector<Stats>(Rmax + 1));
 
   // Blocked jackknife: aim for ~>=20 blocks; each block averages n_block
   // consecutive measurement trajectories into one full W[R][T] grid sample.
@@ -185,8 +191,10 @@ int main(int argc, char** argv) {
     Llink.add(link_energy<kDim, kN>(hmc.phi, hmc.U, *rep));
     { const Real pl = polyakov_loop<kDim, kN>(hmc.U); poly.add(pl); poly_abs.add(std::abs(pl)); }
     for (int R = 1; R <= Rmax; ++R)
-      for (int T = 1; T <= Rmax; ++T)
+      for (int T = 1; T <= Rmax; ++T) {
         wl[R][T].add(wilson_loop_fund<kDim, kN>(hmc.U, R, T));
+        wlR[R][T].add(wilson_loop_spin3_su2<kDim>(hmc.U, R, T));       // Higgs-rep screening (fast Chebyshev)
+      }
     // accumulate this trajectory into the current block
     for (int R = 1; R <= Rmax; ++R)
       for (int T = 1; T <= Rmax; ++T)
@@ -231,5 +239,18 @@ int main(int argc, char** argv) {
     std::printf("P_fund_abs = %.6f +/- %.6f   chi_P = %.6f   (|P_fund| modulus deconf. order param; chi_P=Vsp*Var, Vsp=%ld)\n",
                 poly_abs.mean(), poly_abs.binned_error(16), poly_abs.susceptibility(static_cast<double>(vsp)), vsp); }
   report_string_tension(/*label=*/"", jk, in);
+
+  // ---- V(R) SCREENING grids: emit the FULL W[R][T] for the fundamental (boundary #1 cross-check) AND the
+  //      Higgs-rep spin-3 (boundary #2 = weak<->Higgs). Post-processor (scripts/su2_vr_screening.py) fits
+  //      V(R) from the T-decay + Cornell c+sigma*R-alpha/R; the spin-3 V(R) is FLAT (screened) in Higgs,
+  //      RISES (unscreened) in weak-coupling. This is the U(1) V(R)-port -- the gauge-field discriminant
+  //      that sigma_fund/Creutz (=0 in both deconfined phases) is blind to.
+  std::printf("# Wilson grids R,T=1..%d  (Wfund=fundamental, Wrep=Higgs-rep spin-3 screening probe)\n", Rmax);
+  for (int R = 1; R <= Rmax; ++R)
+    for (int T = 1; T <= Rmax; ++T)
+      std::printf("Wfund %d %d %.8e %.3e\n", R, T, wl[R][T].mean(), wl[R][T].binned_error(16));
+  for (int R = 1; R <= Rmax; ++R)
+    for (int T = 1; T <= Rmax; ++T)
+      std::printf("Wrep %d %d %.8e %.3e\n", R, T, wlR[R][T].mean(), wlR[R][T].binned_error(16));
   return 0;
 }

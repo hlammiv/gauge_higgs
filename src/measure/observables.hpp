@@ -80,6 +80,25 @@ Real wilson_loop_rep(const GaugeField<D, N>& U, const Representation<N>& rep, in
   return sum / (static_cast<Real>(count) * rep.d);
 }
 
+// FAST SU(2) spin-3 (d=7) Wilson loop via the closed-form character: for SU(2), chi_j(U) = U_{2j}(t) with
+// t = (1/2) Re Tr(U_loop) = cos(theta/2) (Chebyshev 2nd kind). For j=3, chi_3 = U_6(t) = 64t^6-80t^4+24t^2-1.
+// W_spin3 = <chi_3(loop)>/7 -- O(1) per loop (NO rep_matrix; ~same cost as wilson_loop_fund). This is the
+// weak<->Higgs SCREENING probe (spin-3 = the condensing rep): flat V(R)=screened=Higgs, rising=weak.
+template <int D>
+inline Real wilson_loop_spin3_su2(const GaugeField<D, 2>& U, int Ra, int Rb) {
+  const Lattice<D>& lat = *U.lat;
+  Real sum = 0.0; std::int64_t count = 0;
+  for (std::int64_t x = 0; x < lat.vol; ++x)
+    for (int mu = 0; mu < D; ++mu)
+      for (int nu = mu + 1; nu < D; ++nu) {
+        const Real t  = 0.5 * wilson_rect<D, 2>(U, x, mu, nu, Ra, Rb).trace().real();  // cos(theta/2)
+        const Real t2 = t * t;
+        sum += (((64.0 * t2 - 80.0) * t2 + 24.0) * t2 - 1.0) / 7.0;                    // U_6(t)/7
+        ++count;
+      }
+  return sum / static_cast<Real>(count);
+}
+
 // Polyakov loop traced in an arbitrary probe irrep R' (order parameter for the residual
 // center symmetry): < (1/d_R') Re Tr D^(R')( prod_t U_tdir ) >.
 template <int D, int N>
