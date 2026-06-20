@@ -73,7 +73,12 @@ int main(int argc, char** argv) {
   const int  nseed  = static_cast<int>(argi(14, 40));
   const Real lwfrac = argf(15, 8.0);                       // restraint stiffness s: lw = s/hw^2
   const std::uint64_t seed = static_cast<std::uint64_t>(argi(16, 1));
-  const int  Kfloor = static_cast<int>(argi(19, 8));       // tau-adaptive K floor (item 1)
+  const bool baxis = (std::getenv("GH_LLR_BAXIS") != nullptr);       // 1D-B: window matter B, scan kappa
+  const bool twod  = (std::getenv("GH_LLR_2D") != nullptr);          // 2D joint rho(A,B): A-column at fixed b0
+  const Real beta_phys = argf(17, 2.18);                             // (B-axis) FIXED physical beta
+  const Real b0_2d = argf(17, 0.72);                                 // (2D) fixed matter hopping b0 of the column
+  const Real hwBfrac = std::getenv("GH_LLR_HWB") ? std::atof(std::getenv("GH_LLR_HWB")) : 0.06;  // (2D) B half-window in b
+  const int  Kfloor = static_cast<int>(argi(baxis ? 20 : 19, 8));    // tau-adaptive K floor (item 1)
   const bool adaptiveK = (std::getenv("GH_LLR_FIXEDK") == nullptr);  // GH_LLR_FIXEDK=1 -> fixed K (gate ref)
 
   MultiInvariantPotential<kN> pot(ch, f, mu2);
@@ -84,22 +89,38 @@ int main(int argc, char** argv) {
   hmc.frozen_phi = frozen;
 
   const double nplaq = static_cast<double>(hmc.lat.n_plaq());
-  std::printf("# SU(%d)->rep=%s d=%d LLR(1D-A)  D=%d L=%d^%d kappa=%.3f mu2=%.3f%s\n",
-              kN, rep->name().c_str(), rep->d, kDim, Lext, kDim, kappa, mu2, frozen ? " [FROZEN |phi|=1]" : "");
+  const double nbond = static_cast<double>(kDim) * static_cast<double>(hmc.lat.vol);  // # matter bonds
+  const double tilenorm = baxis ? nbond : nplaq;                                      // intensive<->extensive
+  const std::string axfix = baxis ? ("beta=" + std::to_string(beta_phys))
+                                  : ("kappa=" + std::to_string(kappa));
+  std::printf("# SU(%d)->rep=%s d=%d LLR(%s)  D=%d L=%d^%d %s mu2=%.3f%s\n",
+              kN, rep->name().c_str(), rep->d, baxis ? "1D-B" : "1D-A", kDim, Lext, kDim,
+              axfix.c_str(), mu2, frozen ? " [FROZEN |phi|=1]" : "");
   const Real de = (ncells > 1) ? (e_hi - e_lo) / (ncells - 1) : 0.0;
   const Real hw_e = hwfrac * (de > 0 ? de : (e_hi - e_lo));
-  const Real hw = hw_e * nplaq;                  // cell half-width in extensive A
+  const Real hw = hw_e * tilenorm;               // cell half-width in extensive A (1D-A) or B (1D-B)
   const Real lw = lwfrac / (hw * hw);            // Gaussian restraint stiffness (lw>lnrho'' stabilizes loop)
 
-  std::printf("# n_plaq=%.0f  e in [%.3f,%.3f] ncells=%d hwfrac=%.2f lwfrac=%.1f K=%d NRM=%d tau=%.2f nmd=%d nseed=%d seed=%llu\n",
-              nplaq, e_lo, e_hi, ncells, hwfrac, lwfrac, K, NRM, tau, nmd, nseed, (unsigned long long)seed);
-  std::printf("# columns: e0  A0  a1(beta_slope)  acc_hmc  resid_e  meanE  avg_plaq  L_link  side(0=cold/ordered,1=hot/disord)\n");
+  std::printf("# n_tile=%.0f  %s in [%.3f,%.3f] ncells=%d hwfrac=%.2f lwfrac=%.1f K=%d NRM=%d tau=%.2f nmd=%d nseed=%d seed=%llu\n",
+              tilenorm, baxis ? "b" : "e", e_lo, e_hi, ncells, hwfrac, lwfrac, K, NRM, tau, nmd, nseed, (unsigned long long)seed);
+  if (baxis)
+    std::printf("# columns: b0  B0  a2(eff_kappa)  acc_matter  resid_b  meanB  avg_plaq  L_link  side(0=cold/ordered,1=hot/disord)\n");
+  else
+    std::printf("# columns: e0  A0  a1(beta_slope)  acc_hmc  resid_e  meanE  avg_plaq  L_link  side(0=cold/ordered,1=hot/disord)\n");
   std::printf("# TWO-SIDED annealing: cold pass ascends e from the ordered end, hot pass descends from the\n");
   std::printf("# disordered end; each cell seeded from its STABLE side so the restraint only interpolates\n");
   std::printf("# the unstable middle. Filter cells by small resid_e in the post-processor.\n");
 
   LLRWindow<kDim, kN> llr(hmc);
-  if (std::getenv("GH_LLR_HEATBATH")) {            // local SU(2) gauge sweep + scalar-only HMC (no gauge MD)
+  if (baxis) {                                     // 1D-B: window matter B at FIXED beta (forces heatbath+hardwin)
+    llr.baxis = true; llr.beta_phys = beta_phys;
+    llr.use_heatbath = true; llr.hard_window = true; hmc.beta = beta_phys;
+    if (const char* s = std::getenv("GH_LLR_MBSTEP")) llr.mb_step = std::atof(s);  // local-matter geodesic step
+    if (const char* s = std::getenv("GH_LLR_NMLOC"))  llr.n_mloc  = std::atoi(s);  // local-matter sweeps/traj
+    std::printf("# 1D-B PATH ON: window matter hopping B at FIXED beta=%.4f; a2 = effective kappa; gauge "
+                "rides at beta (spectator). 3b local-matter pass: mb_step0=%.3f n_mloc=%d (adaptive). "
+                "Maxwell-equal-weight(a2(b)) -> kappa_f.\n", beta_phys, llr.mb_step, llr.n_mloc);
+  } else if (std::getenv("GH_LLR_HEATBATH")) {     // local SU(2) gauge sweep + scalar-only HMC (no gauge MD)
     llr.use_heatbath = true;
     std::printf("# HEATBATH path ON: local SU(2) gauge Metropolis (width=%.2f hits=%d) + scalar-only HMC\n",
                 llr.hb_width, llr.hb_nhit);
@@ -116,7 +137,7 @@ int main(int argc, char** argv) {
   std::vector<Row> rows;
   auto emit = [&](const Row& r) {                 // SAME divided format as the sorted footer
     std::printf("%.4f %.1f %.5f %.3f %.4g %.5f %.5f %.5f %d\n",
-                r.e0, r.A0, r.a1, r.accH, r.resid / nplaq, r.meanA / nplaq, r.avgpl, r.llink, r.side);
+                r.e0, r.A0, r.a1, r.accH, r.resid / tilenorm, r.meanA / tilenorm, r.avgpl, r.llink, r.side);
   };
   // Per-pass bracket a1: cold starts ABOVE beta_f (ordered branch slope ~3.0), hot BELOW (disordered ~1.8).
   const Real a1_cold = argf(17, 3.0), a1_hot = argf(18, 1.8);
@@ -140,12 +161,66 @@ int main(int argc, char** argv) {
     emit(r); std::fflush(stdout);                 // per-cell flush: crash/timeout recovery + live monitoring
   };
 
-  // pass A: COLD (ordered) start, ascend e from e_lo to just past the middle
-  hmc.U.cold(); hmc.phi.cold(1.0); if (frozen) hmc.normalize_phi();
-  { Real a1g = a1_cold; for (int i = 0; i <= std::min(ncells - 1, nmid + overlap); ++i) run_cell(i, a1g, 0); }
-  // pass B: HOT (disordered) start, descend e from e_hi to just past the middle
-  hmc.U.hot(hmc.rng, 0.8); hmc.phi.gaussian(hmc.rng, 12345, rep->real, 0.3); if (frozen) hmc.normalize_phi();
-  { Real a1g = a1_hot; for (int i = ncells - 1; i >= std::max(0, nmid - overlap); --i) run_cell(i, a1g, 1); }
+  // 1D-B per-cell: a2 is an EFFECTIVE kappa. Bracket: ordered (high-b, frozen) end = a2_cold (large kappa),
+  // disordered (low-b) end = a2_hot (small kappa); interp the seed in b so each gap cell starts near its true
+  // a2(b). e_lo/e_hi/de are reused as the b (=L_link) tiling; tilenorm = nbond. side: 0=cold/high-b, 1=hot/low-b.
+  const Real a2_cold = argf(18, 8.0), a2_hot = argf(19, 2.0);
+  auto run_cellB = [&](int i, Real& a2g, int side) {
+    const Real b0 = e_lo + i * de, B0 = b0 * tilenorm;
+    Real a2seed = a2_hot + (a2_cold - a2_hot) * (b0 - e_lo) / (e_hi - e_lo);  // low-b->a2_hot, high-b->a2_cold
+    llr.seed(a2seed, B0, lw, hw, kappa, nseed, /*baxis=*/true);
+    double accM = 0, resid = 0, meanB = 0; int Kused = 0;
+    const Real a2 = llr.rm_solve(B0, hw, lw, a2seed, kappa, K, NRM, Kfloor, adaptiveK,
+                                 &accM, &resid, &meanB, &Kused, /*baxis=*/true);
+    a2g = a2;
+    Row r{b0, B0, a2, (Real)accM, (Real)resid, (Real)meanB,
+          avg_plaquette<kDim, kN>(hmc.U), link_energy<kDim, kN>(hmc.phi, hmc.U, *rep), side};
+    rows.push_back(r);
+    emit(r); std::fflush(stdout);
+  };
+
+  // 2D per-cell: window A at e0 (column) AND B at the fixed b0 jointly. a1 reconstructs the gauge slope
+  // dlnrho/dA at fixed B=b0 (-> equal-area beta_f), a2 the matter slope; resid_b must stay << hwB (the matter
+  // move holds the box, the test the U(1) E2-axis FAILED). a1 warm-starts per cell; a2 carries kappa forward.
+  const Real B0_2d = b0_2d * nbond, hwB_2d = hwBfrac * nbond;
+  auto run_cell2d = [&](int i, Real& a1g, Real& a2g, int side) {
+    const Real e0 = e_lo + i * de, A0 = e0 * nplaq;
+    Real a1seed = a1_cold + (a1_hot - a1_cold) * (e0 - e_lo) / (e_hi - e_lo);
+    llr.seed_2d(a1seed, a2g, A0, hw, B0_2d, hwB_2d, nseed);
+    double accM = 0, residA = 0, residB = 0, meanA = 0, meanB = 0; int Kused = 0; Real a2 = a2g;
+    const Real a1 = llr.rm_solve_2d(A0, hw, B0_2d, hwB_2d, a1seed, a2g, K, NRM, Kfloor, adaptiveK,
+                                    &a2, &accM, &residA, &residB, &meanA, &meanB, &Kused);
+    a1g = a1; a2g = a2;
+    std::printf("%.4f %.1f %.4f %.1f %.5f %.5f %.3f %.4g %.4g %.5f %.5f %.5f %d\n",
+                e0, A0, b0_2d, B0_2d, a1, a2, accM, residA / nplaq, residB / nbond,
+                meanA / nplaq, meanB / nbond, avg_plaquette<kDim, kN>(hmc.U), side);
+    std::fflush(stdout);
+  };
+
+  if (twod) {
+    std::printf("# 2D PATH ON: joint rho(A,B); A-column at FIXED b0=%.4f (B0=%.1f, hwB=+-%.3f in b); "
+                "a1=gauge tilt (->beta_f), a2=matter tilt (~kappa). resid_b must stay << hwB (matter box held).\n",
+                b0_2d, B0_2d, hwBfrac);
+    std::printf("# columns: e0 A0 b0 B0 a1 a2(eff_kappa) acc_matter resid_e resid_b meanE meanB plaq side\n");
+    hmc.U.cold(); hmc.phi.cold(1.0); if (frozen) hmc.normalize_phi();          // pass A: ordered gauge, ascend e
+    { Real a1g = a1_cold, a2g = kappa; for (int i = 0; i <= std::min(ncells - 1, nmid + overlap); ++i) run_cell2d(i, a1g, a2g, 0); }
+    hmc.U.hot(hmc.rng, 0.8); hmc.phi.gaussian(hmc.rng, 12345, rep->real, 0.3); if (frozen) hmc.normalize_phi();  // pass B: disordered, descend
+    { Real a1g = a1_hot, a2g = kappa; for (int i = ncells - 1; i >= std::max(0, nmid - overlap); --i) run_cell2d(i, a1g, a2g, 1); }
+  } else if (baxis) {
+    // pass A: COLD (phi aligned -> high B), DESCEND b from b_hi to just below the middle (seed frozen end cold)
+    hmc.U.cold(); hmc.phi.cold(1.0); if (frozen) hmc.normalize_phi();
+    { Real a2g = a2_cold; for (int i = ncells - 1; i >= std::max(0, nmid - overlap); --i) run_cellB(i, a2g, 0); }
+    // pass B: disordered-MATTER (phi gaussian -> low B), ASCEND b; gauge cold (equilibrates at beta_phys)
+    hmc.U.cold(); hmc.phi.gaussian(hmc.rng, 12345, rep->real, 0.3); if (frozen) hmc.normalize_phi();
+    { Real a2g = a2_hot; for (int i = 0; i <= std::min(ncells - 1, nmid + overlap); ++i) run_cellB(i, a2g, 1); }
+  } else {
+    // pass A: COLD (ordered) start, ascend e from e_lo to just past the middle
+    hmc.U.cold(); hmc.phi.cold(1.0); if (frozen) hmc.normalize_phi();
+    { Real a1g = a1_cold; for (int i = 0; i <= std::min(ncells - 1, nmid + overlap); ++i) run_cell(i, a1g, 0); }
+    // pass B: HOT (disordered) start, descend e from e_hi to just past the middle
+    hmc.U.hot(hmc.rng, 0.8); hmc.phi.gaussian(hmc.rng, 12345, rep->real, 0.3); if (frozen) hmc.normalize_phi();
+    { Real a1g = a1_hot; for (int i = ncells - 1; i >= std::max(0, nmid - overlap); --i) run_cell(i, a1g, 1); }
+  }
 
   std::printf("# total_trajectories=%ld  (adaptiveK=%d)\n", llr.traj_tot, adaptiveK ? 1 : 0);
   // Redundant SORTED footer (human-readable; post-processor de-dups vs the streamed rows by round(e,5)).

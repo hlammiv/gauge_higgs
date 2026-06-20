@@ -208,6 +208,12 @@ int main(int argc, char** argv) {
   // Matter (Higgs) susceptibility chi_link = V * Var(L_link): peaks at the matter-ordering
   // transition (a genuine transition grows the peak with V; a crossover does not). The peak
   // LOCATION is normalization-independent -> answers the confined+condensed transition-vs-crossover.
+  // Mean matter hopping <L_link> = <Re phi^dag D(U) phi> per bond (intensive b = B/(D*vol)). This is the
+  // CANONICAL truth curve b(kappa) at fixed beta that validates the 1D-B LLR a2(b): the LLR-reconstructed
+  // microcanonical kappa_eff(b) must lie on this canonical kappa<->b relation (the U(1) matter axis FAILED
+  // this -- a2 swung 6x around the true kappa despite a correct force).
+  std::printf("L_link = %.6f +/- %.6f   (<Re phi^dag D(U) phi> per bond, n=%ld)\n",
+              Llink.mean(), Llink.binned_error(), static_cast<long>(Llink.n()));
   { long nb = 1; for (int d = 0; d < kDim; ++d) nb *= Lext; nb *= kDim;   // n_bonds = vol*D
     std::printf("chi_link = %.6f   (V*Var(L_link), V=n_bonds=%ld ; Var=%.4e)\n",
                 static_cast<double>(nb) * Llink.var(), nb, Llink.var()); }
