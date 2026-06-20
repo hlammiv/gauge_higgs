@@ -46,11 +46,32 @@ struct LLRWindow {
   bool hard_window = false;
   Real A_run = 0.0;                  // incrementally-tracked A (gauge sweep updates it; resync per RM iter)
   std::uint64_t gctr = 0, sctr = 0;  // RNG counters for the gauge sweep / scalar HMC
+  // ---- 1D-B path (GH_LLR_BAXIS): window the MATTER hopping B (conjugate to kappa) at FIXED physical beta,
+  // scan kappa -> kappa_f(beta). Axes swap vs 1D-A: the GAUGE rides at the physical beta (spectator, like
+  // matter does in 1D-A) while an EFFECTIVE kappa a2 tilts the matter bond. B = sum_bonds Re<phi_x,D(U)phi_y>
+  // = D*vol*link_energy (S_hop = -2 kappa B). a2 is built as a literal effective kappa: the gauge-sweep tilt
+  // -2*a2*dB IS the physical bond delta dSh at kappa=a2, the windowed matter move runs scalar_hmc(a2), so the
+  // RM-converged a2 == the kappa at which B0 is equilibrium and Maxwell(a2(b)) -> kappa_f DIRECTLY.
+  bool baxis = false;                // dispatch flag (set by driver from env)
+  Real beta_phys = 0.0;              // FIXED physical beta the gauge field rides at (spectator)
+  Real B_run = 0.0;                  // incrementally-tracked B (gauge sweep updates it; resync per RM iter)
+  // ---- 3b: windowed single-site geodesic-Metropolis matter pass. The global scalar_hmc(a2) makes a large
+  // coherent move that OVERSHOOTS the tight B-box on the stiff deep-frozen branch (high eff-kappa => acc->0,
+  // resid_b->0.03), so the back-bend is carried by under-sampled cells. Local geodesic moves change B by
+  // O(1/vol) per site => stay in-box, sampling the frozen branch. mb_step auto-adapts toward acc~0.5.
+  Real mb_step = 0.30;               // geodesic angle scale (rad); GH_LLR_MBSTEP, then per-cell auto-adapted
+  int  n_mloc  = 4;                  // local matter sweeps per 1D-B trajectory; GH_LLR_NMLOC
+  bool mb_adapt = true;              // adapt mb_step only in the RM FIND phase (frozen in AVERAGE -> bal. ok)
+  double mloc_asum = 0.0; long mloc_an = 0;   // local-matter acceptance accumulator (acc_matter diagnostic)
 
   explicit LLRWindow(GaugeHiggsHMC<D, N>& h) : hmc(h) {}
 
   // Extensive bistable gauge energy (conjugate to beta).
   Real A() const { return gauge_action<D, N>(hmc.U, 1.0); }
+  // Extensive matter hopping B = sum_bonds Re<phi_x, D(U) phi_y> = D*vol*link_energy (conjugate to kappa).
+  Real B_extensive() const {
+    return static_cast<Real>(D) * static_cast<Real>(hmc.lat.vol) * link_energy<D, N>(hmc.phi, hmc.U, *hmc.rep);
+  }
 
   Real S_matter() const {
     return hmc.potential ? scalar_action<D, N>(hmc.phi, hmc.U, *hmc.rep, hmc.kappa, *hmc.potential)
@@ -98,7 +119,18 @@ struct LLRWindow {
   }
 
   // Seed: run nseed trajectories to pull A toward A0 from wherever it is (heatbath or restraint path).
-  void seed(Real a1, Real A0, Real lw, Real hw, Real kappa, int nseed) {
+  void seed(Real a1, Real A0, Real lw, Real hw, Real kappa, int nseed, bool baxis_ = false) {
+    if (baxis_) {                                                  // 1D-B: a1 is the effective kappa, A0 is B0
+      B_run = B_extensive();
+      for (int i = 0; i < 300 && std::abs(B_run - A0) > hw; ++i) { // drive B into [B0-hw,B0+hw]
+        scalar_hmc(a1);                                            // equilibrate phi at eff-kappa a1 -> B ~ B0
+        B_run = B_extensive();
+        gauge_sweep_llrB(a1, A0, hw, /*driveIn=*/true, gctr++);    // greedy gauge nudge toward B0
+      }
+      for (int i = 0; i < nseed; ++i) heatbath_traj_B(a1, A0, hw);
+      hmc.U.reunitarize_all(); B_run = B_extensive();              // kill accumulated drift
+      return;
+    }
     hmc.kappa = kappa;
     if (use_heatbath) {
       A_run = A();                                                 // resync incremental tracker at cell start
@@ -131,7 +163,7 @@ struct LLRWindow {
   Real rm_solve(Real A0, Real hw, Real lw, Real a1_0, Real kappa, int Kmax, int NRM,
                 int Kfloor, bool adaptive,
                 double* acc_hmc = nullptr, double* resid = nullptr, double* meanA_out = nullptr,
-                int* Kused_out = nullptr) {
+                int* Kused_out = nullptr, bool baxis_ = false) {
     hmc.kappa = kappa;
     const Real W = 2.0 * hw;
     const Real g0 = 12.0 / (W * W);                               // window-variance slope normalization
@@ -141,19 +173,24 @@ struct LLRWindow {
     const long t0 = traj_tot, a0 = traj_acc;
     int K_use = Kmax;
     std::vector<Real> Abuf;                                        // FIND-phase A-series (converged-a1 tau)
+    if (baxis_) { mloc_asum = 0.0; mloc_an = 0; }                  // reset local-matter acceptance accumulator
     for (int m = 0; m < NRM; ++m) {
+      if (baxis_) mb_adapt = (m < n_find);                         // freeze step in AVERAGE phase (bal. ok)
       Real s = 0;
       for (int k = 0; k < K_use; ++k) {
         Real Ak;
-        if (use_heatbath) { heatbath_traj(a1, A0, lw, hw, kappa); Ak = A_run; }
-        else              { restrained_traj(a1, A0, lw);         Ak = A(); }
+        if (baxis_)            { heatbath_traj_B(a1, A0, hw);          Ak = B_run; }
+        else if (use_heatbath) { heatbath_traj(a1, A0, lw, hw, kappa); Ak = A_run; }
+        else                   { restrained_traj(a1, A0, lw);         Ak = A(); }
         s += Ak; if (adaptive && m < n_find) Abuf.push_back(Ak);
       }
-      if (use_heatbath) { hmc.U.reunitarize_all(); A_run = A(); }   // resync per RM iter (kills drift)
+      if (baxis_)            { hmc.U.reunitarize_all(); B_run = B_extensive(); }  // resync per RM iter
+      else if (use_heatbath) { hmc.U.reunitarize_all(); A_run = A(); }            // (kills drift)
       const Real meanA = s / K_use;
       const Real g = (m < n_find) ? g0 / std::sqrt(static_cast<Real>(m + 1))   // FIND: slow sqrt decay
                                   : g0 / static_cast<Real>(m - n_find + 1);    // AVERAGE: fresh 1/m' clock
-      a1 += g * (meanA - A0);
+      // B-axis sign FLIP: increasing eff-kappa RAISES <B> (weight exp(+2 a2 B)), opposite to beta lowering <A>.
+      a1 += (baxis_ ? -1.0 : 1.0) * g * (meanA - A0);
       if (adaptive && m + 1 == n_find) {                          // adapt K at the CONVERGED a1 (on-branch tau)
         const Real tau = tau_int(Abuf);
         K_use = std::max(Kfloor, std::min(Kmax, static_cast<int>(std::ceil(kSokalC * tau))));
@@ -161,9 +198,12 @@ struct LLRWindow {
       if (m >= n_find) { a1sum += a1; ++a1n; }                    // Polyak-Ruppert tail-average of a1
       if (m >= n_find) { sumr += (meanA - A0) * (meanA - A0); sumA += meanA; ++nt; }
     }
-    if (acc_hmc) { const long dt = traj_tot - t0, da = traj_acc - a0; *acc_hmc = dt ? double(da) / double(dt) : 0.0; }
+    if (acc_hmc) {
+      if (baxis_) { *acc_hmc = mloc_an ? mloc_asum / static_cast<double>(mloc_an) : 0.0; }  // mean local accept
+      else { const long dt = traj_tot - t0, da = traj_acc - a0; *acc_hmc = dt ? double(da) / double(dt) : 0.0; }
+    }
     if (resid)    *resid    = nt ? std::sqrt(sumr / nt) : 0.0;
-    if (meanA_out) *meanA_out = nt ? sumA / nt : A();
+    if (meanA_out) *meanA_out = nt ? sumA / nt : (baxis_ ? B_extensive() : A());
     if (Kused_out) *Kused_out = K_use;
     return a1n ? a1sum / a1n : a1;                                 // tail-averaged a1
   }
@@ -267,6 +307,254 @@ struct LLRWindow {
     gauge_sweep_llr(a1, A0, lw, hw, /*driveIn=*/false, gctr++);
     if (scalar_hmc(kappa)) ++traj_acc;
     ++traj_tot;
+  }
+
+  // ============================ 1D-B PATH (GH_LLR_BAXIS) ============================
+  // Mirror of the heatbath path with the axes swapped: window the matter hopping B at fixed physical beta,
+  // tilt the matter bond by an EFFECTIVE kappa a2. One LLR-tilted local gauge sweep -- the gauge link rides
+  // at beta_phys (spectator, no A window) while the matter bond is tilted by a2 and B is hard-windowed:
+  // in-box dS = beta_phys*dA - 2*a2*dB, where -2*a2*dB IS the physical bond delta dSh evaluated at kappa=a2
+  // (so a2 is a literal effective kappa). dB = direct bond change (NOT -dSh/kappa). B_run updated on accept.
+  double gauge_sweep_llrB(Real a2, Real B0, Real hw, bool driveIn, std::uint64_t sweepid) {
+    long acc = 0, tot = 0;
+    const Real Blo = B0 - hw, Bhi = B0 + hw;                        // hard-window edges (B-axis)
+    for (std::int64_t s = 0; s < hmc.lat.vol; ++s)
+      for (int mu = 0; mu < D; ++mu) {
+        const Cmat<N> Sig = staple<D, N>(hmc.U, s, mu);
+        const std::int64_t y = hmc.lat.neighbor_fwd(s, mu);
+        const DVec px = hmc.phi.get(s), py = hmc.phi.get(y);
+        for (int hh = 0; hh < hb_nhit; ++hh) {
+          AlgVec<N> g{};
+          for (int a = 0; a < n_gen<N>(); ++a)
+            g[a] = hb_width * hmc.rng.gauss(Rng::key(0xB2A7, sweepid, s, mu,
+                                                     static_cast<std::uint64_t>(a) * 64 + hh));
+          const Cmat<N> Uo = hmc.U(s, mu);
+          const Cmat<N> Up = expi<N>(alg_to_mat<N>(g)) * Uo;
+          Cmat<N> dU = Up; dU -= Uo;
+          const Real dA = -(1.0 / N) * reTrProd(dU, Sig);            // spectator gauge action change (beta=1)
+          const Real dB = dot(px, hmc.rep->rotate(Up, py)).real()    // DIRECT bond change (the dSh bracket)
+                        - dot(px, hmc.rep->rotate(Uo, py)).real();
+          const Real Bn = B_run + dB;
+          const double r = hmc.rng.uniform(Rng::key(0xB2A8, sweepid, s, mu, hh));
+          bool accept;
+          const bool inbox_now = (B_run >= Blo && B_run <= Bhi);
+          const bool inbox_new = (Bn >= Blo && Bn <= Bhi);
+          if (driveIn && !inbox_now) {                              // seeding: greedy pull toward B0
+            accept = (std::abs(Bn - B0) < std::abs(B_run - B0));
+          } else if (inbox_new) {                                   // tilted-matter + spectator-gauge weight
+            const Real dS = beta_phys * dA - 2.0 * a2 * dB;
+            accept = (dS <= 0.0 || r < std::exp(-dS));
+          } else {
+            accept = false;                                         // proposal leaves the B box -> reject (wall)
+          }
+          if (accept) { hmc.U(s, mu) = Up; B_run = Bn; ++acc; }
+          ++tot;
+        }
+      }
+    return tot ? double(acc) / double(tot) : 0.0;
+  }
+
+  // Windowed matter move: equilibrate phi at the EFFECTIVE kappa a2 (links FIXED -> A,beta irrelevant), then
+  // REJECT if the trajectory pushed B out of [B0-hw,B0+hw]. Direct analogue of u1 update_constrained2d's
+  // matter pass. scalar_hmc already saves/restores ONLY phi.data, so we keep our own pre-move copy to undo a
+  // box-violating ACCEPT. Returns the (box-passed) scalar-HMC acceptance; B_run resynced to the kept config.
+  bool scalar_box(Real a2, Real B0, Real hw) {
+    std::vector<Complex> phi_save = hmc.phi.data;                    // pre-move config
+    const bool acc = scalar_hmc(a2);                                 // moves phi at eff-kappa a2; U untouched
+    if (!acc) { B_run = B_extensive(); return false; }               // scalar_hmc already restored phi
+    const Real Bn = B_extensive();
+    if (Bn >= B0 - hw && Bn <= B0 + hw) { B_run = Bn; return true; } // in box -> keep
+    hmc.phi.data = phi_save; B_run = B_extensive();                  // box violation -> undo
+    return false;
+  }
+
+  // 3b: ONE windowed single-site geodesic-Metropolis sweep of the matter field at effective kappa a2.
+  // Each site s moves ON its own unit sphere (|phi|=1 preserved exactly) by a small geodesic step, so the
+  // induced dB is O(1/vol) and the move stays inside the tight B-box even on the stiff deep-frozen branch
+  // (where the global scalar_hmc overshoots). The only B-coupling of site s is through the 2D bonds touching
+  // it: local field h_s = sum_mu [ D(U_mu(s)) phi_{s+mu} + D(U_mu(s-mu))^dag phi_{s-mu} ], and B_s=Re<phi_s,h_s>
+  // is LINEAR in phi_s, so dB = Re<phi'_s - phi_s, h_s> exactly. Metropolis weight dS = -2 a2 dB + dV(on-site),
+  // hard in-box guard on B_run. Symmetric geodesic proposal phi' = cos(t) phi_s + sin(t) eta_hat with t~N(0,step^2)
+  // and eta_hat uniform on the tangent sphere {Re<phi_s,eta>=0} => plain Metropolis (no proposal Jacobian).
+  double matter_local_B(Real a2, Real B0, Real hw, std::uint64_t sweepid) {
+    const int d = hmc.phi.d;
+    const Real Blo = B0 - hw, Bhi = B0 + hw;
+    long acc = 0, tot = 0;
+    for (std::int64_t s = 0; s < hmc.lat.vol; ++s) {
+      DVec h(d);                                                      // local field h_s (all 2D bonds at s)
+      for (int mu = 0; mu < D; ++mu) {
+        const DVec Df = hmc.rep->rotate(hmc.U(s, mu), hmc.phi.get(hmc.lat.neighbor_fwd(s, mu)));
+        const std::int64_t yb = hmc.lat.neighbor_bwd(s, mu);
+        const DVec Db = hmc.rep->rotate_dag(hmc.U(yb, mu), hmc.phi.get(yb));
+        for (int k = 0; k < d; ++k) h(k) += Df(k) + Db(k);
+      }
+      const DVec phi_s = hmc.phi.get(s);
+      DVec xi(d);                                                     // isotropic Gaussian proposal direction
+      for (int k = 0; k < d; ++k) {
+        const Real re = hmc.rng.gauss(Rng::key(0xB3C0, sweepid, s, static_cast<std::uint64_t>(2 * k)));
+        const Real im = hmc.rep->real ? 0.0
+                       : hmc.rng.gauss(Rng::key(0xB3C0, sweepid, s, static_cast<std::uint64_t>(2 * k + 1)));
+        xi(k) = Complex(re, im);
+      }
+      const Real rxi = dot(phi_s, xi).real();                         // radial component (|phi_s|^2 = 1)
+      DVec eta(d); Real en2 = 0;
+      for (int k = 0; k < d; ++k) { eta(k) = xi(k) - rxi * phi_s(k); en2 += std::norm(eta(k)); }
+      ++tot;
+      if (en2 < 1e-24) continue;
+      const Real inv = 1.0 / std::sqrt(en2);                          // eta_hat = unit tangent
+      const Real t = mb_step * hmc.rng.gauss(Rng::key(0xB3C1, sweepid, s, 0));
+      const Real ct = std::cos(t), st = std::sin(t) * inv;
+      DVec phin(d); Real dB = 0;
+      for (int k = 0; k < d; ++k) {
+        phin(k) = ct * phi_s(k) + st * eta(k);                        // |phin| = 1 exactly (eta _|_ phi_s)
+        dB += (std::conj(phin(k) - phi_s(k)) * h(k)).real();
+      }
+      const Real Bn = B_run + dB;
+      if (Bn < Blo || Bn > Bhi) continue;                            // wall: leaves the B box -> reject
+      const Real dV = hmc.potential ? hmc.potential->value(phin) - hmc.potential->value(phi_s) : 0.0;
+      const Real dS = -2.0 * a2 * dB + dV;
+      const double r = hmc.rng.uniform(Rng::key(0xB3C2, sweepid, s, 0));
+      if (dS <= 0.0 || r < std::exp(-dS)) { hmc.phi.set(s, phin); B_run = Bn; ++acc; }
+    }
+    return tot ? double(acc) / double(tot) : 0.0;
+  }
+
+  // One 1D-B "trajectory": a tilted spectator-gauge sweep (B hard-windowed) + n_mloc local matter sweeps.
+  // The local pass replaces the box-overshooting global scalar_box on the stiff frozen branch; mb_step is
+  // nudged toward acc~0.5 each trajectory (Robbins-Monro on the step size, harmless to detailed balance
+  // over the RM AVERAGE phase since it converges; kept mild so it is effectively frozen by the average leg).
+  void heatbath_traj_B(Real a2, Real B0, Real hw) {
+    gauge_sweep_llrB(a2, B0, hw, /*driveIn=*/false, gctr++);
+    double al = 0.0;
+    for (int i = 0; i < n_mloc; ++i) al += matter_local_B(a2, B0, hw, sctr++);
+    al /= std::max(1, n_mloc);
+    if (mb_adapt) {                                                  // adapt toward ~50% accept (FIND phase only)
+      mb_step *= std::exp(0.10 * (al - 0.5));
+      if (mb_step < 1e-3) mb_step = 1e-3;
+      if (mb_step > 1.5) mb_step = 1.5;
+    }
+    mloc_asum += al; ++mloc_an;                                       // acc_matter diagnostic accumulator
+    if (al > 0.5) ++traj_acc;
+    ++traj_tot;
+  }
+
+  // ====================== 2D PATH (GH_LLR_2D): joint rho(A,B) ======================
+  // The cheapest decisive 2D test: window the gauge action A AND the matter hopping B SIMULTANEOUSLY.
+  // a1 = RM gauge tilt (conjugate to A, replaces beta), a2 = RM matter tilt (conjugate to B, replaces kappa).
+  // Gauge move: hard window on BOTH A and B; in-box weight exp(-(a1 dA - 2 a2 dB)) (= the validated 1D-A
+  // hard-window weight with kappa->a2). Matter move: the validated local geodesic matter_local_B(a2,B0,hwB)
+  // (links fixed => A invariant). RM pins <A>=A0 AND <B>=B0 jointly => a1=-dlnrho/dA, a2=-(1/2)dlnrho/dB.
+  // Reuses gauge_sweep_llrB's dB bracket + matter_local_B verbatim; only the joint window/weight is new.
+  double gauge_sweep_2d(Real a1, Real a2, Real A0, Real hwA, Real B0, Real hwB, bool driveIn,
+                        std::uint64_t sweepid) {
+    long acc = 0, tot = 0;
+    const Real Alo = A0 - hwA, Ahi = A0 + hwA, Blo = B0 - hwB, Bhi = B0 + hwB;
+    for (std::int64_t s = 0; s < hmc.lat.vol; ++s)
+      for (int mu = 0; mu < D; ++mu) {
+        const Cmat<N> Sig = staple<D, N>(hmc.U, s, mu);
+        const std::int64_t y = hmc.lat.neighbor_fwd(s, mu);
+        const DVec px = hmc.phi.get(s), py = hmc.phi.get(y);
+        for (int hh = 0; hh < hb_nhit; ++hh) {
+          AlgVec<N> g{};
+          for (int a = 0; a < n_gen<N>(); ++a)
+            g[a] = hb_width * hmc.rng.gauss(Rng::key(0xB2D7, sweepid, s, mu,
+                                                     static_cast<std::uint64_t>(a) * 64 + hh));
+          const Cmat<N> Uo = hmc.U(s, mu);
+          const Cmat<N> Up = expi<N>(alg_to_mat<N>(g)) * Uo;
+          Cmat<N> dU = Up; dU -= Uo;
+          const Real dA = -(1.0 / N) * reTrProd(dU, Sig);                       // gauge action change (beta=1)
+          const Real dB = dot(px, hmc.rep->rotate(Up, py)).real()               // matter bond change
+                        - dot(px, hmc.rep->rotate(Uo, py)).real();
+          const Real An = A_run + dA, Bn = B_run + dB;
+          const bool Abox = (An >= Alo && An <= Ahi), Bbox = (Bn >= Blo && Bn <= Bhi);
+          const double r = hmc.rng.uniform(Rng::key(0xB2D8, sweepid, s, mu, hh));
+          bool accept;
+          const bool now_box = (A_run >= Alo && A_run <= Ahi) && (B_run >= Blo && B_run <= Bhi);
+          if (driveIn && !now_box) {                                            // seed: greedy pull to (A0,B0)
+            accept = (std::hypot((An - A0) / hwA, (Bn - B0) / hwB)
+                      < std::hypot((A_run - A0) / hwA, (B_run - B0) / hwB));
+          } else if (Abox && Bbox) {                                           // joint hard window + tilt
+            const Real dS = a1 * dA - 2.0 * a2 * dB;
+            accept = (dS <= 0.0 || r < std::exp(-dS));
+          } else {
+            accept = false;                                                     // leaves either box -> reject
+          }
+          if (accept) { hmc.U(s, mu) = Up; A_run = An; B_run = Bn; ++acc; }
+          ++tot;
+        }
+      }
+    return tot ? double(acc) / double(tot) : 0.0;
+  }
+
+  // One 2D trajectory: a joint-windowed gauge sweep + n_mloc local matter sweeps (matter leaves A invariant).
+  void heatbath_traj_2d(Real a1, Real a2, Real A0, Real hwA, Real B0, Real hwB) {
+    gauge_sweep_2d(a1, a2, A0, hwA, B0, hwB, /*driveIn=*/false, gctr++);
+    double al = 0.0;
+    for (int i = 0; i < n_mloc; ++i) al += matter_local_B(a2, B0, hwB, sctr++);
+    al /= std::max(1, n_mloc);
+    if (mb_adapt) {
+      mb_step *= std::exp(0.10 * (al - 0.5));
+      if (mb_step < 1e-3) mb_step = 1e-3;
+      if (mb_step > 1.5) mb_step = 1.5;
+    }
+    mloc_asum += al; ++mloc_an;
+    if (al > 0.5) ++traj_acc;
+    ++traj_tot;
+  }
+
+  // Seed a 2D cell: drive (A,B) into the joint box (matter HMC at eff-kappa a2 + greedy gauge), then settle.
+  void seed_2d(Real a1, Real a2, Real A0, Real hwA, Real B0, Real hwB, int nseed) {
+    A_run = A(); B_run = B_extensive();
+    for (int i = 0; i < 400 && (std::abs(A_run - A0) > hwA || std::abs(B_run - B0) > hwB); ++i) {
+      scalar_hmc(a2);                                                  // equilibrate matter at eff-kappa a2
+      A_run = A(); B_run = B_extensive();
+      gauge_sweep_2d(a1, a2, A0, hwA, B0, hwB, /*driveIn=*/true, gctr++);
+    }
+    for (int i = 0; i < nseed; ++i) heatbath_traj_2d(a1, a2, A0, hwA, B0, hwB);
+    hmc.U.reunitarize_all(); A_run = A(); B_run = B_extensive();
+  }
+
+  // 2D RM: jointly pin <A>=A0 (tune a1, like beta) and <B>=B0 (tune a2, like kappa; sign-flipped). Returns
+  // the tail-averaged a1; a2 via a2_out. Diagnostics: gauge+matter acceptance, per-axis residuals, means.
+  Real rm_solve_2d(Real A0, Real hwA, Real B0, Real hwB, Real a1_0, Real a2_0, int Kmax, int NRM, int Kfloor,
+                   bool adaptive, Real* a2_out, double* accM, double* residA, double* residB,
+                   double* meanA_out, double* meanB_out, int* Kused_out) {
+    const Real WA = 2.0 * hwA, WB = 2.0 * hwB;
+    const Real gA0 = 12.0 / (WA * WA), gB0 = 12.0 / (WB * WB);
+    const int n_find = std::max(1, NRM / 2);
+    Real a1 = a1_0, a2 = a2_0;
+    Real srA = 0, srB = 0, sA = 0, sB = 0, a1s = 0, a2s = 0; int nt = 0, ns = 0;
+    mloc_asum = 0.0; mloc_an = 0;
+    int K_use = Kmax;
+    std::vector<Real> Abuf;
+    for (int m = 0; m < NRM; ++m) {
+      mb_adapt = (m < n_find);
+      Real sumA = 0, sumB = 0;
+      for (int k = 0; k < K_use; ++k) {
+        heatbath_traj_2d(a1, a2, A0, hwA, B0, hwB);
+        sumA += A_run; sumB += B_run;
+        if (adaptive && m < n_find) Abuf.push_back(A_run);
+      }
+      hmc.U.reunitarize_all(); A_run = A(); B_run = B_extensive();    // resync both trackers per RM iter
+      const Real meanA = sumA / K_use, meanB = sumB / K_use;
+      const Real gA = (m < n_find) ? gA0 / std::sqrt(Real(m + 1)) : gA0 / Real(m - n_find + 1);
+      const Real gB = (m < n_find) ? gB0 / std::sqrt(Real(m + 1)) : gB0 / Real(m - n_find + 1);
+      a1 += gA * (meanA - A0);                                        // A-axis: raise a1 -> lower <A> (beta)
+      a2 += -gB * (meanB - B0);                                       // B-axis: raise a2 -> raise <B> (flip)
+      if (adaptive && m + 1 == n_find) { const Real tau = tau_int(Abuf);
+        K_use = std::max(Kfloor, std::min(Kmax, static_cast<int>(std::ceil(kSokalC * tau)))); }
+      if (m >= n_find) { a1s += a1; a2s += a2; ++ns;
+        srA += (meanA - A0) * (meanA - A0); srB += (meanB - B0) * (meanB - B0);
+        sA += meanA; sB += meanB; ++nt; }
+    }
+    if (a2_out)    *a2_out    = ns ? a2s / ns : a2;
+    if (accM)      *accM      = mloc_an ? mloc_asum / static_cast<double>(mloc_an) : 0.0;
+    if (residA)    *residA    = nt ? std::sqrt(srA / nt) : 0.0;
+    if (residB)    *residB    = nt ? std::sqrt(srB / nt) : 0.0;
+    if (meanA_out) *meanA_out = nt ? sA / nt : A();
+    if (meanB_out) *meanB_out = nt ? sB / nt : B_extensive();
+    if (Kused_out) *Kused_out = K_use;
+    return ns ? a1s / ns : a1;
   }
 };
 
