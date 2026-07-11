@@ -47,6 +47,7 @@
 #include "hmc/gauge_higgs_hmc.hpp"
 #include "action/gauge_wilson.hpp"
 #include "core/linalg.hpp"
+#include "measure/unitary_gauge_link.hpp"   // align_to_vev (for the 2T-coset jump, move D)
 #include <cmath>
 #include <cstdio>
 #include <vector>
@@ -188,22 +189,65 @@ inline double gauge_metro_multihit_sweep(GaugeHiggsHMC<D, N>& h, Real width, int
       const Cmat<N> Sig = staple<D, N>(h.U, s, mu);   // link-independent: reuse across hits
       const std::int64_t y = h.lat.neighbor_fwd(s, mu);
       const DVec px = h.phi.get(s), py = h.phi.get(y);
+      // Old-link state is loop-invariant until a hit is ACCEPTED: cache the current link Uo and its
+      // (expensive, closed-form-rep) hopping term h_old across hits; refresh both only on accept. This is
+      // pure memoization -> BIT-IDENTICAL to recomputing rotate(Uo,py) every hit (move-C is ~24% of runtime,
+      // and the old-link rotate was rebuilt redundantly n_hit times). See docs / optimize-gh-string workflow.
+      Cmat<N> Uo = h.U(s, mu);
+      Real h_old = dot(px, h.rep->rotate(Uo, py)).real();
       for (int hh = 0; hh < n_hit; ++hh) {
         AlgVec<N> g{};
         for (int a = 0; a < n_gen<N>(); ++a)
           g[a] = width * h.rng.gauss(Rng::key(0xF131, sweepid, s, mu,
                                               static_cast<std::uint64_t>(a) * 64 + hh));
-        const Cmat<N> Uo = h.U(s, mu);
         const Cmat<N> Up = expi<N>(alg_to_mat<N>(g)) * Uo;
         Cmat<N> dU = Up; dU -= Uo;
         const Real dSg = -(h.beta / N) * reTrProd(dU, Sig);
-        const Real dSh = -2.0 * h.kappa * (dot(px, h.rep->rotate(Up, py)).real()
-                                         - dot(px, h.rep->rotate(Uo, py)).real());
+        const Real h_new = dot(px, h.rep->rotate(Up, py)).real();
+        const Real dSh = -2.0 * h.kappa * (h_new - h_old);
         const Real dS = dSg + dSh;
         const double r = h.rng.uniform(Rng::key(0xF132, sweepid, s, mu, hh));
-        if (dS <= 0.0 || r < std::exp(-dS)) { h.U(s, mu) = Up; ++acc; }
+        if (dS <= 0.0 || r < std::exp(-dS)) { h.U(s, mu) = Up; Uo = Up; h_old = h_new; ++acc; }
         ++tot;
       }
+    }
+  return tot ? double(acc) / double(tot) : 0.0;
+}
+
+// ---- (D) 2T-COSET JUMP (move D) -- the large-kappa mixer -----------------------------------
+// Proposal U(s,mu) -> Omega(s)^dag g Omega(s) U(s,mu), g uniform over the 24 elements of 2T,
+// Omega(s) = the SU(2) rotation that aligns phi_s onto the VEV v (align_to_vev). In the local phi
+// frame this is the reduced-link jump h -> g h, which is (near-)matter-invariant: at large kappa the
+// naive Metropolis (moves B/C) cannot hop between the 24 2T cosets (the barrier is the ~kappa hopping
+// cost of the off-2T path), so the links freeze on a few elements and bias the ensemble. This move
+// jumps between cosets FREELY, paying only the Wilson dS_g. Proposal is symmetric (g and g^-1 both in
+// 2T, uniform) -> Metropolis on the EXACT dS_g + dS_h is exact. dS_h is ~0 by construction (kept in the
+// accept for detailed balance despite finite align tolerance; it never vetoes at large kappa).
+// N==2 (SU(2)) only; phi held FIXED during the sweep so Omega(s) is precomputed once.
+template <int D, int N>
+inline double coset_jump_sweep(GaugeHiggsHMC<D, N>& h, const std::vector<Cmat<N>>& G2T,
+                               const DVec& vev, const Representation<N>& rep, std::uint64_t sweepid) {
+  const int ng = static_cast<int>(G2T.size());
+  if (ng == 0) return -1.0;
+  std::vector<Cmat<N>> Om(h.lat.vol);
+  #pragma omp parallel for schedule(dynamic, 64)
+  for (std::int64_t s = 0; s < h.lat.vol; ++s)
+    Om[s] = align_to_vev<N>(h.phi.get(s), vev, rep);
+  std::uint64_t acc = 0, tot = 0;
+  for (std::int64_t s = 0; s < h.lat.vol; ++s)
+    for (int mu = 0; mu < D; ++mu) {
+      const Cmat<N> Uo = h.U(s, mu);
+      int gi = static_cast<int>(h.rng.uniform(Rng::key(0x2701, sweepid, s, mu)) * ng);
+      if (gi >= ng) gi = ng - 1;
+      Cmat<N> Up = Om[s].dagger() * G2T[gi] * Om[s] * Uo;   // U -> Omega^dag g Omega U
+      reunitarize<N>(Up);                                    // g_eff*Uo carries ~1e-15 roundoff
+      const Cmat<N> Sig = staple<D, N>(h.U, s, mu);
+      const Real dSg = link_dSg<D, N>(h, Uo, Up, Sig);
+      const Real dSh = link_dSh<D, N>(h, s, mu, Uo, Up);     // ~0 by construction; kept for exactness
+      const Real dS = dSg + dSh;
+      const double r = h.rng.uniform(Rng::key(0x2702, sweepid, s, mu));
+      if (dS <= 0.0 || r < std::exp(-dS)) { h.U(s, mu) = Up; ++acc; }
+      ++tot;
     }
   return tot ? double(acc) / double(tot) : 0.0;
 }
@@ -216,8 +260,9 @@ struct GaugeUpdaterCfg {
   int   n_metro   = 0;     // full-action metro    (move C) -- exact fallback
   Real  metro_width = 0.5; // tuned-small width for move C
   int   metro_hits  = 20;  // hits/link for move C
+  int   n_coset   = 0;     // 2T-coset jump sweeps (move D) -- the large-kappa mixer (needs G2T+vev+rep)
   bool  enabled = false;
-  // Parse "ncenter,nhb,nmetro[,width,hits]" (env GH_GUPD). Empty/unset -> disabled.
+  // Parse "ncenter,nhb,nmetro[,width,hits,ncoset]" (env GH_GUPD). Empty/unset -> disabled.
   static GaugeUpdaterCfg from_env(const char* s) {
     GaugeUpdaterCfg c;
     if (!s || !*s) return c;
@@ -228,7 +273,8 @@ struct GaugeUpdaterCfg {
     if (v.size() >= 3) c.n_metro  = static_cast<int>(v[2]);
     if (v.size() >= 4) c.metro_width = v[3];
     if (v.size() >= 5) c.metro_hits  = static_cast<int>(v[4]);
-    c.enabled = (c.n_center > 0 || c.n_hb > 0 || c.n_metro > 0);
+    if (v.size() >= 6) c.n_coset  = static_cast<int>(v[5]);
+    c.enabled = (c.n_center > 0 || c.n_hb > 0 || c.n_metro > 0 || c.n_coset > 0);
     return c;
   }
 };
@@ -240,8 +286,10 @@ template <int D, int N>
 inline void run_gauge_update(GaugeHiggsHMC<D, N>& h, const GaugeUpdaterCfg& cfg,
                              std::uint64_t traj,
                              double* acc_center = nullptr, double* acc_hb = nullptr,
-                             double* acc_metro = nullptr) {
-  double ac = 0, ah = 0, am = 0; int kc = 0, kh = 0, km = 0;
+                             double* acc_metro = nullptr,
+                             const std::vector<Cmat<N>>* G2T = nullptr, const DVec* vev = nullptr,
+                             const Representation<N>* rep = nullptr, double* acc_coset = nullptr) {
+  double ac = 0, ah = 0, am = 0, aj = 0; int kc = 0, kh = 0, km = 0, kj = 0;
   // (A) center flips first: cheap, exact, the move that can tunnel without a matter veto.
   for (int k = 0; k < cfg.n_center; ++k) {
     ac += center_flip_sweep<D, N>(h, Rng::key(0x6A01, traj, k)); ++kc;
@@ -258,9 +306,17 @@ inline void run_gauge_update(GaugeHiggsHMC<D, N>& h, const GaugeUpdaterCfg& cfg,
     am += gauge_metro_multihit_sweep<D, N>(h, cfg.metro_width, cfg.metro_hits,
                                            Rng::key(0x6A03, traj, k)); ++km;
   }
+  // (D) 2T-coset jump -- the large-kappa mixer (only if the 2T group + VEV + rep are supplied).
+  if (cfg.n_coset > 0 && G2T && vev && rep) {
+    for (int k = 0; k < cfg.n_coset; ++k) {
+      double a = coset_jump_sweep<D, N>(h, *G2T, *vev, *rep, Rng::key(0x6A04, traj, k));
+      if (a >= 0.0) { aj += a; ++kj; }
+    }
+  }
   if (acc_center) *acc_center = kc ? ac / kc : 0.0;
   if (acc_hb)     *acc_hb     = kh ? ah / kh : 0.0;
   if (acc_metro)  *acc_metro  = km ? am / km : 0.0;
+  if (acc_coset)  *acc_coset  = kj ? aj / kj : 0.0;
 }
 
 }  // namespace gh

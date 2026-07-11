@@ -26,6 +26,10 @@
 #include "core/profile.hpp"
 #include "action/scalar_invariants.hpp"
 #include "measure/observables.hpp"
+#include "measure/plaq_halftrace.hpp"
+#include "measure/unitary_gauge_link.hpp"
+#include "action/vacuum_alignment.hpp"
+#include "rep/finite_subgroups.hpp"
 #include "measure/creutz.hpp"
 #include "measure/creutz_jack.hpp"
 #include "measure/string_tension_report.hpp"
@@ -130,9 +134,24 @@ int main(int argc, char** argv) {
   // SU(2)->2T scan cross the first-order freezing barrier that local HMC cannot tunnel.
   //   GH_GUPD="ncenter,nhb,nmetro[,width,hits]"  (e.g. GH_GUPD=4,1,2,0.5,20)
   const GaugeUpdaterCfg gupd = GaugeUpdaterCfg::from_env(std::getenv("GH_GUPD"));
+  // 2T group + VEV: built once if any 2T probe (GH_DUMP_LINKHIST/LINK2T/GH_MEAS_2T) OR the 2T-coset
+  // jump (GH_GUPD 6th field n_coset>0) is active. Passed to run_gauge_update for move D.
+  const bool meas_2T = (std::getenv("GH_MEAS_2T") != nullptr);
+  const bool need_2T = std::getenv("GH_DUMP_LINKHIST") || std::getenv("GH_DUMP_LINK2T")
+                       || meas_2T || gupd.n_coset > 0;
+  std::vector<Cmat<kN>> G2T; DVec ugauge_vev;
+  if (need_2T) {
+    G2T = close_group<kN>(gens_2T());
+    ugauge_vev = singlet_vev<kN>(*rep, G2T).vev;
+    std::fprintf(stderr, "# unitary-gauge/2T-jump: 2T-singlet VEV (|vev|=%.4f), |2T|=%zu%s\n",
+                 std::sqrt(ugauge_vev.norm2()), G2T.size(), gupd.n_coset > 0 ? " [coset-jump ON]" : "");
+  }
+  const std::vector<Cmat<kN>>* pG2T = need_2T ? &G2T : nullptr;
+  const DVec* pVev = need_2T ? &ugauge_vev : nullptr;
   for (int t = 0; t < ntherm; ++t) {
     hmc.trajectory();
-    if (gupd.enabled) run_gauge_update<kDim, kN>(hmc, gupd, hmc.traj_count);
+    if (gupd.enabled) run_gauge_update<kDim, kN>(hmc, gupd, hmc.traj_count,
+                                                 nullptr, nullptr, nullptr, pG2T, pVev, rep.get());
   }
 
 #ifdef GH_PROFILE
@@ -157,6 +176,22 @@ int main(int argc, char** argv) {
 
   hmc.traj_count = 0; hmc.accept_count = 0;
   Stats plaq, Lphi, Llink, poly, poly_abs;   // poly = signed (Z2-cancels in <.>); poly_abs = |P_fund| modulus
+  // F1/F2 group-IDENTITY probe (env GH_DUMP_PLAQHIST=<file>): gauge-invariant per-plaquette half-trace
+  // histogram. Accumulates x=(1/2)ReTr U_pl over all plaquettes x all measurements -> collapses onto the
+  // residual subgroup's half-trace spikes as the Higgs freezes. Default off (byte-unchanged when unset).
+  const char* plaqhist_file = std::getenv("GH_DUMP_PLAQHIST");
+  const int plaqhist_nbins = std::getenv("GH_PLAQHIST_NBINS") ? std::atoi(std::getenv("GH_PLAQHIST_NBINS")) : 400;
+  std::vector<std::int64_t> plaqhist(plaqhist_file ? std::max(20, plaqhist_nbins) : 0, 0);
+  // Unitary-gauge single-LINK half-trace histogram (env GH_DUMP_LINKHIST=<file>): the group-IDENTITY
+  // probe that resolves at reachable kappa (see measure/unitary_gauge_link.hpp). VEV v = the 2T-singlet
+  // built from finite_subgroups gens_2T. Every measurement: align phi->v per site, histogram reduced-link 1/2Tr.
+  const char* linkhist_file = std::getenv("GH_DUMP_LINKHIST");
+  const char* link2t_file = std::getenv("GH_DUMP_LINK2T");   // kernel-free nearest-2T-element weights
+  // (meas_2T, G2T, ugauge_vev built above the thermalization loop)
+  std::vector<std::int64_t> linkhist((linkhist_file) ? std::max(20, plaqhist_nbins) : 0, 0);
+  std::vector<std::int64_t> l2t_counts, l2t_close;
+  Stats plaq2T, poly2T, poly2T_abs;
+  if (link2t_file) { l2t_counts.assign(G2T.size(), 0); l2t_close.assign(200, 0); }
   // Wilson-loop accumulators wl[R][T], R,T = 0..Rmax (index 0 unused, mirrors W[R][T]).
   std::vector<std::vector<Stats>> wl(Rmax + 1, std::vector<Stats>(Rmax + 1));
   // Higgs-rep (spin-3) Wilson loops -> V_rep(R) SCREENING: the gauge-field weak<->Higgs discriminant.
@@ -185,8 +220,14 @@ int main(int argc, char** argv) {
 
   for (int t = 0; t < nmeas; ++t) {
     hmc.trajectory();
-    if (gupd.enabled) run_gauge_update<kDim, kN>(hmc, gupd, hmc.traj_count);
+    if (gupd.enabled) run_gauge_update<kDim, kN>(hmc, gupd, hmc.traj_count,
+                                                 nullptr, nullptr, nullptr, pG2T, pVev, rep.get());
     plaq.add(avg_plaquette<kDim, kN>(hmc.U));
+    if (plaqhist_file) accumulate_plaq_halftrace<kDim, kN>(hmc.U, plaqhist);
+    if (linkhist_file) accumulate_link_halftrace_unitary<kDim, kN>(hmc.U, hmc.phi, ugauge_vev, *rep, linkhist);
+    if (link2t_file) accumulate_link_2T_assignment<kDim, kN>(hmc.U, hmc.phi, ugauge_vev, *rep, G2T, l2t_counts, l2t_close);
+    if (meas_2T) { Real p2, pl2; measure_reduced_2T<kDim, kN>(hmc.U, hmc.phi, ugauge_vev, *rep, G2T, p2, pl2);
+                   plaq2T.add(p2); poly2T.add(pl2); poly2T_abs.add(std::abs(pl2)); }
     Lphi.add(higgs_length<kDim>(hmc.phi));
     Llink.add(link_energy<kDim, kN>(hmc.phi, hmc.U, *rep));
     { const Real pl = polyakov_loop<kDim, kN>(hmc.U); poly.add(pl); poly_abs.add(std::abs(pl)); }
@@ -202,6 +243,25 @@ int main(int argc, char** argv) {
     if (++bcount == n_block) flush_block();
   }
   flush_block();   // trailing partial block (kept; it is still an unbiased grid sample)
+
+  // Optional per-measurement (L_link, plaq) time-series dump -> first-order(bimodal)-vs-continuous(unimodal)
+  // histogram + equilibration/tunneling check at the CEP candidates (env GH_DUMP_LLINK=<file>). Stats.x already
+  // holds every measurement, so this is a pure write. The susceptibility alone is fooled by hot-start drift.
+  if (plaqhist_file)
+    dump_plaq_halftrace(plaqhist_file, plaqhist, static_cast<double>(kappa), static_cast<double>(beta));
+  if (linkhist_file)
+    dump_plaq_halftrace(linkhist_file, linkhist, static_cast<double>(kappa), static_cast<double>(beta));
+  if (link2t_file)
+    dump_link_2T_assignment<kN>(link2t_file, G2T, l2t_counts, l2t_close,
+                                static_cast<double>(kappa), static_cast<double>(beta));
+  if (const char* df = std::getenv("GH_DUMP_LLINK")) {
+    if (std::FILE* fp = std::fopen(df, "w")) {
+      std::fprintf(fp, "# L_link plaq  (per-measurement series, n=%ld)\n", static_cast<long>(Llink.x.size()));
+      for (std::size_t i = 0; i < Llink.x.size(); ++i)
+        std::fprintf(fp, "%.6f %.6f\n", Llink.x[i], (i < plaq.x.size() ? plaq.x[i] : 0.0));
+      std::fclose(fp);
+    }
+  }
 
   // ---- shared sigma-reporting block (also used by gh_string_pt) ----
   // The whole sigma analysis (ensemble indicators -> W[R][T] grid -> Creutz ratios ->
@@ -238,6 +298,17 @@ int main(int argc, char** argv) {
   { long vsp = 1; for (int d = 0; d < kDim - 1; ++d) vsp *= Lext;
     std::printf("P_fund_abs = %.6f +/- %.6f   chi_P = %.6f   (|P_fund| modulus deconf. order param; chi_P=Vsp*Var, Vsp=%ld)\n",
                 poly_abs.mean(), poly_abs.binned_error(16), poly_abs.susceptibility(static_cast<double>(vsp)), vsp); }
+  // E1: reduced-2T observables (env GH_MEAS_2T) -- the 2T gauge theory's OWN bulk transition, seen on the
+  // nearest-2T-projected config. chi_plaq_2T peaks/latent-jumps at the 2T deconfinement (incl. the crossover
+  // above the freezing critical endpoint); |P_2T| = Z2-center order param of the reduced 2T theory.
+  if (meas_2T) {
+    long vol = 1; for (int d = 0; d < kDim; ++d) vol *= Lext;
+    long Vpl = vol * kDim * (kDim - 1) / 2, vsp = 1; for (int d = 0; d < kDim - 1; ++d) vsp *= Lext;
+    std::printf("plaq_2T = %.6f +/- %.6f   chi_plaq_2T = %.6f   (reduced-2T avg plaquette + V_plaq*Var; V_plaq=%ld)\n",
+                plaq2T.mean(), plaq2T.binned_error(16), static_cast<double>(Vpl) * plaq2T.var(), Vpl);
+    std::printf("P_2T_abs = %.6f +/- %.6f   chi_P_2T = %.6f   (reduced-2T Polyakov modulus + Vsp*Var; Vsp=%ld)\n",
+                poly2T_abs.mean(), poly2T_abs.binned_error(16), poly2T_abs.susceptibility(static_cast<double>(vsp)), vsp);
+  }
   report_string_tension(/*label=*/"", jk, in);
 
   // ---- V(R) SCREENING grids: emit the FULL W[R][T] for the fundamental (boundary #1 cross-check) AND the
