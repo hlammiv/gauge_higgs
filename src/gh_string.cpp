@@ -148,6 +148,46 @@ int main(int argc, char** argv) {
   }
   const std::vector<Cmat<kN>>* pG2T = need_2T ? &G2T : nullptr;
   const DVec* pVev = need_2T ? &ugauge_vev : nullptr;
+  // ---- ANNEAL mode (env GH_ANNEAL=<b1,b2,...>): config-CHAINED beta ramp. hmc.beta is re-read by the
+  // gauge action every trajectory, so ramping it while carrying the config tracks ONE branch adiabatically
+  // through the 1st-order transition -> no cold-start wrong-well trapping. cold+descending = ordered branch;
+  // hot+ascending = disordered branch. Emits a per-beta table and returns (bypasses the single-beta run).
+  if (const char* an = std::getenv("GH_ANNEAL")) {
+    std::vector<double> abetas;
+    { std::string s(an); std::size_t p = 0;
+      while (p <= s.size()) { std::size_t c = s.find(',', p);
+        std::string tok = s.substr(p, c == std::string::npos ? std::string::npos : c - p);
+        if (!tok.empty()) abetas.push_back(std::stod(tok));
+        if (c == std::string::npos) break;
+        p = c + 1; } }
+    const int a_th = std::getenv("GH_ANNEAL_THERM") ? std::atoi(std::getenv("GH_ANNEAL_THERM")) : 300;
+    const int a_ms = std::getenv("GH_ANNEAL_MEAS")  ? std::atoi(std::getenv("GH_ANNEAL_MEAS"))  : 800;
+    long vol = 1; for (int d = 0; d < kDim; ++d) vol *= Lext;
+    const long Vpl = vol * kDim * (kDim - 1) / 2;
+    hmc.beta = abetas.empty() ? beta : abetas.front();
+    for (int t = 0; t < ntherm; ++t) { hmc.trajectory();       // long thermalize deep in the start phase
+      if (gupd.enabled) run_gauge_update<kDim, kN>(hmc, gupd, hmc.traj_count,
+                                                   nullptr, nullptr, nullptr, pG2T, pVev, rep.get()); }
+    std::printf("# ANNEAL kappa=%.4f start=%s  (config-chained beta ramp, therm=%d meas=%d)\n",
+                static_cast<double>(kappa), std::getenv("GH_COLD") ? "cold/ordered" : "hot/disordered", a_th, a_ms);
+    std::printf("# beta plaq L_link chi_plaq\n");
+    for (double bv : abetas) {
+      hmc.beta = bv;
+      for (int t = 0; t < a_th; ++t) { hmc.trajectory();        // re-equilibrate at new beta (carry config)
+        if (gupd.enabled) run_gauge_update<kDim, kN>(hmc, gupd, hmc.traj_count,
+                                                     nullptr, nullptr, nullptr, pG2T, pVev, rep.get()); }
+      Stats pl, ll;
+      for (int t = 0; t < a_ms; ++t) { hmc.trajectory();
+        if (gupd.enabled) run_gauge_update<kDim, kN>(hmc, gupd, hmc.traj_count,
+                                                     nullptr, nullptr, nullptr, pG2T, pVev, rep.get());
+        pl.add(avg_plaquette<kDim, kN>(hmc.U));
+        ll.add(link_energy<kDim, kN>(hmc.phi, hmc.U, *rep)); }
+      std::printf("%.4f %.6f %.6f %.6f\n", bv, pl.mean(), ll.mean(), pl.susceptibility(static_cast<double>(Vpl)));
+      std::fflush(stdout);
+    }
+    std::printf("# ANNEAL DONE\n");
+    return 0;
+  }
   // Optional mid-run progress lines (env GH_PROGRESS): "# PROGRESS <phase> <done>/<total>", flushed
   // ~every 2% so a monitor can render a live progress bar. Comment-prefixed -> ignored by all parsers.
   const bool progress = (std::getenv("GH_PROGRESS") != nullptr);
