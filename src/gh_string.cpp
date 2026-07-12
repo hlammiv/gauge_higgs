@@ -170,7 +170,7 @@ int main(int argc, char** argv) {
                                                    nullptr, nullptr, nullptr, pG2T, pVev, rep.get()); }
     std::printf("# ANNEAL kappa=%.4f start=%s  (config-chained beta ramp, therm=%d meas=%d)\n",
                 static_cast<double>(kappa), std::getenv("GH_COLD") ? "cold/ordered" : "hot/disordered", a_th, a_ms);
-    std::printf("# beta plaq L_link chi_plaq\n");
+    std::printf("# beta plaq L_link chi_plaq\n"); std::fflush(stdout);
     for (double bv : abetas) {
       hmc.beta = bv;
       for (int t = 0; t < a_th; ++t) { hmc.trajectory();        // re-equilibrate at new beta (carry config)
