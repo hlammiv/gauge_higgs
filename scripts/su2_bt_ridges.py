@@ -43,8 +43,12 @@ for k in ks:
     dL = np.gradient(L, bb); j = int(np.nanargmax(np.abs(dL))); bx = bb[j]
     # resolution: peak interior (not at an endpoint) AND neighbors below peak (a real local max)
     interior = 0 < i < len(bs) - 1
+    complete = len(bs) >= 11 and bb[-1] >= 2.6      # column spans the freezing region (13 betas 0.4-2.8)
     resolved = interior and chi[i] > chi[i-1] and chi[i] > chi[i+1]
-    tag = 'RESOLVED' if resolved else ('peak@EDGE(extend beta)' if not interior else 'flat/noisy')
+    if not complete:
+        tag = f'INCOMPLETE ({len(bs)}/13 beta) -> beta_f PREMATURE'
+    else:
+        tag = 'RESOLVED' if resolved else ('peak@EDGE(extend beta)' if not interior else 'flat/noisy')
     span = f"[{bb[0]:.1f},{bb[-1]:.1f}] n={len(bs)}"
     print(f"{k:>5g} | beta_f={bf:>5.2f} chi={chi[i]:>6.2f} {span:>9} | beta_x={bx:>5.2f} dL={dL[j]:>5.2f} | {tag}")
     ridges.append((k, bf, chi[i], bx, resolved))

@@ -148,10 +148,33 @@ int main(int argc, char** argv) {
   }
   const std::vector<Cmat<kN>>* pG2T = need_2T ? &G2T : nullptr;
   const DVec* pVev = need_2T ? &ugauge_vev : nullptr;
+  // Optional mid-run progress lines (env GH_PROGRESS): "# PROGRESS <phase> <done>/<total>", flushed
+  // ~every 2% so a monitor can render a live progress bar. Comment-prefixed -> ignored by all parsers.
+  const bool progress = (std::getenv("GH_PROGRESS") != nullptr);
+  const int prog_th = std::max(1, ntherm / 50), prog_ms = std::max(1, nmeas / 50);
+  // Optional THERMALIZATION-trajectory dump (env GH_DUMP_THERM=<file>): record (L_link, plaq) at EVERY
+  // thermalization step so a cold-vs-hot pair can be checked for genuine settling vs metastable trapping --
+  // the definitive therm-vs-1st-order-coexistence test (measurement-phase data alone can't distinguish).
+  // Default off -> byte-unchanged output and zero extra cost when unset.
+  const char* thermdump_file = std::getenv("GH_DUMP_THERM");
+  std::vector<std::pair<double, double>> therm_traj;
+  if (thermdump_file) therm_traj.reserve(ntherm);
   for (int t = 0; t < ntherm; ++t) {
     hmc.trajectory();
     if (gupd.enabled) run_gauge_update<kDim, kN>(hmc, gupd, hmc.traj_count,
                                                  nullptr, nullptr, nullptr, pG2T, pVev, rep.get());
+    if (thermdump_file)
+      therm_traj.emplace_back(static_cast<double>(link_energy<kDim, kN>(hmc.phi, hmc.U, *rep)),
+                              static_cast<double>(avg_plaquette<kDim, kN>(hmc.U)));
+    if (progress && (t % prog_th == 0 || t == ntherm - 1)) {
+      std::printf("# PROGRESS therm %d/%d\n", t + 1, ntherm); std::fflush(stdout); }
+  }
+  if (thermdump_file) {
+    if (std::FILE* fp = std::fopen(thermdump_file, "w")) {
+      std::fprintf(fp, "# therm-trajectory  L_link plaq  (per-step, ntherm=%d)\n", ntherm);
+      for (const auto& pr : therm_traj) std::fprintf(fp, "%.6f %.6f\n", pr.first, pr.second);
+      std::fclose(fp);
+    }
   }
 
 #ifdef GH_PROFILE
@@ -222,6 +245,8 @@ int main(int argc, char** argv) {
     hmc.trajectory();
     if (gupd.enabled) run_gauge_update<kDim, kN>(hmc, gupd, hmc.traj_count,
                                                  nullptr, nullptr, nullptr, pG2T, pVev, rep.get());
+    if (progress && (t % prog_ms == 0 || t == nmeas - 1)) {
+      std::printf("# PROGRESS meas %d/%d\n", t + 1, nmeas); std::fflush(stdout); }
     plaq.add(avg_plaquette<kDim, kN>(hmc.U));
     if (plaqhist_file) accumulate_plaq_halftrace<kDim, kN>(hmc.U, plaqhist);
     if (linkhist_file) accumulate_link_halftrace_unitary<kDim, kN>(hmc.U, hmc.phi, ugauge_vev, *rep, linkhist);
