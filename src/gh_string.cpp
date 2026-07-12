@@ -170,19 +170,22 @@ int main(int argc, char** argv) {
                                                    nullptr, nullptr, nullptr, pG2T, pVev, rep.get()); }
     std::printf("# ANNEAL kappa=%.4f start=%s  (config-chained beta ramp, therm=%d meas=%d)\n",
                 static_cast<double>(kappa), std::getenv("GH_COLD") ? "cold/ordered" : "hot/disordered", a_th, a_ms);
-    std::printf("# beta plaq L_link chi_plaq\n"); std::fflush(stdout);
+    std::printf("# beta plaq L_link chi_plaq P_2T_abs\n"); std::fflush(stdout);
     for (double bv : abetas) {
       hmc.beta = bv;
       for (int t = 0; t < a_th; ++t) { hmc.trajectory();        // re-equilibrate at new beta (carry config)
         if (gupd.enabled) run_gauge_update<kDim, kN>(hmc, gupd, hmc.traj_count,
                                                      nullptr, nullptr, nullptr, pG2T, pVev, rep.get()); }
-      Stats pl, ll;
+      Stats pl, ll, p2t;
       for (int t = 0; t < a_ms; ++t) { hmc.trajectory();
         if (gupd.enabled) run_gauge_update<kDim, kN>(hmc, gupd, hmc.traj_count,
                                                      nullptr, nullptr, nullptr, pG2T, pVev, rep.get());
         pl.add(avg_plaquette<kDim, kN>(hmc.U));
-        ll.add(link_energy<kDim, kN>(hmc.phi, hmc.U, *rep)); }
-      std::printf("%.4f %.6f %.6f %.6f\n", bv, pl.mean(), ll.mean(), pl.susceptibility(static_cast<double>(Vpl)));
+        ll.add(link_energy<kDim, kN>(hmc.phi, hmc.U, *rep));
+        if (meas_2T) { Real p2, pl2;               // E1: projected-2T Polyakov -> is beta_f the 2T deconfinement?
+          measure_reduced_2T<kDim, kN>(hmc.U, hmc.phi, ugauge_vev, *rep, G2T, p2, pl2); p2t.add(std::abs(pl2)); } }
+      std::printf("%.4f %.6f %.6f %.6f %.6f\n", bv, pl.mean(), ll.mean(),
+                  pl.susceptibility(static_cast<double>(Vpl)), meas_2T ? p2t.mean() : 0.0);
       std::fflush(stdout);
     }
     std::printf("# ANNEAL DONE\n");
