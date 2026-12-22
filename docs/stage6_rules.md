@@ -19,3 +19,11 @@ Seen before writing this:
 Checks done: spin6.hpp identities (scripts/test_spin6.cpp); V4 on the 2O orbit = 0.1361 (paper 0.136); random descents always reach +-2I;
 jumps on/off agree (kappa=4, r=10: W .63784(25) / .63793(22); kappa=1.5, r=3 likewise); r=50000 reproduces the locked model;
 faster exponentials and hop function give identical digits to the validated orbit_mixed.
+
+## Fixed from the map (2026-12-22, before any scan run)
+Map: hot and cold branches differ for every kappa from 2 to 40 (kappa=2 near beta 8.5; 3 near 7; 4 near 6.5; 6-20 near 6; 40 between 5.5 and 6), both volumes agree.
+- kappa = 2, 3, 4, 6, 8, 12, 20, 40, 80 (rule 3).
+- kappa=8: two branches at beta=6 only, so e_d = 0.137 (beta 5.5), e_o = 0.018 (beta 6.5). Rule 2 gives e0 = 0.036 0.050 0.064 0.078 0.091 0.105 0.119.
+- a_init (starting slope, retuned by the program) = the beta where the branches split at that kappa: 8.5 7.0 6.5 6.0 6.0 6.0 5.75 5.75 5.75.
+- **Added to rule 3, before data:** small kappa may lie outside the reach of a cubic. If the cubic has chi2/dof > 3, drop the smallest kappa and refit, until <= 3
+  (at least 5 kappas kept). All steps are reported.
