@@ -1,0 +1,14 @@
+s3_L12_kinf_e0.15|1|OM_PURE=1 build/orbit_mixed_pure 2T 12 24 1 0.15 1.8 3000 10000 6001
+s3_L12_kinf_e0.20|1|OM_PURE=1 build/orbit_mixed_pure 2T 12 24 1 0.20 1.8 3000 10000 6002
+s3_L12_kinf_e0.25|1|OM_PURE=1 build/orbit_mixed_pure 2T 12 24 1 0.25 1.8 3000 10000 6003
+s3_L12_kinf_e0.30|1|OM_PURE=1 build/orbit_mixed_pure 2T 12 24 1 0.30 1.8 3000 10000 6004
+s3_L12_kinf_e0.35|1|OM_PURE=1 build/orbit_mixed_pure 2T 12 24 1 0.35 1.8 3000 10000 6005
+s3_L12_kinf_e0.40|1|OM_PURE=1 build/orbit_mixed_pure 2T 12 24 1 0.40 1.8 3000 10000 6006
+s3_L12_kinf_e0.45|1|OM_PURE=1 build/orbit_mixed_pure 2T 12 24 1 0.45 1.8 3000 10000 6007
+s3_L8_kinf_e0.15|1|OM_PURE=1 build/orbit_mixed_pure 2T 8 16 1 0.15 1.8 4000 20000 6008
+s3_L8_kinf_e0.20|1|OM_PURE=1 build/orbit_mixed_pure 2T 8 16 1 0.20 1.8 4000 20000 6009
+s3_L8_kinf_e0.25|1|OM_PURE=1 build/orbit_mixed_pure 2T 8 16 1 0.25 1.8 4000 20000 6010
+s3_L8_kinf_e0.30|1|OM_PURE=1 build/orbit_mixed_pure 2T 8 16 1 0.30 1.8 4000 20000 6011
+s3_L8_kinf_e0.35|1|OM_PURE=1 build/orbit_mixed_pure 2T 8 16 1 0.35 1.8 4000 20000 6012
+s3_L8_kinf_e0.40|1|OM_PURE=1 build/orbit_mixed_pure 2T 8 16 1 0.40 1.8 4000 20000 6013
+s3_L8_kinf_e0.45|1|OM_PURE=1 build/orbit_mixed_pure 2T 8 16 1 0.45 1.8 4000 20000 6014
