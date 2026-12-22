@@ -18,7 +18,7 @@ S = beta sum_p (1 - Re Tr U_p/3) - 2 kappa sum_links W(U), W(U) = Re <phi_0|D^(p
 - W equals the group average of the character for all four groups (1e-14), and the older general-representation code for (6,0) (3e-15). W(hU) = W(U).
 - 400 random climbs per group all end in H itself: phi_0 is fixed by exactly H. Curvature at U=1 is C2/16 in all 8 directions.
 - H heatbath: mean and second moment against the exact sum.
-- Sigma(1080) runs: <W> at beta=0 agrees with one-link sampling (kappa .5, 1, 2); kappa=0 plaquette at beta=1 and 5.5 the same with and without H jumps; at kappa=3, beta=2.5 plaquette 1.4 sigma and W 2.0 sigma apart with and without jumps.
+- Sigma(1080) runs: <W> at beta=0 agrees with one-link sampling (kappa .5, 1, 2); kappa=0 plaquette at beta=1 and 5.5 the same with and without H jumps; at kappa=3, beta=2.5 plaquette .16621(14) vs .16622(21) and W .1577(9) vs .1569(8) with and without jumps. Repeated after the speed-up.
 - First-order jump seen at kappa = 5, 10, 20 on 3^3x6 (plaquette about .3 to .95); mixed-phase slab forms.
 
 ## Rules
@@ -38,4 +38,6 @@ S = beta sum_p (1 - Re Tr U_p/3) - 2 kappa sum_links W(U), W(U) = Re <phi_0|D^(p
 - Shared: second (multicanonical) locator and Wilson loops for SU(3), taking the group from the same table; hom counts for the Sigma groups.
 
 ## Cost
-About 8 us per link update on a loaded lenore thread, so 12^3x24 is about 1.4 s/sweep. A 2I-sized scan (126 jobs) would be about 450 core-hours, 15 h on 30 threads. Before that: single-precision group sums (about 25% saving), and fewer kappa or e0 values once the map is known.
+About 4.3 us per link update on a loaded lenore thread (was 8.5): special form of the (6,0) polynomial (Higgs term 700 -> 220 ns, used only if it reproduces the general form at start-up) and single-precision group sums (4600 -> 1900 ns; relative error of a probability about 1e-6).
+- Map (`scripts/stage7_jobs.sh map`, 84 jobs, kappa 3-80, e0 .1-.6, 4^3x8 and 6^3x12): about 8.5 core-hours.
+- 12^3x24 is about 0.7 s/sweep; a 2I-sized scan (126 jobs) about 220 core-hours, 7-8 h on 30 threads.

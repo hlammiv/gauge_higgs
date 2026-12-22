@@ -22,7 +22,7 @@ int main(int c, char** v) {
   auto F = [&](std::int64_t s, int m) { return lat.neighbor_fwd(s, m); }; auto B = [&](std::int64_t s, int m) { return lat.neighbor_bwd(s, m); };
   auto plq = [&](std::int64_t s, int m, int n) { return retr(lk(s,m)*lk(F(s,m),n), dag(lk(s,n)*lk(F(s,n),m)))/3; };
   auto totA = [&] { double t = 0; for (std::int64_t s = 0; s < V; ++s) for (int m = 0; m < 4; ++m) for (int n = m+1; n < 4; ++n) t += 1 - plq(s, m, n); return t; };
-  double A = totA(), w = 0.3; const double is2 = fre ? 0.0 : 1.0/(0.05*Np); long na = 0, nt = 0; std::vector<Orbit3::V4> scr(O.nk/4);
+  double A = totA(), w = 0.3; const double is2 = fre ? 0.0 : 1.0/(0.05*Np); long na = 0, nt = 0; std::vector<Orbit3::V8> scr(O.nk/8);
   auto sweep = [&] {
     for (std::int64_t s = 0; s < V; ++s) for (int m = 0; m < 4; ++m) {
       M3 S{}; const std::int64_t f = F(s, m);
