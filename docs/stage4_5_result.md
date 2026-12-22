@@ -11,8 +11,14 @@ Rules: `docs/stage4_5_rules.md` (committed before the runs). Tables: `stage45*/s
 | multicanonical, weight 244 | 4^4 / 5^4 / 6^4 | 2.15656(13) / 2.15500(8) / 2.15477(7) |
 
 Published: 2.24(8), 2.25(5) (hysteresis, small lattices). 16^3x32 was an extra volume, not covered by a rule written beforehand; it uses the Stage 3 plateau rule.
-The seed error of the multicanonical 6^4 value rests on two seeds. Finite kappa: 5^4 gives 2.28603(9) at kappa=8 and 2.20209 at kappa=20 (4 seeds when read),
-approaching the mixed-phase 2.2844(3), 2.2013(1) as L grows; kappa=8, 20 at 6^4 still running.
+Second locator against the mixed-phase value at finite kappa (6^4: two seeds each, more than 80 crossings per seed; seed errors from two seeds are rough):
+| kappa | 4^4 | 5^4 | 6^4 | mixed phase 12^3x24 |
+|---|---|---|---|---|
+| 8 | 2.29053(12) | 2.28603(9) | 2.28484(4) | 2.2844(3) |
+| 20 | 2.20510(9) | 2.20213(8) | 2.20154(1) | 2.2013(1) |
+| inf | 2.15656(13) | 2.15500(8) | 2.15477(7) | 2.15458(20) |
+
+Rule (L-to-L shift as systematic error: .0012, .0006, .0002): agreement at all three. PASS.
 
 ## Potential instead of locking (12^3x24): PASS
 Delta = beta_c(kappa, r) - beta_c(locked).
