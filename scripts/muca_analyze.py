@@ -16,7 +16,9 @@ def solve(e, lr, Np, D, lo=.3, hi=1.3):
         if not o: return None
         j = max(o, key=lambda j: sm[j]); a, c = sorted((i, j)); m = a + int(np.argmin(sm[a:c+1])); P = np.exp(lp)
         return np.log(P[:m].sum()) - np.log(P[m:].sum()) - np.log(D), min(sm[a], sm[c]) - sm[m]
-    bs = np.linspace(lo, hi, 2001); v = [(b, r) for b in bs if (r := f(b))]
+    # coarse scan for the sign change, then the original fine grid only around it (whole fine grid if the coarse scan finds none)
+    g = np.linspace(lo, hi, 2001); v = [(b, r) for b in g[::40] if (r := f(b))]; w = [b0 for (b0, r0), (b1, r1) in zip(v, v[1:]) if r0[0] < 0 <= r1[0]]
+    v = [(b, r) for b in (g[(g >= w[0]-1e-12) & (g <= w[0]+40*(g[1]-g[0])+1e-12)] if w else g) if (r := f(b))]
     for (b0, r0), (b1, r1) in zip(v, v[1:]):
         if r0[0] < 0 <= r1[0]:
             for _ in range(40):
