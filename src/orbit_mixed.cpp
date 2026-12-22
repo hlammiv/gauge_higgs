@@ -4,6 +4,7 @@
 // Serial. Updates per link: 4 local Metropolis hits (full weight), then h in H drawn from exp(-a A) (exact heatbath for
 // the linear part) and accepted with the change of the Gaussian term: exact detailed balance.
 //   orbit_mixed <2T|2O|2I> <L> <T> <kappa> <e0> <a_init> [therm=4000] [meas=20000] [seed=1]
+// OM_PURE=1: links restricted to H (kappa = infinity theory); kappa is ignored, only the H heatbath runs.
 // OM_FREE=1: canonical run at beta=a_init (tests). OM_START=cold|hot|slab (hot = random H elements).
 #include "orbit/orbit_su2.hpp"
 #include "measure/observables.hpp"
@@ -21,7 +22,7 @@ int main(int c, char** v) {
   const Group grp = parse_group(v[1]); const Hop hop(grp); const std::vector<Quat> H = group_elements(grp); const int nh = H.size();
   const int L = atoi(v[2]), T = atoi(v[3]); const double kap = atof(v[4]), e0 = atof(v[5]); double a = atof(v[6]);
   const int th = c > 7 ? atoi(v[7]) : 4000, ms = c > 8 ? atoi(v[8]) : 20000; Xo R(c > 9 ? strtoull(v[9], 0, 10) : 1);
-  const bool fre = std::getenv("OM_FREE"); const char* st = std::getenv("OM_START"); if (!st) st = fre ? "cold" : "slab";
+  const bool fre = std::getenv("OM_FREE"), pure = std::getenv("OM_PURE"); const char* st = std::getenv("OM_START"); if (!st) st = fre ? "cold" : "slab";
   Lattice<4> lat({L, L, L, T}); const std::int64_t V = lat.vol; const double Np = double(lat.n_plaq()), A0 = e0*Np;
   std::vector<Quat> U(4*V);
   for (std::int64_t s = 0; s < V; ++s) for (int m = 0; m < 4; ++m)
@@ -37,7 +38,7 @@ int main(int c, char** v) {
       for (int n = 0; n < 4; ++n) if (n != m) { const std::int64_t d = B(s, n), fd = B(f, n);
         S = S + lk(f,n) * dag(lk(F(s,n),m)) * dag(lk(s,n)) + dag(lk(fd,n)) * dag(lk(d,m)) * lk(d,n); }
       Quat u = lk(s, m); double p = (u*S).w, h = hop(u);
-      for (int k = 0; k < 4; ++k) {
+      for (int k = 0; k < (pure ? 0 : 4); ++k) {
         const Quat x = unit({1.0, w*(2*R()-1), w*(2*R()-1), w*(2*R()-1)}) * u; const double np = (x*S).w, xh = hop(x), dA = p - np;
         const double dW = a*dA + is2*dA*(A - A0 + 0.5*dA) - 2*kap*(xh - h); ++nt;
         if (dW <= 0 || R() < std::exp(-dW)) { u = x; p = np; h = xh; A += dA; ++na; } }
@@ -59,6 +60,6 @@ int main(int c, char** v) {
   const double sec = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(); double lo = 9, hi = -9;
   for (double x : prof) { x /= (3.0*V/T)*((ms + 49)/50); lo = std::min(lo, x); hi = std::max(hi, x); }
   std::printf("# grp L T kappa e0 | b(e0) err tau | plaq perr | slice_min slice_max | ms/sweep | W werr\n");
-  std::printf("%s %d %d %.4f %.4f  %.5f %.5f %.1f  %.5f %.5f  %.3f %.3f  %.2f  %.5f %.5f\n", v[1], L, T, kap, e0, sA.mean(), sA.tau_error(), sA.tau_int(),
+  std::printf("%s %d %d %.4f %.4f  %.5f %.5f %.1f  %.5f %.5f  %.3f %.3f  %.2f  %.5f %.5f\n", v[1], L, T, pure ? 1e9 : kap, e0, sA.mean(), sA.tau_error(), sA.tau_int(),
               sP.mean(), sP.tau_error(), lo, hi, 1e3*sec/ms, sW.mean(), sW.tau_error());
 }
