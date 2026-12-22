@@ -14,8 +14,8 @@ reap(){ for p in "${!TH[@]}"; do kill -0 "$p" 2>/dev/null || { wait "$p"; used=$
 room(){ local l f; l=$(cut -d' ' -f1 /proc/loadavg); f=$(awk '/MemAvailable/{print int($2/1048576)}' /proc/meminfo)
   (( used + $1 <= MAX_THREADS )) && (( f >= MIN_FREE_GB )) && awk -v l="$l" -v t="$1" -v m="$MAX_LOAD" 'BEGIN{exit !(l+t<=m)}'; }
 run(){ local n=$1 t=$2 c=$3 rc; export OMP_NUM_THREADS=$t
-  if [ $CAP = scope ]; then systemd-run --user --scope -q -p MemoryMax=${MEM_MB}M -p MemorySwapMax=0 nice -n 10 bash -c "$c"
-  else ( ulimit -v $((MEM_MB*1024)); exec nice -n 10 bash -c "$c" ); fi >"$OUT/$n.out" 2>"$OUT/$n.err" 9>&-; rc=$?
+  if [ $CAP = scope ]; then systemd-run --user --scope -q -p MemoryMax=${MEM_MB}M -p MemorySwapMax=0 nice -n ${NICE:-10} bash -c "$c"
+  else ( ulimit -v $((MEM_MB*1024)); exec nice -n ${NICE:-10} bash -c "$c" ); fi >"$OUT/$n.out" 2>"$OUT/$n.err" 9>&-; rc=$?
   if [ $rc = 0 ]; then touch "$OUT/$n.done"; else echo "$(date '+%F %T') FAIL $n rc=$rc" >>"$OUT/queue.log"; fi; }
 log "start cap=$CAP threads<=$MAX_THREADS load<=$MAX_LOAD free>=${MIN_FREE_GB}G mem/job=${MEM_MB}M"
 while IFS='|' read -r n t c <&3; do

@@ -7,7 +7,7 @@ import glob, sys, numpy as np
 from collections import defaultdict
 exact = {2: 0.5*np.log(1+2**.5), 3: 2/3*np.log(1+3**.5), 4: np.log(1+2**.5)}
 D = defaultdict(list)
-for f in glob.glob(sys.argv[1] + "/s2_*.out"):
+for f in [g for d in sys.argv[1:] for g in glob.glob(d + "/s2_*.out")]:
     for l in open(f):
         if l[:1].isdigit():
             r = list(map(float, l.split())); D[int(r[1]), int(r[0]), r[3]].append((r[4], r[5], r[6], r[11]-r[10]))
