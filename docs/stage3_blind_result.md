@@ -31,3 +31,17 @@ lattices, sweeps and plateau rule. Comparison: difference / combined error; "mat
 
 12^3x24: kappa=40 2.17743(8), kappa=80 2.16583(42). Cubic, all eight kappa: 2.15450, fit 0.00034 (chi2/dof 2.0, dof 4) (+) |cubic-quadratic| 0.0028
 (+) L shift 0.0001. Slope c = 0.42. Consistent with the first blind number, 2.1525(84).
+
+## UNBLINDED (2026-12-22, after commit 877b616)
+
+| | beta_c |
+|---|---|
+| SU(2)+spin-3 Higgs, kappa -> infinity (blind) | 2.1545(28) |
+| pure 2T, same locator, 12^3x24 | 2.15458(20) |
+| pure 2T, same locator, 8^3x16 | 2.15459(42) |
+
+**Match by the pre-set criterion (< 2 sigma): difference 0.0001, far inside the 0.0028 error.** Pure-2T mode was checked against an independent
+numpy code (`scripts/check_pure2T.py`) at beta = 1.0, 1.8, 2.8. Figure: `stage3_matching.png`.
+Published hysteresis/small-lattice values, 2.24(8) and 2.25(5), lie above ours by 1.1 and 1.9 of their sigma.
+Limits: phi is locked to one orbit by construction (a real potential is Stage 4); only beta_c is compared so far, not Wilson loops; one locator
+for SU(2) (the second was checked only on U(1)); volumes up to 12^3x24.
