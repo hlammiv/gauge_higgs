@@ -26,6 +26,7 @@
 #include "core/profile.hpp"
 #include "action/scalar_invariants.hpp"
 #include "measure/observables.hpp"
+#include "measure/orbit_shape.hpp"
 #include "measure/plaq_halftrace.hpp"
 #include "measure/unitary_gauge_link.hpp"
 #include "action/vacuum_alignment.hpp"
@@ -171,24 +172,33 @@ int main(int argc, char** argv) {
     std::printf("# ANNEAL kappa=%.4f start=%s  (config-chained beta ramp, therm=%d meas=%d)\n",
                 static_cast<double>(kappa), std::getenv("GH_COLD") ? "cold/ordered" : "hot/disordered", a_th, a_ms);
     // cols: beta plaq L_link chi_plaq P_2T_abs | plaq_err plaq_tau L_link_err L_link_tau (autocorr-aware)
-    std::printf("# beta plaq L_link chi_plaq P_2T_abs plaq_err plaq_tau Llink_err Llink_tau\n"); std::fflush(stdout);
+    // GH_SHAPE=<every>: append V2 (channel C2=6) of phi smeared 1x and 8x (measure/orbit_shape.hpp).
+    const int shape_every = std::getenv("GH_SHAPE") ? std::atoi(std::getenv("GH_SHAPE")) : 0;
+    std::unique_ptr<OrbitShape<kDim, kN>> shape;
+    if (shape_every > 0) shape = std::make_unique<OrbitShape<kDim, kN>>(ch, 6.0);
+    std::printf("# beta plaq L_link chi_plaq P_2T_abs plaq_err plaq_tau Llink_err Llink_tau%s\n",
+                shape ? " V2_n1 V2_n1_err V2_n8 V2_n8_err" : ""); std::fflush(stdout);
     const char* ts_pref = std::getenv("GH_ANNEAL_TS");  // if set, dump raw time series per beta
     for (double bv : abetas) {
       hmc.beta = bv;
       for (int t = 0; t < a_th; ++t) { hmc.trajectory();        // re-equilibrate at new beta (carry config)
         if (gupd.enabled) run_gauge_update<kDim, kN>(hmc, gupd, hmc.traj_count,
                                                      nullptr, nullptr, nullptr, pG2T, pVev, rep.get()); }
-      Stats pl, ll, p2t;
+      Stats pl, ll, p2t, sh1, sh8;
       for (int t = 0; t < a_ms; ++t) { hmc.trajectory();
         if (gupd.enabled) run_gauge_update<kDim, kN>(hmc, gupd, hmc.traj_count,
                                                      nullptr, nullptr, nullptr, pG2T, pVev, rep.get());
         pl.add(avg_plaquette<kDim, kN>(hmc.U));
         ll.add(link_energy<kDim, kN>(hmc.phi, hmc.U, *rep));
         if (meas_2T) { Real p2, pl2;               // E1: projected-2T Polyakov -> is beta_f the 2T deconfinement?
-          measure_reduced_2T<kDim, kN>(hmc.U, hmc.phi, ugauge_vev, *rep, G2T, p2, pl2); p2t.add(std::abs(pl2)); } }
-      std::printf("%.4f %.6f %.6f %.6f %.6f %.3e %.2f %.3e %.2f\n", bv, pl.mean(), ll.mean(),
+          measure_reduced_2T<kDim, kN>(hmc.U, hmc.phi, ugauge_vev, *rep, G2T, p2, pl2); p2t.add(std::abs(pl2)); }
+        if (shape && t % shape_every == 0) { sh1.add(shape->measure(hmc.phi, hmc.U, *rep, 1));
+                                             sh8.add(shape->measure(hmc.phi, hmc.U, *rep, 8)); } }
+      std::printf("%.4f %.6f %.6f %.6f %.6f %.3e %.2f %.3e %.2f", bv, pl.mean(), ll.mean(),
                   pl.susceptibility(static_cast<double>(Vpl)), meas_2T ? p2t.mean() : 0.0,
                   pl.tau_error(), pl.tau_int(), ll.tau_error(), ll.tau_int());
+      if (shape) std::printf(" %.5f %.1e %.5f %.1e", sh1.mean(), sh1.tau_error(), sh8.mean(), sh8.tau_error());
+      std::printf("\n");
       std::fflush(stdout);
       if (ts_pref) {                              // raw time series for offline blocking/tau verification
         char fn[600]; std::snprintf(fn, sizeof fn, "%s_b%.3f.dat", ts_pref, bv);
