@@ -1,0 +1,17 @@
+# Stage 2 result: U(1)+charge-q Higgs -> Z_q calibration (2026-12-22)
+
+**Gate, fixed before the kappa=12, 20 points existed:** quadratic fit in 1/kappa to all kappa>=2 at 12^3x24; every charge within
+1% and 2 sigma of the exact Z_q value; two locators agree. **Outcome: NOT passed, because of q=3 (3.8 sigma).** No SU(2) run was started.
+
+| q | pre-set fit | exact | diff | pull |
+|---|---|---|---|---|
+| 2 | 0.44081(9) | 0.44069 | +0.029% | +1.5 |
+| 3 | 0.67026(6) | 0.67004 | +0.034% | **+3.8** |
+| 4 | 0.88145(12) | 0.88137 | +0.008% | +0.6 |
+
+**Likely cause: truncating the 1/kappa series.** The quadratic q=3 result falls toward the exact value as small kappa is dropped or a cubic
+term is added (`scripts/stage2_truncation.py`): kmin=1.5 0.67041, kmin=2 0.67026, kmin=3 0.67019(8) (+2.0), cubic kmin=2 0.67014(10) (+1.0).
+The fit error contains no truncation term. These variants were tried AFTER the miss, so they explain it; they do not turn it into a pass.
+
+Locator agreement at fixed kappa (mixed-phase 12^3x24 vs multicanonical): see `scripts/muca_analyze.py stage2m`.
+The first multicanonical runs for q=3 and q=4 (kappa=5, 8) had a range that cut off the ordered phase and were discarded and rerun.
