@@ -58,14 +58,15 @@ inline double p4(double c) { const double s = c*c; return (35*s*s - 30*s + 3) / 
 inline double p6(double c) { const double s = c*c; return (231*s*s*s - 315*s*s + 105*s - 5) / 16; }
 
 struct Hop {
-  Group g; std::vector<std::array<double, 3>> ax; double inv = 1;
+  Group g; std::vector<std::array<double, 3>> ax; std::vector<double> M; double inv = 1;
   explicit Hop(Group gg) : g(gg) {
     if (g == Group::I) {   // six 5-fold axes read off the actual group (elements with w = cos(pi/5))
       for (const Quat& q : group_elements(g)) if (std::fabs(q.w - 0.8090169943749475) < 1e-9) {
         const double r = 1 / std::sqrt(1 - q.w*q.w); std::array<double,3> a{q.x*r, q.y*r, q.z*r};
         bool dup = false; for (auto& b : ax) dup |= std::fabs(std::fabs(a[0]*b[0]+a[1]*b[1]+a[2]*b[2]) - 1) < 1e-6;
         if (!dup) ax.push_back(a); }
-      if (ax.size() != 6) throw std::runtime_error("2I axes"); }
+      if (ax.size() != 6) throw std::runtime_error("2I axes");
+      M.resize(324); for (int a = 0; a < 3; ++a) for (int b = 0; b < 3; ++b) for (int i = 0; i < 6; ++i) for (int j = 0; j < 6; ++j) M[36*(3*a+b) + 6*i+j] = ax[i][a]*ax[j][b]; }
     inv = 1 / raw(Quat{});
   }
   double operator()(const Quat& q) const { return inv * raw(q); }
@@ -76,11 +77,11 @@ struct Hop {
            + R[0][2]*(R[1][0]*R[2][1] + R[1][1]*R[2][0]);
     double s = 0;
     if (g == Group::O) { for (auto& r : R) for (double c : r) s += p4(c); return s; }
-    for (const auto& b : ax) {
-      const double u[3] = {R[0][0]*b[0]+R[0][1]*b[1]+R[0][2]*b[2], R[1][0]*b[0]+R[1][1]*b[1]+R[1][2]*b[2],
-                           R[2][0]*b[0]+R[2][1]*b[1]+R[2][2]*b[2]};
-      for (const auto& a : ax) s += p6(a[0]*u[0] + a[1]*u[1] + a[2]*u[2]);
-    }
+    const double* __restrict m = M.data();   // c_k = v_i.R v_j for the 36 pairs k, vectorized
+    #pragma omp simd reduction(+:s)
+    for (int k = 0; k < 36; ++k)
+      s += p6(R[0][0]*m[k] + R[0][1]*m[36+k] + R[0][2]*m[72+k] + R[1][0]*m[108+k] + R[1][1]*m[144+k] + R[1][2]*m[180+k]
+            + R[2][0]*m[216+k] + R[2][1]*m[252+k] + R[2][2]*m[288+k]);
     return s;
   }
 };

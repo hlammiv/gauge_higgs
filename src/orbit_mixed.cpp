@@ -7,6 +7,7 @@
 // OM_PURE=1: links restricted to H (kappa = infinity theory); kappa is ignored, only the H heatbath runs.
 // OM_FREE=1: canonical run at beta=a_init (tests). OM_START=cold|hot|slab (hot = random H elements).
 #include "orbit/orbit_su2.hpp"
+#include "orbit/vexp.hpp"
 #include "measure/observables.hpp"
 #include <chrono>
 #include <cstdio>
@@ -31,7 +32,7 @@ int main(int c, char** v) {
   auto F = [&](std::int64_t s, int m) { return lat.neighbor_fwd(s, m); }; auto B = [&](std::int64_t s, int m) { return lat.neighbor_bwd(s, m); };
   auto totA = [&] { double t = 0; for (std::int64_t s = 0; s < V; ++s) for (int m = 0; m < 4; ++m) for (int n = m+1; n < 4; ++n)
     t += 1 - (lk(s,m) * lk(F(s,m),n) * dag(lk(F(s,n),m)) * dag(lk(s,n))).w; return t; };
-  double A = totA(), w = 0.3; const double is2 = fre ? 0.0 : 1.0/(0.05*Np); long na = 0, nt = 0; std::vector<double> cum(nh);
+  double A = totA(), w = 0.3; const double is2 = fre ? 0.0 : 1.0/(0.05*Np); long na = 0, nt = 0; std::vector<double> cum(nh); std::array<std::vector<double>, 4> Hs; for (const Quat& h : H) { Hs[0].push_back(h.w); Hs[1].push_back(h.x); Hs[2].push_back(h.y); Hs[3].push_back(h.z); }
   auto sweep = [&] {
     for (std::int64_t s = 0; s < V; ++s) for (int m = 0; m < 4; ++m) {
       Quat S{0,0,0,0}; const std::int64_t f = F(s, m);
@@ -42,8 +43,11 @@ int main(int c, char** v) {
         const Quat x = unit({1.0, w*(2*R()-1), w*(2*R()-1), w*(2*R()-1)}) * u; const double np = (x*S).w, xh = hop(x), dA = p - np;
         const double dW = a*dA + is2*dA*(A - A0 + 0.5*dA) - 2*kap*(xh - h); ++nt;
         if (dW <= 0 || R() < std::exp(-dW)) { u = x; p = np; h = xh; A += dA; ++na; } }
-      const Quat X = u*S; const double mx = std::fabs(a)*norm(X); double tot = 0;
-      for (int i = 0; i < nh; ++i) { tot += std::exp(a*(H[i].w*X.w - H[i].x*X.x - H[i].y*X.y - H[i].z*X.z) - mx); cum[i] = tot; }
+      const Quat X = u*S; const double mx = std::fabs(a)*norm(X); double tot = 0; double* __restrict e = cum.data();
+      const double *hw = Hs[0].data(), *hx = Hs[1].data(), *hy = Hs[2].data(), *hz = Hs[3].data();
+      #pragma omp simd
+      for (int i = 0; i < nh; ++i) e[i] = vexp(a*(hw[i]*X.w - hx[i]*X.x - hy[i]*X.y - hz[i]*X.z) - mx);
+      for (int i = 0; i < nh; ++i) { tot += e[i]; e[i] = tot; }
       const double r = R()*tot; int i = 0; while (i + 1 < nh && cum[i] < r) ++i;
       const Quat x = H[i]*u; const double dA = p - (x*S).w, dW = is2*dA*(A - A0 + 0.5*dA);
       if (dW <= 0 || R() < std::exp(-dW)) { u = x; A += dA; }
