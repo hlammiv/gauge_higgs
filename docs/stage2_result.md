@@ -15,3 +15,11 @@ The fit error contains no truncation term. These variants were tried AFTER the m
 
 Locator agreement at fixed kappa (mixed-phase 12^3x24 vs multicanonical): see `scripts/muca_analyze.py stage2m`.
 The first multicanonical runs for q=3 and q=4 (kappa=5, 8) had a range that cut off the ordered phase and were discarded and rerun.
+
+## Decision (user, 2026-12-22 ~04:00) and rule for Stage 3, fixed before any Stage 3 data
+Stage 2 is accepted despite the q=3 miss. For SU(2)->2T:
+- central value: cubic fit in 1/kappa, beta_c = b(1 + c/k + d/k^2 + f/k^3), all scanned kappa on the first-order line, largest volume;
+- error: fit error (times sqrt(chi2/dof) if >1) in quadrature with |cubic - quadratic|, plus the L=8 vs L=12 shift;
+- plateau: same three-consecutive-e0 rule as Stage 2, uniform e0 = 0.15-0.45;
+- the six kappa values are chosen from the map only by where cold and hot branches differ (first-order line), never by beta.
+- the result is committed before any pure-2T run or comparison.
