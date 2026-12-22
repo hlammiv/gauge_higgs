@@ -10,3 +10,12 @@ Exploratory tests seen (short, L = 4-8): spin model orders at kappa ~ 0.505; at 
 - poly (54 jobs): |P| for L = 8, 12, 16 at beta/beta_c = 0.8 ... 1.3, kappa = 4, 8, 20. Confined: falls with volume. Deconfined: constant. Not used at beta > 2.9, where the
   confined side is a tiny physical box.
 - afterwards: mixed-phase beta_c at kappa = 1.5, 2, 2.5, 3 with e0 grids set by the rule of docs/stage6_rules.md from these ramps.
+
+# Same for 2I (spin-6 Higgs, orbit-locked), before production
+Short tests seen (L = 4, 6, 8): spin model orders between kappa 0.56 and 0.60 with a large energy jump (0.13 to 0.55 at L=6) and hysteresis, so first order already at
+beta = inf; kappa=1 jump at beta 16-20; beta=12 jump at kappa 1.3-1.5.
+- spin (81 jobs): kappa 0.560 ... 0.600, L = 6, 8, 12, hot, cold and slab (half ordered) starts. kappa_c = where slab runs switch from disordering to ordering.
+- ramp (28 jobs): beta = 7 ... 24, kappa 0.5 ... 3.4 step 0.05, hot and cold, L = 6, 8. Midpoint = line, half the hot-cold interval = error.
+- poly (24 jobs): kappa = 8, 20; beta = 2.0, 2.2 (confined) and 6.4, 7.0 (frozen); L = 8, 12, 16.
+  |P| CANNOT test the confined side near the 2I line (beta ~ 6): SU(2) there is so weakly coupled that every affordable lattice is far smaller than the confinement scale
+  (test: |P| = 0.43 at beta=5.5, L=8). Confinement there rests on the absence of any transition between beta = 2.2 and the line, checked by the Stage 6 map and ramps.
