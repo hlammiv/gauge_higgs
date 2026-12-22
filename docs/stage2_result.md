@@ -23,3 +23,10 @@ Stage 2 is accepted despite the q=3 miss. For SU(2)->2T:
 - plateau: same three-consecutive-e0 rule as Stage 2, uniform e0 = 0.15-0.45;
 - the six kappa values are chosen from the map only by where cold and hot branches differ (first-order line), never by beta.
 - the result is committed before any pure-2T run or comparison.
+
+### Choice of kappa for Stage 3 (recorded before the second batch; kappa=6 and 8 plateaus had already been seen)
+Cold and hot branches differ at kappa=2, 6, 8, 12 (both 8^4 and 12^4). Batch 1: 6, 8, 12. Batch 2: 3, 4, 20. Departures from the strict rule:
+- kappa=2 qualifies but is left out: at its jump the two phases are only e=0.145 and 0.24, so at most two grid points can hold a slab.
+- kappa=3, 4 show a plaquette jump of >0.2 within one beta step, but no hysteresis at that step; they lie between qualifying kappa.
+- kappa=20 is outside the map. It is added because Stage 2 showed the extrapolation error is dominated by the lack of large kappa.
+Fits will be reported with and without kappa=3 and kappa=20. The headline stays the pre-set one: cubic, all scanned kappa, 12^3x24.
