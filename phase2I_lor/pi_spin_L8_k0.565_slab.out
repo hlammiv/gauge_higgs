@@ -1,0 +1,3 @@
+# orbit_spin L=8 start=slab therm=100 meas=6000
+# kappa E=<phi.phi'> err tau | |M| err | Binder U4=<M^4>/<M^2>^2 | chi_E chi_M | acc ms/sweep
+0.56500  0.466189 4.7e-04 6.6  0.61748 4.8e-04  1.0010  1.643 0.392  0.52 13.640

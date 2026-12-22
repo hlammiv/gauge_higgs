@@ -1,0 +1,3 @@
+# orbit_scan 2T L=12 ramp=beta fixed=4 start=cold therm=500 meas=2500
+# beta kappa  plaq err tau chi_p  W err chi_W  |P| err  ms/sweep
+2.72866 4.00000  0.931208 2.4e-05 1.4 0.0651  0.813158 2.0e-05 0.023  0.78856 1.4e-04  58.61
