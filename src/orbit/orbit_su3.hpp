@@ -12,6 +12,7 @@
 #include <array>
 #include <cmath>
 #include <complex>
+#include <cstring>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -82,10 +83,23 @@ struct Orbit3 {
   // Kernels on blocks of 4 (GNU vector types: the loops are too short for the compiler's own unrolled vector path).
   typedef double V4 __attribute__((vector_size(32)));
   static V4 v4(double x) { return V4{x, x, x, x}; }
-  struct Pt { V4 z[6], w[6], dr, di; }; struct Hb { V4 r[9], i[9]; }; std::vector<Pt> pb; std::vector<Hb> hb; int nk = 0;   // nk = 3*4*blocks slots in the heatbath list (padding has weight 0)
+  struct Pt { V4 z[6], w[6], dr, di; }; typedef float V8 __attribute__((vector_size(32))); static V8 v8(float x) { return V8{x, x, x, x, x, x, x, x}; }
+  struct Hb { V8 r[9], i[9]; }; std::vector<Pt> pb; std::vector<Hb> hb; int nk = 0;   // nk = 3*8*blocks slots in the heatbath list (padding has weight 0)
   void pack() { pb.assign((D+3)/4, Pt{}); for (int i = 0; i < D; ++i) { Pt& b = pb[i/4]; const int l = i%4; for (int x = 0; x < 6; ++x) { b.z[x][l] = pz[x][i]; b.w[x][l] = pz[6+x][i]; } b.dr[l] = dr[i]; b.di[l] = di[i]; }
-    hb.assign((nz+3)/4, Hb{}); for (int a = 0; a < 4*(int)hb.size(); ++a) { const int s = a < nz ? a : 0; for (int k = 0; k < 9; ++k) { hb[a/4].r[k][a%4] = hr[k][s]; hb[a/4].i[k][a%4] = hi[k][s]; } } nk = 12*hb.size(); }
-  double hop(const M3& U) const { return sp.q ? hop_<true>(U) : hop_<false>(U); }
+    hb.assign((nz+7)/8, Hb{}); for (int a = 0; a < 8*(int)hb.size(); ++a) { const int s = a < nz ? a : 0; for (int k = 0; k < 9; ++k) { hb[a/8].r[k][a%8] = float(hr[k][s]); hb[a/8].i[k][a%8] = float(hi[k][s]); } } nk = 24*hb.size(); find_sextic(); }
+  // Sigma(1080): F = al(a^3+b^3+c^3) + be(a^2 b + b^2 c + c^2 a) + ga(a^2 c + b^2 a + c^2 b) + de abc with a,b,c = x^2,y^2,z^2; weights absorbed as d_i^(1/6) z_i, al scaled to 1.
+  bool sextic = false; C be, ga, de; std::vector<Pt> ps;
+  void find_sextic() { if (sp.p != 6 || sp.q) return; C m[7][7] = {}; for (const Mon& x : mon) m[(int)x.e[0]][(int)x.e[1]] = {x.r, x.i}; const C al = m[6][0]; if (std::abs(al) < 1e-9) return; be = m[4][2]/al; ga = m[4][0]/al; de = m[2][2]/al;
+    ps = pb; for (Pt& b : ps) for (int l = 0; l < 4; ++l) { const C f = std::pow(C(b.dr[l], b.di[l])*al, 1.0/6); for (int x = 0; x < 3; ++x) { const C z = f*C(b.z[2*x][l], b.z[2*x+1][l]); b.z[2*x][l] = z.real(); b.z[2*x+1][l] = z.imag(); } }
+    Xo R(99); double e = 0; for (int t = 0; t < 50; ++t) { const M3 U = haar(R); e = std::max(e, std::fabs(hop6(U) - hop_<false>(U))); } sextic = e < 1e-12; }   // used only if it reproduces the general form
+  double hop6(const M3& U) const { V4 s = v4(0); const V4 br = v4(be.real()), bi = v4(be.imag()), gr = v4(ga.real()), gi = v4(ga.imag()), er = v4(de.real()), ei = v4(de.imag()); V4 ur[9], ui[9]; for (int k = 0; k < 9; ++k) { ur[k] = v4(U.r[k]); ui[k] = v4(U.i[k]); }
+    for (const Pt& P : ps) { V4 a[3], b[3], c[3], d[3];                       // a+ib = z_x^2, c+id = z_x^4
+      for (int x = 0; x < 3; ++x) { const V4 r = ur[x]*P.z[0] + ui[x]*P.z[1] + ur[3+x]*P.z[2] + ui[3+x]*P.z[3] + ur[6+x]*P.z[4] + ui[6+x]*P.z[5], i = ur[x]*P.z[1] - ui[x]*P.z[0] + ur[3+x]*P.z[3] - ui[3+x]*P.z[2] + ur[6+x]*P.z[5] - ui[6+x]*P.z[4];
+        a[x] = r*r - i*i; b[x] = (r+r)*i; c[x] = a[x]*a[x] - b[x]*b[x]; d[x] = (a[x]+a[x])*b[x]; }
+      for (int x = 0; x < 3; ++x) { const int y = (x+1)%3, z = (x+2)%3; s += c[x]*(a[x] + br*a[y] - bi*b[y] + gr*a[z] - gi*b[z]) - d[x]*(b[x] + br*b[y] + bi*a[y] + gr*b[z] + gi*a[z]); }
+      const V4 u = a[0]*a[1] - b[0]*b[1], v = a[0]*b[1] + b[0]*a[1]; s += (u*a[2] - v*b[2])*er - (u*b[2] + v*a[2])*ei; }
+    return s[0] + s[1] + s[2] + s[3]; }
+  double hop(const M3& U) const { return sextic ? hop6(U) : sp.q ? hop_<true>(U) : hop_<false>(U); }
   template <bool Q> double hop_(const M3& U) const { const int p = sp.p, q = sp.q; V4 s = v4(0);
     for (const Pt& P : pb) { V4 zr[3][8], zi[3][8], wr[3][8], wi[3][8];
       for (int x = 0; x < 3; ++x) { const V4 a0 = v4(U.r[x]), a1 = v4(U.r[3+x]), a2 = v4(U.r[6+x]), b0 = v4(U.i[x]), b1 = v4(U.i[3+x]), b2 = v4(U.i[6+x]);
@@ -100,18 +114,26 @@ struct Orbit3 {
         fr += v4(m.r)*x - v4(m.i)*y; fi += v4(m.r)*y + v4(m.i)*x; }
       s += P.dr*fr - P.di*fi; }
     return s[0] + s[1] + s[2] + s[3]; }
-  // Heatbath list, slot j = 12*block + 4*z + lane <-> element w^z h_(4*block+lane). out[j] = Re Tr(h X).
-  void traces(const M3& X, V4* out) const { V4 a[9], b[9]; for (int x = 0; x < 3; ++x) for (int k = 0; k < 3; ++k) { a[3*x+k] = v4(X.r[3*k+x]); b[3*x+k] = v4(X.i[3*k+x]); }
-    for (const Hb& h : hb) { V4 x = v4(0), y = v4(0); for (int k = 0; k < 9; ++k) { x += h.r[k]*a[k] - h.i[k]*b[k]; y += h.r[k]*b[k] + h.i[k]*a[k]; }
-      const V4 u = v4(-0.5)*x, v = v4(0.8660254037844386)*y; *out++ = x; *out++ = u - v; *out++ = u + v; } }
-  static V4 vexp4(V4 x) { typedef long long I4 __attribute__((vector_size(32))); const V4 lo = v4(-700), sh = v4(6755399441055744.0); x = x < lo ? lo : x; const V4 k0 = x*v4(1.4426950408889634) + sh, k = k0 - sh, r = (x - k*v4(0.693145751953125)) - k*v4(1.42860682030941723212e-6);
-    V4 p = v4(1.0/479001600); for (double c : {1.0/39916800, 1.0/3628800, 1.0/362880, 1.0/40320, 1.0/5040, 1.0/720, 1.0/120, 1.0/24, 1.0/6, 0.5, 1.0, 1.0}) p = p*r + v4(c); return p*(V4)(((I4)k0 + 1023) << 52); }
-  // draw j with probability exp(a Re Tr(h_j X)) / sum; e = scratch of nk/4 vectors
-  int draw(const M3& X, double a, V4* e, Xo& R) const { traces(X, e); const int n = nk/4; const V4 va = v4(a); V4 mx = v4(-1e300), t = v4(0); for (int i = 0; i < n; ++i) { e[i] *= va; mx = e[i] > mx ? e[i] : mx; }
-    const V4 m = v4(std::max({mx[0], mx[1], mx[2], mx[3]})); for (int i = 0; i < n; ++i) e[i] = vexp4(e[i] - m); if (nz % 4) for (int z = 0; z < 3; ++z) for (int l = nz % 4; l < 4; ++l) e[n-3+z][l] = 0;
-    for (int i = 0; i < n; ++i) t += e[i]; double r = R()*(t[0] + t[1] + t[2] + t[3]); int last = 0;
-    for (int i = 0; i < n; ++i) { const double q = e[i][0] + e[i][1] + e[i][2] + e[i][3]; if (r < q) { for (int l = 0; l < 4; ++l) { if (e[i][l] > 0) last = 4*i + l; if (r < e[i][l]) return 4*i + l; r -= e[i][l]; } return last; } r -= q; if (q > 0) for (int l = 0; l < 4; ++l) if (e[i][l] > 0) last = 4*i + l; }
+  // Heatbath list, slot j = 24*block + 8*z + lane <-> element w^z h_(8*block+lane). out[j] = Re Tr(h X). Single precision: relative error of a probability about 1e-6;
+  // the element is only a proposal inside H and the action is always updated in double precision.
+  void traces(const M3& X, V8* __restrict out) const { V8 a[9], b[9]; for (int x = 0; x < 3; ++x) for (int k = 0; k < 3; ++k) { a[3*x+k] = v8(float(X.r[3*k+x])); b[3*x+k] = v8(float(X.i[3*k+x])); }
+    const V8 c = v8(-0.5f), w = v8(0.8660254f);
+    for (const Hb& h : hb) { V8 x = h.r[0]*a[0] - h.i[0]*b[0], y = h.r[0]*b[0] + h.i[0]*a[0];
+      #pragma GCC unroll 8
+      for (int k = 1; k < 9; ++k) { x = x + h.r[k]*a[k] - h.i[k]*b[k]; y = y + h.r[k]*b[k] + h.i[k]*a[k]; }
+      const V8 u = c*x, v = w*y; *out++ = x; *out++ = u - v; *out++ = u + v; } }
+  static V8 vexp8(V8 x) { typedef int I8 __attribute__((vector_size(32))); const V8 lo = v8(-80.f), sh = v8(12582912.f); x = x < lo ? lo : x; const V8 k0 = x*v8(1.44269504f) + sh, k = k0 - sh, r = (x - k*v8(0.693359375f)) + k*v8(2.12194440e-4f);
+    V8 p = v8(1.f/5040); p = p*r + v8(1.f/720); p = p*r + v8(1.f/120); p = p*r + v8(1.f/24); p = p*r + v8(1.f/6); p = p*r + v8(0.5f); p = p*r + v8(1.f); p = p*r + v8(1.f); return p*(V8)(((I8)k0 + 127) << 23); }
+  static double sum8(V8 v) { typedef float V4f __attribute__((vector_size(16))); V4f a, b; std::memcpy(&a, &v, 16); std::memcpy(&b, (const char*)&v + 16, 16); a += b; return double(a[0]) + a[1] + a[2] + a[3]; }
+  // draw j with probability exp(a Re Tr(h_j X)) / sum; e = scratch of nk/8 vectors
+  int draw(const M3& X, double a, V8* __restrict e, Xo& R) const { traces(X, e); const int n = nk/8; const V8 va = v8(float(a)); V8 mx = v8(-1e30f); for (int i = 0; i < n; ++i) { e[i] *= va; mx = e[i] > mx ? e[i] : mx; }
+    float m0 = mx[0]; for (int l = 1; l < 8; ++l) m0 = std::max(m0, mx[l]); const V8 m = v8(m0);
+    #pragma GCC unroll 3
+    for (int i = 0; i < n; ++i) e[i] = vexp8(e[i] - m);
+    if (nz % 8) for (int z = 0; z < 3; ++z) for (int l = nz % 8; l < 8; ++l) e[n-3+z][l] = 0;
+    V8 t = v8(0); for (int i = 0; i < n; ++i) t += e[i]; double r = R()*sum8(t); int last = 0;
+    for (int i = 0; i < n; ++i) { const double q = sum8(e[i]); if (r < q || i == n-1) { for (int l = 0; l < 8; ++l) if (e[i][l] > 0) { last = 8*i + l; if (r < e[i][l]) return last; r -= e[i][l]; } return last; } r -= q; }
     return last; }
-  M3 elem(int j) const { const int a = 4*(j/12) + j%4, z = (j%12)/4; const C w = std::polar(1.0, 2*kPi*z/3); M3 m; for (int k = 0; k < 9; ++k) { const C x = w*C(hr[k][a], hi[k][a]); m.r[k] = x.real(); m.i[k] = x.imag(); } return m; }
+  M3 elem(int j) const { const int a = 8*(j/24) + j%8, z = (j%24)/8; const C w = std::polar(1.0, 2*kPi*z/3); M3 m; for (int k = 0; k < 9; ++k) { const C x = w*C(hr[k][a], hi[k][a]); m.r[k] = x.real(); m.i[k] = x.imag(); } return m; }
 };
 }  // namespace gh::su3
