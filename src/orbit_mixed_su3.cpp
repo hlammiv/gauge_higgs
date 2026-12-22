@@ -38,11 +38,11 @@ int main(int c, char** v) {
   double run = 0; int nr = 0;
   for (int t = 0; t < th; ++t) { na = nt = 0; sweep(); w = std::min(2.0, std::max(0.01, w*(na > 0.5*nt ? 1.03 : 0.97))); A = totA();
     if (!fre && t < th*4/5) { run += A - A0; if (++nr == 50) { a += 0.5*is2*run/nr; run = 0; nr = 0; } } }
-  Stats sA, sP, sW; std::vector<double> prof(T, 0.0); const auto t0 = std::chrono::steady_clock::now(); const int ev = 50;
+  Stats sA, sP, sW; std::vector<double> prof(T, 0.0); const auto t0 = std::chrono::steady_clock::now(); const int ev = std::getenv("OM_WEV") ? atoi(std::getenv("OM_WEV")) : 50;   // sweeps between W and slice measurements
   for (int t = 0; t < ms; ++t) { sweep(); if (t % 100 == 0) A = totA(); sA.add(a + is2*(A - A0)); sP.add(1 - A/Np);
     if (t % ev == 0) { double k = 0; for (auto& u : U) k += O.hop(u); sW.add(k/(4*V)); for (std::int64_t s = 0; s < V; ++s) for (int m = 0; m < 3; ++m) for (int n = m+1; n < 3; ++n) prof[s/(V/T)] += plq(s, m, n); } }
   const double sec = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(); double lo = 9, hi = -9;
   for (double x : prof) { x /= (3.0*V/T)*((ms + ev - 1)/ev); lo = std::min(lo, x); hi = std::max(hi, x); }
   std::printf("# grp L T kappa e0 | b(e0) err tau | plaq perr | slice_min slice_max | ms/sweep | W werr\n");
-  std::printf("%s %d %d %.4f %.4f  %.5f %.5f %.1f  %.5f %.5f  %.3f %.3f  %.2f  %.5f %.5f\n", v[1], L, T, pure ? 1e9 : kap, e0, sA.mean(), sA.tau_error(), sA.tau_int(), sP.mean(), sP.tau_error(), lo, hi, 1e3*sec/ms, sW.mean(), sW.tau_error());
+  std::printf("%s %d %d %.4f %.4f  %.5f %.5f %.1f  %.5f %.5f  %.3f %.3f  %.2f  %.10f %.10f\n", v[1], L, T, pure ? 1e9 : kap, e0, sA.mean(), sA.tau_error(), sA.tau_int(), sP.mean(), sP.tau_error(), lo, hi, 1e3*sec/ms, sW.mean(), sW.tau_error());
 }
