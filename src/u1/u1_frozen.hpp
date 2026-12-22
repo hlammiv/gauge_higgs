@@ -37,6 +37,7 @@
 #include <cmath>
 #include <complex>
 #include <algorithm>
+#include <cstdlib>
 
 namespace gh {
 namespace u1 {
@@ -78,6 +79,10 @@ struct U1Frozen {
   bool zq_hop = true;       // perform the Z_q-sector heatbath sweep (q>1)
   bool matter_metro = false; // muca builds/runs: use a BROAD uniform-proposal matter Metropolis (so the
                              // bias can drive B across a first-order jump); a heatbath proposal stays trapped.
+  bool parallel_sweep = false; // GH_PARSWEEP=1: use the OpenMP CHECKERBOARD sweep (per-direction + site-parity
+                             // for links; site-parity for chi). Order-independent (RNG is site-keyed) so it is a
+                             // valid Markov chain with the SAME equilibrium (statistically, not bit-identical to
+                             // the sequential sweep). ONLY when muca is OFF (muca's global running A/B would race).
   std::uint64_t sweep_count = 0;
   std::uint64_t g_prop = 0, g_acc = 0;       // gauge Metropolis acceptance
   std::uint64_t gor_prop = 0, gor_acc = 0;   // gauge overrelaxation acceptance (matter accept)
@@ -93,7 +98,9 @@ struct U1Frozen {
   Real   A_run = 0.0;       // running global A (gauge action; resynced each sweep when mucaA is set)
 
   U1Frozen(const std::array<int, D>& ext, std::uint64_t seed)
-      : lat(ext), th(static_cast<std::size_t>(lat.vol) * D, 0.0), chi(lat.vol, 0.0), rng(seed) {}
+      : lat(ext), th(static_cast<std::size_t>(lat.vol) * D, 0.0), chi(lat.vol, 0.0), rng(seed) {
+    if (const char* e = std::getenv("GH_PARSWEEP")) parallel_sweep = std::atoi(e) != 0;
+  }
 
   void hot(Real sigma = 1.0) {
     for (std::int64_t s = 0; s < lat.vol; ++s) {
@@ -176,6 +183,7 @@ struct U1Frozen {
 
   // ---- one full sweep ----
   void sweep() {
+    if (parallel_sweep && !mucaA && !mucab) { sweep_parallel(); return; }   // OpenMP checkerboard (muca off)
     const std::uint64_t t = sweep_count;
     if (mucab) B_run = B();   // resync the running B once per sweep
     if (mucaA) A_run = A();   // resync the running A (gauge action) once per sweep
@@ -282,6 +290,91 @@ struct U1Frozen {
       }
 
     if (mucab && muca_build) mucab->wl_record(double(B_run));   // Wang-Landau record the current B
+    ++sweep_count;
+  }
+
+  // OpenMP CHECKERBOARD sweep (muca OFF). Per direction mu, update site-parity p in two passes: same-parity
+  // same-direction links never share a plaquette, and the staple/matter terms read only the OTHER parity (or
+  // read-only fields), so each pass is race-free. RNG is site-keyed (Rng::key(...,x,mu)) -> order-independent.
+  // Valid Markov chain, SAME equilibrium as the sequential sweep (statistically identical observables).
+  void sweep_parallel() {
+    const std::uint64_t t = sweep_count;
+    unsigned long long gp=0, ga=0, grp=0, gra=0, zp=0, zf=0;
+
+    // 1. gauge link Metropolis
+    for (int mu = 0; mu < D; ++mu) for (int p = 0; p < 2; ++p) {
+      #pragma omp parallel for schedule(static) reduction(+:gp,ga)
+      for (std::int64_t x = 0; x < lat.vol; ++x) {
+        if (lat.parity[x] != p) continue;
+        const std::size_t idx = x * D + mu;
+        const Complex G = gauge_staple(x, mu);
+        const Real psi = chi[lat.neighbor_fwd(x, mu)] - chi[x];
+        const Real th_old = th[idx];
+        const Real th_new = th_old + gauge_step * (2.0 * rng.uniform(Rng::key(0xA1, t, x, mu, 0)) - 1.0);
+        const Real m_old = std::cos(q * th_old + psi), m_new = std::cos(q * th_new + psi);
+        const Real dS = -beta * (plaq_cos_at(G, th_new) - plaq_cos_at(G, th_old)) - 2.0 * kappa * (m_new - m_old);
+        ++gp;
+        if (dS <= 0.0 || rng.uniform(Rng::key(0xA2, t, x, mu, 0)) < std::exp(-dS)) { th[idx] = th_new; ++ga; }
+      }
+    }
+
+    // 2. gauge overrelaxation (accept on matter term)
+    for (int it = 0; it < n_gor; ++it) for (int mu = 0; mu < D; ++mu) for (int p = 0; p < 2; ++p) {
+      #pragma omp parallel for schedule(static) reduction(+:grp,gra)
+      for (std::int64_t x = 0; x < lat.vol; ++x) {
+        if (lat.parity[x] != p) continue;
+        const std::size_t idx = x * D + mu;
+        const Complex G = gauge_staple(x, mu);
+        const Real psi = chi[lat.neighbor_fwd(x, mu)] - chi[x];
+        const Real th_old = th[idx];
+        const Real th_new = -2.0 * std::arg(G) - th_old;
+        const Real m_old = std::cos(q * th_old + psi), m_new = std::cos(q * th_new + psi);
+        const Real dS = -2.0 * kappa * (m_new - m_old);
+        ++grp;
+        if (dS <= 0.0 || rng.uniform(Rng::key(0xA3, t, it, x * D + mu)) < std::exp(-dS)) { th[idx] = th_new; ++gra; }
+      }
+    }
+
+    // 3. Z_q-sector heatbath (no muca term)
+    if (zq_hop && q > 1) for (int mu = 0; mu < D; ++mu) for (int p = 0; p < 2; ++p) {
+      #pragma omp parallel for schedule(static) reduction(+:zp,zf)
+      for (std::int64_t x = 0; x < lat.vol; ++x) {
+        if (lat.parity[x] != p) continue;
+        const std::size_t idx = x * D + mu;
+        const Complex G = gauge_staple(x, mu);
+        const Real th0 = th[idx];
+        Real lw[256]; Real wmax = -1e300;
+        for (int m = 0; m < q; ++m) { lw[m] = beta * plaq_cos_at(G, th0 + 2.0 * kPi * m / q); wmax = std::max(wmax, lw[m]); }
+        Real sum = 0.0; for (int m = 0; m < q; ++m) { lw[m] = std::exp(lw[m] - wmax); sum += lw[m]; }
+        Real r = rng.uniform(Rng::key(0xB0, t, x, mu, 0)) * sum; int sel = 0;
+        for (int m = 0; m < q; ++m) { r -= lw[m]; if (r <= 0.0) { sel = m; break; } }
+        ++zp;
+        if (sel != 0) { th[idx] = th0 + 2.0 * kPi * sel / q; ++zf; }
+      }
+    }
+
+    // 4. matter heatbath (exact von Mises, no muca)
+    for (int p = 0; p < 2; ++p) {
+      #pragma omp parallel for schedule(static)
+      for (std::int64_t x = 0; x < lat.vol; ++x) {
+        if (lat.parity[x] != p) continue;
+        const Complex R = matter_resultant(x);
+        Real a = 2.0 * kappa * std::abs(R), alpha = std::arg(R);
+        if (a < 0.0) { a = -a; alpha += kPi; }
+        chi[x] = alpha + draw_vonmises(a, rng, Rng::key(0xC0, t, x));
+      }
+    }
+
+    // 5. matter overrelaxation (action-preserving, no muca)
+    for (int it = 0; it < n_or; ++it) for (int p = 0; p < 2; ++p) {
+      #pragma omp parallel for schedule(static)
+      for (std::int64_t x = 0; x < lat.vol; ++x) {
+        if (lat.parity[x] != p) continue;
+        chi[x] = 2.0 * std::arg(matter_resultant(x)) - chi[x];
+      }
+    }
+
+    g_prop += gp; g_acc += ga; gor_prop += grp; gor_acc += gra; z_prop += zp; z_flip += zf;
     ++sweep_count;
   }
 

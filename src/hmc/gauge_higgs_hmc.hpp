@@ -8,6 +8,7 @@
 #include "action/scalar_higgs.hpp"
 #include "hmc/hmc.hpp"  // for Integrator enum
 #include "core/profile.hpp"  // GH_PROF_* (no-op unless -DGH_PROFILE)
+#include "u1/u1_mucab.hpp"   // struct MucaB (generic Wang-Landau bias g(B); reused for SU(2) muca-in-L_link)
 #include <cmath>
 
 namespace gh {
@@ -41,6 +42,39 @@ struct GaugeHiggsHMC {
   // stats
   std::uint64_t traj_count = 0, accept_count = 0;
   Real last_dH = 0.0;
+
+  // ---- multicanonical-in-matter (Wang-Landau bias g(B) on the extensive hopping B = matter_B) ----
+  // Ported from the U(1) MucaB to TUNNEL the joint gauge+matter first-order jump: biasing the matter order
+  // parameter B flattens its barrier and the gauge co-relaxes via the HMC. STABLE WL convention: biased
+  // weight exp(-S - g(B)) with wl_record g+=f at the VISITED bin (over-visited bins gain g -> exp(-g)
+  // suppresses them -> the chain flees -> the histogram flattens). With S = beta*A - kappa*B + V the
+  // effective matter action is V - kappa*B + g(B)  =>  matter force uses kappa_eff = kappa - g'(B); HMC
+  // accept ADDS dg = g(B_f) - g(B_i) to dH. (The opposite sign exp(-S+g)/kappa+g' is POSITIVE feedback and
+  // traps the chain -- do not use it.) EVERYTHING is gated on (mucab != nullptr): with no muca, keff()==kappa
+  // and the accept correction is skipped, so the gh_string / non-muca path is BYTE-IDENTICAL.
+  u1::MucaB* mucab = nullptr;   // Wang-Landau bias (non-null => muca active)
+  bool   muca_build = false;    // (unused here; WL recording done by the driver per outer iteration)
+  double B_run = 0.0;           // running B for the broad matter Metropolis (resynced each sweep)
+
+  // ---- multicanonical-in-GAUGE-ACTION (Wang-Landau bias g(A) on the extensive plaquette action A) ----
+  // A-axis analog of mucab, to TUNNEL the first-order GAUGE-freezing (confined<->frozen) jump where the
+  // matter CO-JUMPS (biasing B alone can't drag the gauge across; biasing A flattens the gauge barrier and
+  // the matter co-relaxes via the broad matter move). SAME STABLE convention as mucab: biased weight
+  // exp(-S - g(A)), S = beta*A - kappa*B + V, WL wl_record g+=f at the visited A-bin (over-visited A gains g
+  // -> exp(-g) suppresses -> the chain flees -> the A-histogram flattens). The effective GAUGE action is
+  // beta*A + g(A)  =>  the gauge force uses beta_eff = beta + g'(A) (add_gauge_force is linear in its beta
+  // argument, so this is exact); the HMC accept ADDS dg = g(A_f) - g(A_i) to dH. EVERYTHING is gated on
+  // (mucaA != nullptr): with no A-bias beta_eff_A()==beta and the accept correction is skipped, so the
+  // non-muca / mucab-only path is BYTE-IDENTICAL. Reweight: canonical P(A) = biased-visit * exp(+g(A)).
+  u1::MucaB* mucaA = nullptr;   // Wang-Landau bias g(A) on the extensive gauge action (non-null => active)
+
+  Real matter_B_now() const { return matter_B<D, N>(phi, U, *rep); }
+  // kappa_eff = kappa - g'(B): the bias slope at the current B. Recomputes B (O(vol*D*d^2)); fine at L<=6.
+  Real keff() const { return mucab ? kappa - Real(mucab->gprime(double(matter_B_now()))) : kappa; }
+  // Extensive gauge (plaquette) action A = gauge_action(U, beta=1) = sum_pl (1-(1/N)ReTrU_pl); conjugate to beta.
+  Real gauge_A_now() const { return gauge_action<D, N>(U, 1.0); }
+  // beta_eff = beta + g'(A): the A-bias slope at the current A. == beta when mucaA==null. Recomputes A (O(vol*D)).
+  Real beta_eff_A() const { return mucaA ? beta + Real(mucaA->gprime(double(gauge_A_now()))) : beta; }
 
   GaugeHiggsHMC(const std::array<int, D>& extents, const Representation<N>& R, std::uint64_t seed)
       : lat(extents), U(lat), P(lat), Flink(lat),
@@ -102,6 +136,49 @@ struct GaugeHiggsHMC {
     }
   }
 
+  // Broad-proposal sphere Metropolis on the matter field -- the multicanonical TUNNELING move. The small
+  // geodesic HMC step cannot drive B across the first-order jump; this proposes a FRESH unit vector per site
+  // (broad) and accepts under the biased matter weight:  d(-S-g) = -dV + kappa*dB - [g(B+dB)-g(B)].
+  // Only the matter sector (onsite V + the 2D bonds touching the site) and B change; the gauge is untouched.
+  // Maintains B_run (resynced from matter_B at sweep start; per-move dB is exact). |phi|=1 preserved by the
+  // unit-normalized proposal. With mucab==null the g-terms drop -> a valid (unbiased) broad matter update.
+  // w = proposal width: phi_new = normalize(phi_old + w * xi), xi ~ complex Gaussian. w -> inf is a fully
+  // random direction (rejected for a strong potential); small w is local. Tune w for ~30-50% acceptance.
+  double broad_metro_sweep(std::uint64_t sweepid, Real w = 0.4) {
+    const int d = phi.d;
+    B_run = double(matter_B_now());
+    std::uint64_t acc = 0, tot = 0;
+    for (std::int64_t s = 0; s < lat.vol; ++s) {
+      const DVec pold = phi.get(s);
+      DVec pnew = pold;
+      Real n2 = 0.0;
+      for (int k = 0; k < d; ++k) {
+        const Real re = rng.gauss(Rng::key(0xB1A, sweepid, static_cast<std::uint64_t>(s), static_cast<std::uint64_t>(2 * k)));
+        const Real im = rng.gauss(Rng::key(0xB1A, sweepid, static_cast<std::uint64_t>(s), static_cast<std::uint64_t>(2 * k + 1)));
+        pnew(k) = pold(k) + Complex(w * re, w * im);
+        n2 += std::norm(pnew(k));
+      }
+      const Real inv = 1.0 / std::sqrt(n2);
+      for (int k = 0; k < d; ++k) pnew(k) *= Complex(inv, 0.0);
+      const Real dV = potential ? (potential->value(pnew) - potential->value(pold)) : Real(0);
+      Real dB = 0.0;                                   // bonds touching s: forward s->s+mu, backward s-mu->s
+      for (int mu = 0; mu < D; ++mu) {
+        const DVec Dfy = rep->rotate(U(s, mu), phi.get(lat.neighbor_fwd(s, mu)));        // phi_s = 1st factor
+        dB += 2.0 * (dot(pnew, Dfy).real() - dot(pold, Dfy).real());
+        const std::int64_t sb = lat.neighbor_bwd(s, mu);
+        const DVec px_b = phi.get(sb);                                                  // phi_s = 2nd factor
+        dB += 2.0 * (dot(px_b, rep->rotate(U(sb, mu), pnew)).real()
+                   - dot(px_b, rep->rotate(U(sb, mu), pold)).real());
+      }
+      Real dlog = -dV + kappa * dB;
+      if (mucab) dlog -= mucab->gval(B_run + dB) - mucab->gval(B_run);
+      const double rr = rng.uniform(Rng::key(0xB2A, sweepid, static_cast<std::uint64_t>(s), 0));
+      if (dlog >= 0.0 || rr < std::exp(dlog)) { phi.set(s, pnew); B_run += dB; ++acc; }
+      ++tot;
+    }
+    return tot ? double(acc) / double(tot) : 0.0;
+  }
+
   Real hamiltonian() const {
     return P.kinetic() + pi.kinetic()
          + gauge_action<D, N>(U, beta)
@@ -115,19 +192,20 @@ struct GaugeHiggsHMC {
     // matter back-reaction and the scalar force (kills GeneralRep's ~3x fast_D recompute).
     if (use_link_cache) build_Dcache();
     const std::vector<DMat>* dc = use_link_cache ? &Dcache : nullptr;
+    const Real ke = keff();   // kappa - g'(B) under the multicanonical bias; == kappa when mucab==null
     // link force: gauge staple + matter staple ; P -= eps F
     Flink.zero();
     { GH_PROF_SCOPE(add_gauge_force);
-      add_gauge_force<D, N>(U, beta, Flink); }
+      add_gauge_force<D, N>(U, beta_eff_A(), Flink); }   // muca-in-A: beta_eff = beta + g'(A) (== beta if mucaA null)
     { GH_PROF_SCOPE(add_matter_link_force);
-      add_matter_link_force<D, N>(phi, U, *rep, kappa, Flink, dc); }
+      add_matter_link_force<D, N>(phi, U, *rep, ke, Flink, dc); }
     #pragma omp parallel for schedule(static)
     for (std::int64_t i = 0; i < static_cast<std::int64_t>(P.p.size()); ++i)
       for (int a = 0; a < n_gen<N>(); ++a) P.p[i][a] -= eps * Flink.p[i][a];
     // scalar force ; pi += eps F_phi
     { GH_PROF_SCOPE(scalar_force);
-    if (potential) scalar_force<D, N>(phi, U, *rep, kappa, *potential, Fphi, dc);
-    else           scalar_force<D, N>(phi, U, *rep, kappa, lambda, Fphi, dc); }
+    if (potential) scalar_force<D, N>(phi, U, *rep, ke, *potential, Fphi, dc);
+    else           scalar_force<D, N>(phi, U, *rep, ke, lambda, Fphi, dc); }
     #pragma omp parallel for schedule(static)
     for (std::size_t i = 0; i < pi.data.size(); ++i) pi.data[i] += eps * Fphi.data[i];
     if (frozen_phi) project_pi_tangent();   // drop the radial force component (|phi|=1 constraint)
@@ -178,11 +256,22 @@ struct GaugeHiggsHMC {
     std::vector<Complex> phi_save = phi.data;
 
     const Real H_i = hamiltonian();
+    const double Bi = mucab ? double(matter_B_now()) : 0.0;   // pre-MD B for the muca-in-B accept correction
+    const double Ai = mucaA ? double(gauge_A_now())  : 0.0;   // pre-MD A for the muca-in-A accept correction
     md_evolve();
     if (reunit_each_traj) U.reunitarize_all();
     const Real H_f = hamiltonian();
 
     last_dH = H_f - H_i;
+    // multicanonical: integrate the BIASED Hamiltonian (force via kappa_eff) but accept on the EXACT
+    // biased dH = dH_unbiased + dg, dg = g(B_f) - g(B_i). The +dg accept correction is MANDATORY for a
+    // correct biased ensemble (piecewise-linear g is non-conservative in the MD; the exact gval diff fixes it).
+    if (mucab) last_dH += Real(mucab->gval(double(matter_B_now())) - mucab->gval(Bi));
+    if (mucaA) {
+      const double Af = double(gauge_A_now());
+      if (Af < mucaA->Bmin || Af > mucaA->Bmax) last_dH = Real(1e300);            // HARD window wall (g=+inf outside)
+      else last_dH += Real(mucaA->gval(Af) - mucaA->gval(Ai));                    // muca-in-A accept correction
+    }
     ++traj_count;
     const double r = rng.uniform(Rng::key(0xE5, traj_count));
     bool accept = (last_dH <= 0.0) || (r < std::exp(-last_dH));

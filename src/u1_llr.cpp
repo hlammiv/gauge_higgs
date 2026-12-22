@@ -64,7 +64,15 @@ struct LLRParams {
   // (kappa vs A); unset => fall back to a0 (old behavior).
   bool   bridge_set = false, kridge_set = false;
   Real   d0 = 0, d1 = 0, d2 = 0, e0 = 0, e1 = 0, e2 = 0;
+  // FROZEN |phi|=1 (London limit) matter path -- env GH_LLR_FROZEN=1. lambda is ignored when set.
+  bool   frozen = false;
 };
+
+// Read GH_LLR_FROZEN=1 once; set P.frozen.
+inline void parse_frozen(LLRParams& P) {
+  if (const char* s = std::getenv("GH_LLR_FROZEN"))
+    P.frozen = (std::atoi(s) != 0);
+}
 
 // Per-cell RM seeds. a1_init ~ beta(A), a2_init ~ kappa(A); both default to a0 if no ridge given.
 inline Real a1_init(const LLRParams& P, Real A) { return P.bridge_set ? (P.d0 + P.d1 * A + P.d2 * A * A) : P.a0; }
@@ -84,6 +92,7 @@ void apply_knobs(u1::U1LLR<kDim>& E, const LLRParams& P) {
   E.delta0 = P.delta0; E.n_hit_g = P.n_hit_g; E.n_over = P.n_over;
   E.tau_s = P.tau_s; E.n_md_s = P.n_md_s;
   E.n_site = P.n_site; E.site_w = P.site_w;
+  E.frozen = P.frozen;   // FROZEN |phi|=1 matter path (env GH_LLR_FROZEN=1); set BEFORE cold()/hot()
 }
 
 void emit_header(const LLRParams& P, int N1, int N2) {
@@ -255,11 +264,42 @@ int mode_fdcheck(int argc, char** argv) {
   const Real lambda = af(3, 0.5);
   const std::uint64_t seed = (std::uint64_t)ai(4, 12345);
 
+  LLRParams Pf; parse_frozen(Pf);   // GH_LLR_FROZEN=1 -> also exercise the frozen |phi|=1 path
+
   u1::U1LLR<kDim> E(make_ext(L), seed);
   E.q = q; E.lambda = lambda;
   const Real fderr = E.fd_self_check(60, 60);
   std::printf("FDCHECK: D=%d L=%d q=%d  max|helper - recompute-delta| = %.3e  (pass < 1e-9: %s)\n",
               kDim, L, q, fderr, fderr < 1e-9 ? "YES" : "NO");
+
+  // FROZEN self-check: matter_resultant<->site_dB + incremental-B vs recompute over passes; then a
+  // 1-cell smoke (drive a frozen config into a window + a few RM iterations) reporting B drift.
+  Real fderr_frozen = 0.0;
+  if (Pf.frozen) {
+    u1::U1LLR<kDim> Ef(make_ext(L), seed + 7u);
+    Ef.q = q;                                              // lambda ignored when frozen
+    fderr_frozen = Ef.fd_self_check_frozen(60, 8);
+    std::printf("FDCHECK[FROZEN]: D=%d L=%d q=%d  max|resultant-dB - site_dB| & |B_run - recompute_B| = %.3e  (pass < 1e-9: %s)\n",
+                kDim, L, q, fderr_frozen, fderr_frozen < 1e-9 ? "YES" : "NO");
+
+    // 1-cell frozen smoke: fresh engine, frozen knobs, warm + drive into a bulk window, RM a few iters.
+    u1::U1LLR<kDim> Es(make_ext(L), seed + 13u);
+    LLRParams Ps; Ps.frozen = true; apply_knobs(Es, Ps); Es.q = q;
+    Es.hot();
+    for (int w = 0; w < 30; ++w) { long h = 0, a = 0; Es.update_constrained2d(1.0, 0.5, Es.A_run, -Es.B_run, 1e9, 1e9, false, h, a); }
+    const Real A0f = Es.A_run, E2f = -Es.B_run;
+    const Real hw1f = std::max(2.0, 0.04 * std::fabs(A0f) + 2.0);
+    const Real hw2f = std::max(4.0, 0.04 * std::fabs(E2f) + 4.0);
+    const bool seeded = Es.seed_cell(A0f, E2f, hw1f, hw2f, 1.0, 0.5, 4000);
+    Real a1f, a2f; u1::U1LLR<kDim>::RMDiag df;
+    if (seeded) Es.rm_solve2d(A0f, E2f, hw1f, hw2f, 1.0, 0.5, 30, 50, a1f, a2f, &df);
+    const Real bdrift = std::fabs(Es.B_run - Es.recompute_B());
+    const Real adrift = std::fabs(Es.A_run - Es.recompute_A());
+    std::printf("FDCHECK[FROZEN]: 1-cell (A0=%.2f E2_0=%.2f hw1=%.2f hw2=%.2f seeded=%s) -> a1=%.4f a2=%.4f\n",
+                A0f, E2f, hw1f, hw2f, seeded ? "YES" : "NO", seeded ? a1f : 0.0, seeded ? a2f : 0.0);
+    std::printf("FDCHECK[FROZEN]: incremental A_run/B_run vs recompute drift = %.3e / %.3e  res_A=%.3e res_E2=%.3e acc_g=%.3f\n",
+                adrift, bdrift, df.res_A, df.res_E2, df.acc_gauge);
+  }
 
   // STEP 2: one-cell RM convergence at a target IN THE BULK of support (not on the A=0 / B=max
   // boundary, where <A>/<E2> cannot pin to the centre). Warm a config near (beta~1,kappa~0.3),
@@ -285,7 +325,7 @@ int mode_fdcheck(int argc, char** argv) {
               E.g_driftA, E.g_driftB, hw1, hw2);
   const bool conv = (d.res_A < 0.25 * (2 * hw1)) && (d.res_E2 < 0.25 * (2 * hw2));
   std::printf("FDCHECK: RM converged in cell: %s\n", conv ? "YES" : "NO");
-  return (fderr < 1e-9) ? 0 : 1;
+  return (fderr < 1e-9 && fderr_frozen < 1e-9) ? 0 : 1;
 }
 
 // =====================================================================================
@@ -336,6 +376,7 @@ int mode_seed(int argc, char** argv) {
   }
   const char* cfgdir = argv[16];
   parse_init_ridges(P);   // per-cell beta(A)/kappa(A) drive-in seeds (env U1_LLR_BRIDGE/KRIDGE)
+  parse_frozen(P);
   const int N1 = (int)((P.Atop - P.Abot) / P.step1 + 0.5) + 1;
   const int N2 = 2 * P.nperp + 1;
   emit_header(P, N1, N2);
@@ -408,6 +449,7 @@ int mode_solve(int argc, char** argv) {
   const Real a0 = af(7);
   P.a0 = a0;
   parse_init_ridges(P);   // per-cell beta(A)/kappa(A) RM seeds (env U1_LLR_BRIDGE/KRIDGE)
+  parse_frozen(P);
   const unsigned K = (unsigned)ai(8), NRM = (unsigned)ai(9);
   const std::uint64_t seed = (std::uint64_t)ai(10);
 
@@ -458,6 +500,7 @@ int mode_slab(int argc, char** argv) {
   P.delta0 = af(13, P.delta0); P.n_hit_g = (int)ai(14, P.n_hit_g); P.n_over = (int)ai(15, P.n_over);
   P.tau_s = af(16, P.tau_s); P.n_md_s = (int)ai(17, P.n_md_s); P.n_site = (int)ai(18, P.n_site); P.site_w = af(19, P.site_w);
   parse_init_ridges(P);                                   // a1~beta(A) seed via U1_LLR_BRIDGE
+  parse_frozen(P);
 
   const int N1 = (P.step1 > 0) ? (int)((P.Atop - P.Abot) / P.step1 + 0.5) + 1 : 1;
   std::printf("LLR1DA(grp,D,Nt,Nx): U1q%d %d %d %d | kappa=%g | A=[%g,%g] step1=%g hw1=%g | "
@@ -530,6 +573,7 @@ int mode_rect(int argc, char** argv) {
   P.delta0 = af(16, P.delta0); P.n_hit_g = (int)ai(17, P.n_hit_g); P.n_over = (int)ai(18, P.n_over);
   P.tau_s = af(19, P.tau_s); P.n_md_s = (int)ai(20, P.n_md_s); P.n_site = (int)ai(21, P.n_site); P.site_w = af(22, P.site_w);
   parse_init_ridges(P);
+  parse_frozen(P);
 
   const int N1 = (int)((P.Atop - P.Abot) / P.step1 + 0.5) + 1;     // A columns (high A -> low A)
   const int N2 = (int)((Bmax - Bmin) / P.step2 + 0.5) + 1;          // B rows (low B -> high B)
@@ -609,6 +653,7 @@ int mode_rect_seed(int argc, char** argv) {
   P.delta0 = af(15, P.delta0); P.n_hit_g = (int)ai(16, P.n_hit_g); P.n_over = (int)ai(17, P.n_over);
   P.tau_s = af(18, P.tau_s); P.n_md_s = (int)ai(19, P.n_md_s); P.n_site = (int)ai(20, P.n_site); P.site_w = af(21, P.site_w);
   parse_init_ridges(P);
+  parse_frozen(P);
 
   const int N1 = (int)((P.Atop - P.Abot) / P.step1 + 0.5) + 1;
   const int N2 = (int)((Bmax - Bmin) / P.step2 + 0.5) + 1;
@@ -692,5 +737,6 @@ int main(int argc, char** argv) {
   P.n_site  = (int)ai(24, P.n_site);
   P.site_w  = af(25, P.site_w);
   parse_init_ridges(P);   // per-cell beta(A)/kappa(A) RM seeds (env U1_LLR_BRIDGE/KRIDGE)
+  parse_frozen(P);
   return mode_full(P);
 }

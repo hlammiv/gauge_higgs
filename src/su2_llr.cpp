@@ -14,6 +14,8 @@
 #include "rep/rep_fundamental.hpp"
 #include "rep/rep_adjoint.hpp"
 #include "rep/rep_general.hpp"
+#include "rep/finite_subgroups.hpp"      // close_group, gens_2T (2T group for the GH_LLR_COSET jump)
+#include "action/vacuum_alignment.hpp"   // singlet_vev (2T-singlet VEV for the coset jump)
 #include <cstdio>
 #include <cstdlib>
 #include <string>
@@ -87,6 +89,12 @@ int main(int argc, char** argv) {
   hmc.kappa = kappa; hmc.tau = tau; hmc.nmd = nmd; hmc.potential = &pot;
   const bool frozen = (std::getenv("GH_FROZEN") != nullptr);
   hmc.frozen_phi = frozen;
+  // GH_LLR_SWAPSEED: texture-pinning falsifier (gates plan step 1). Swap ONLY the starting
+  // configuration of the two annealing passes (ascending pass starts DISORDERED, descending
+  // starts ORDERED); the a1 seed interpolation is untouched. If per-cell a1 is a property of
+  // the sampled window (physics), results are unchanged; if it is conditional on the carried
+  // gauge texture (seam artifact), a1 and the composite beta_f shift by the dedup band.
+  const bool swapseed = (std::getenv("GH_LLR_SWAPSEED") != nullptr);
 
   const double nplaq = static_cast<double>(hmc.lat.n_plaq());
   const double nbond = static_cast<double>(kDim) * static_cast<double>(hmc.lat.vol);  // # matter bonds
@@ -106,12 +114,43 @@ int main(int argc, char** argv) {
   if (baxis)
     std::printf("# columns: b0  B0  a2(eff_kappa)  acc_matter  resid_b  meanB  avg_plaq  L_link  side(0=cold/ordered,1=hot/disord)\n");
   else
-    std::printf("# columns: e0  A0  a1(beta_slope)  acc_hmc  resid_e  meanE  avg_plaq  L_link  side(0=cold/ordered,1=hot/disord)\n");
+    std::printf("# columns: e0  A0  a1(beta_slope)  acc_hmc  resid_e  meanE  avg_plaq  L_link  side(0=cold/ordered,1=hot/disord)  Kused(==Kmax=>tau capped)\n");
   std::printf("# TWO-SIDED annealing: cold pass ascends e from the ordered end, hot pass descends from the\n");
   std::printf("# disordered end; each cell seeded from its STABLE side so the restraint only interpolates\n");
   std::printf("# the unstable middle. Filter cells by small resid_e in the post-processor.\n");
+  if (swapseed)
+    std::printf("# SWAPSEED ON: ascending pass starts DISORDERED, descending pass starts ORDERED "
+                "(opposite-texture seeding; a1 seed line unchanged)\n");
 
   LLRWindow<kDim, kN> llr(hmc);
+  // SEAM FIX (1D-A): per-cell matter equilibration. GH_LLR_MEQUIL = # broad sphere-Metropolis sweeps on phi
+  // after windowing A, so the matter relaxes to its conditional equilibrium (nulls the NRM-dependent beta_f
+  // seam from wrong-basin carried matter in gap cells). GH_LLR_MEQUIL_W = broad-move width.
+  if (const char* s = std::getenv("GH_LLR_MEQUIL"))   llr.n_mequil = std::max(0, std::atoi(s));
+  if (const char* s = std::getenv("GH_LLR_MEQUIL_W")) llr.mequil_w = std::atof(s);
+  if (llr.n_mequil) std::printf("# SEAM FIX: per-cell matter equilibration = %d broad sweeps (w=%.3f) after A-windowing\n",
+                                llr.n_mequil, llr.mequil_w);
+  // SEAM FIX #2 (GH_LLR_COSET=n): n nonlocal 2T-coset sweeps per heatbath trajectory. Builds the |2T|=24
+  // group and its singlet VEV once; the jump makes the barrier gap cells ergodic (see llr_hmc.hpp). Declared
+  // in main() scope so the pointers handed to llr stay valid through the cell loop. Heatbath path only.
+  std::vector<Cmat<kN>> G2T; DVec coset_vev;
+  if (const char* s = std::getenv("GH_LLR_COSET")) {
+    llr.n_coset = std::max(0, std::atoi(s));
+    if (llr.n_coset) {
+      G2T = close_group<kN>(gens_2T());
+      coset_vev = singlet_vev<kN>(*rep, G2T).vev;
+      llr.coset_G = &G2T; llr.coset_vev = &coset_vev;
+      std::printf("# SEAM FIX #2: %d 2T-COSET sweeps/traj (|2T|=%zu, |singlet_vev|=%.4f) -- nonlocal "
+                  "barrier-interior mixer\n", llr.n_coset, G2T.size(), std::sqrt(coset_vev.norm2()));
+    }
+  }
+  // SLAB-FLIP barrier crosser (GH_LLR_SLABFLIP=n attempts/traj, GH_LLR_SLABW=width): order-parameter-preserving
+  // collective move (rotate a spatial slab's crossing-links by one coherent SU(2)). Empirical test of whether a
+  // collective move can cross the L=6 strong-first-order barrier. Prints mean acceptance in the footer.
+  if (const char* s = std::getenv("GH_LLR_SLABFLIP")) llr.n_slab = std::max(0, std::atoi(s));
+  if (const char* s = std::getenv("GH_LLR_SLABW"))    llr.slab_w = std::atof(s);
+  if (llr.n_slab) std::printf("# SLAB-FLIP barrier crosser: %d attempts/traj, width=%.2f (order-parameter-preserving)\n",
+                              llr.n_slab, llr.slab_w);
   if (baxis) {                                     // 1D-B: window matter B at FIXED beta (forces heatbath+hardwin)
     llr.baxis = true; llr.beta_phys = beta_phys;
     llr.use_heatbath = true; llr.hard_window = true; hmc.beta = beta_phys;
@@ -133,11 +172,11 @@ int main(int argc, char** argv) {
   const int nmid = ncells / 2;
   const int overlap = 2;                          // both passes penetrate the middle by this many cells
 
-  struct Row { Real e0, A0, a1, accH, resid, meanA, avgpl, llink; int side; };
+  struct Row { Real e0, A0, a1, accH, resid, meanA, avgpl, llink; int side; int Kused; };
   std::vector<Row> rows;
-  auto emit = [&](const Row& r) {                 // SAME divided format as the sorted footer
-    std::printf("%.4f %.1f %.5f %.3f %.4g %.5f %.5f %.5f %d\n",
-                r.e0, r.A0, r.a1, r.accH, r.resid / tilenorm, r.meanA / tilenorm, r.avgpl, r.llink, r.side);
+  auto emit = [&](const Row& r) {                 // SAME divided format as the sorted footer + Kused (col 10):
+    std::printf("%.4f %.1f %.5f %.3f %.4g %.5f %.5f %.5f %d %d\n",   // Kused==Kmax => tau capped the RM window
+                r.e0, r.A0, r.a1, r.accH, r.resid / tilenorm, r.meanA / tilenorm, r.avgpl, r.llink, r.side, r.Kused);
   };
   // Per-pass bracket a1: cold starts ABOVE beta_f (ordered branch slope ~3.0), hot BELOW (disordered ~1.8).
   const Real a1_cold = argf(17, 3.0), a1_hot = argf(18, 1.8);
@@ -156,7 +195,7 @@ int main(int argc, char** argv) {
                                  &accH, &resid, &meanA, &Kused);   // K=Kmax; tau-adaptive in-RM (item 1)
     a1g = a1;
     Row r{e0, A0, a1, (Real)accH, (Real)resid, (Real)meanA,
-          avg_plaquette<kDim, kN>(hmc.U), link_energy<kDim, kN>(hmc.phi, hmc.U, *rep), side};
+          avg_plaquette<kDim, kN>(hmc.U), link_energy<kDim, kN>(hmc.phi, hmc.U, *rep), side, Kused};
     rows.push_back(r);
     emit(r); std::fflush(stdout);                 // per-cell flush: crash/timeout recovery + live monitoring
   };
@@ -174,7 +213,7 @@ int main(int argc, char** argv) {
                                  &accM, &resid, &meanB, &Kused, /*baxis=*/true);
     a2g = a2;
     Row r{b0, B0, a2, (Real)accM, (Real)resid, (Real)meanB,
-          avg_plaquette<kDim, kN>(hmc.U), link_energy<kDim, kN>(hmc.phi, hmc.U, *rep), side};
+          avg_plaquette<kDim, kN>(hmc.U), link_energy<kDim, kN>(hmc.phi, hmc.U, *rep), side, Kused};
     rows.push_back(r);
     emit(r); std::fflush(stdout);
   };
@@ -214,15 +253,21 @@ int main(int argc, char** argv) {
     hmc.U.cold(); hmc.phi.gaussian(hmc.rng, 12345, rep->real, 0.3); if (frozen) hmc.normalize_phi();
     { Real a2g = a2_hot; for (int i = 0; i <= std::min(ncells - 1, nmid + overlap); ++i) run_cellB(i, a2g, 1); }
   } else {
-    // pass A: COLD (ordered) start, ascend e from e_lo to just past the middle
-    hmc.U.cold(); hmc.phi.cold(1.0); if (frozen) hmc.normalize_phi();
+    // pass A: ascend e from e_lo to just past the middle (default COLD/ordered; SWAPSEED: hot)
+    if (!swapseed) { hmc.U.cold(); hmc.phi.cold(1.0); }
+    else           { hmc.U.hot(hmc.rng, 0.8); hmc.phi.gaussian(hmc.rng, 12345, rep->real, 0.3); }
+    if (frozen) hmc.normalize_phi();
     { Real a1g = a1_cold; for (int i = 0; i <= std::min(ncells - 1, nmid + overlap); ++i) run_cell(i, a1g, 0); }
-    // pass B: HOT (disordered) start, descend e from e_hi to just past the middle
-    hmc.U.hot(hmc.rng, 0.8); hmc.phi.gaussian(hmc.rng, 12345, rep->real, 0.3); if (frozen) hmc.normalize_phi();
+    // pass B: descend e from e_hi to just past the middle (default HOT/disordered; SWAPSEED: cold)
+    if (!swapseed) { hmc.U.hot(hmc.rng, 0.8); hmc.phi.gaussian(hmc.rng, 12345, rep->real, 0.3); }
+    else           { hmc.U.cold(); hmc.phi.cold(1.0); }
+    if (frozen) hmc.normalize_phi();
     { Real a1g = a1_hot; for (int i = ncells - 1; i >= std::max(0, nmid - overlap); --i) run_cell(i, a1g, 1); }
   }
 
   std::printf("# total_trajectories=%ld  (adaptiveK=%d)\n", llr.traj_tot, adaptiveK ? 1 : 0);
+  if (llr.n_slab) std::printf("# SLAB-FLIP mean acceptance = %.4f  (%ld attempts) -- can a collective move cross the barrier?\n",
+                              llr.slab_acc_n ? llr.slab_acc_sum / llr.slab_acc_n : 0.0, llr.slab_acc_n);
   // Redundant SORTED footer (human-readable; post-processor de-dups vs the streamed rows by round(e,5)).
   std::printf("# --- sorted footer (rows above are the per-cell streamed copy) ---\n");
   std::sort(rows.begin(), rows.end(), [](const Row& a, const Row& b) { return a.e0 < b.e0; });

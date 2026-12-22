@@ -15,6 +15,7 @@
 #include "u1/u1_frozen.hpp"
 #include "u1/monopole.hpp"    // monopole_density<D> (rho_M); defines reduced_plaq_angle<D>
 #include "u1/gauge_obs.hpp"   // wilson_grids, polyakov_abs (|P_n|), creutz_chi (sigma_1/sigma_q) -- DEFINITIVE discriminants
+#include "u1/helicity.hpp"    // helicity modulus Upsilon: !=0 <=> massless photon <=> Coulomb (Coulomb-vs-Higgs discriminant)
 #define GH_U1_HAVE_REDUCED_PLAQ_ANGLE   // monopole.hpp already provided it -> photon_mass.hpp must not redefine
 #include "u1/photon_structure.hpp"      // m_gamma via the static magnetic structure factor (needs L_s>=16)
 #include "u1/zq_gauge.hpp"              // pure Z_q gauge theory = the kappa->inf MATCHING target (digitization proof)
@@ -40,31 +41,66 @@ int mode_point(int argc, char** argv) {
   const std::uint64_t seed = (std::uint64_t)ai(8, 7);
   const int n_or = (int)ai(9, 3);
 
+  // Env-gated per-config gauge-action dump: GH_DUMP_A=1 prints '# Aconf <A>' each sweep, so the
+  // CONTINUITY-check (non-tunneling) cases can build the canonical P(A) directly from a plain point run
+  // (no muca needed where there is no barrier). One value per measured sweep; downstream histograms it.
+  const bool dump_A = []{ const char* e = std::getenv("GH_DUMP_A"); return e && std::atoi(e) != 0; }();
+  // GH_COLD=1 starts from the ordered (cold) config instead of hot. For the hot-vs-cold CONVERGENCE
+  // (bracketing-only) test: if hot and cold runs land on the same <A>/P(A), there is no hysteresis.
+  const bool cold_start = []{ const char* e = std::getenv("GH_COLD"); return e && std::atoi(e) != 0; }();
+  // P0 (composite-charge screening): GH_SIGMA_CHARGES="2,3" (q6) / "2,4" (q8) requests EXTRA Creutz sigma
+  // channels chi(2,2) for each listed charge m (screened iff q | m). PURELY ADDITIVE: when unset, the
+  // legacy sigma1/sigma2/sigmaq output below is byte-identical, so running jobs + all existing analysis
+  // are unaffected. The extra channels print on a separate "# sigma_charges:" line only when set.
+  std::vector<int> sig_charges;
+  if (const char* e = std::getenv("GH_SIGMA_CHARGES")) {
+    std::string es(e); size_t p = 0;
+    while (p <= es.size()) {
+      size_t c = es.find(',', p);
+      std::string tok = es.substr(p, c == std::string::npos ? std::string::npos : c - p);
+      if (!tok.empty()) { int m = std::atoi(tok.c_str()); if (m >= 1) sig_charges.push_back(m); }
+      if (c == std::string::npos) break;
+      p = c + 1;
+    }
+  }
+
   U1Frozen<kDim> s(ext(L), seed);
-  s.beta = beta; s.kappa = kappa; s.q = q; s.n_or = n_or; s.hot(0.8);
-  std::printf("# u1_frozen point: D=%d L=%d beta=%g kappa=%g q=%d  nsweep=%ld ntherm=%ld n_or=%d\n",
-              kDim, L, beta, kappa, q, nsweep, ntherm, n_or);
+  s.beta = beta; s.kappa = kappa; s.q = q; s.n_or = n_or;
+  if (cold_start) s.cold(); else s.hot(0.8);
+  std::printf("# u1_frozen point: D=%d L=%d beta=%g kappa=%g q=%d  nsweep=%ld ntherm=%ld n_or=%d  dump_A=%d cold=%d\n",
+              kDim, L, beta, kappa, q, nsweep, ntherm, n_or, (int)dump_A, (int)cold_start);
   s.thermalize((int)ntherm);
   double mA = 0, mB = 0, mP = 0, mL = 0, mA2 = 0, mB2 = 0; long n = 0;
   // DEFINITIVE gauge-sector discriminants (docs/gauge_phase_observables_DEFINITIVE.md), measured on a stride.
   double mRho = 0, mP1 = 0, mPq = 0; long ng = 0;
+  u1::HelicityAccum<kDim> hel;   // helicity modulus (all planes, isotropic): !=0 => Coulomb, ~0 => Higgs/confined
   WGrid w1(3, std::vector<double>(3, 0.0)), wq(3, std::vector<double>(3, 0.0));
-  WGrid acc1(3, std::vector<double>(3, 0.0)), accq(3, std::vector<double>(3, 0.0));
+  WGrid w2(3, std::vector<double>(3, 0.0)), wd(3, std::vector<double>(3, 0.0));  // charge-2 (w2) + charge-1 scratch (wd)
+  WGrid acc1(3, std::vector<double>(3, 0.0)), accq(3, std::vector<double>(3, 0.0)), acc2(3, std::vector<double>(3, 0.0));
+  std::vector<WGrid> accE(sig_charges.size(), WGrid(3, std::vector<double>(3, 0.0)));   // P0 extra sigma channels
   for (long i = 0; i < nsweep; ++i) {
     s.sweep();
     const double A = s.A(), B = s.B();
+    if (dump_A) std::printf("# Aconf %.6f\n", A);   // per-config gauge action for offline P(A) (GH_DUMP_A=1)
     mA += A; mB += B; mA2 += A * A; mB2 += B * B; mP += s.avg_plaq(); mL += s.link_energy(); ++n;
     if (i % 4 == 0) {                                  // gauge discriminants on a stride (decorrelate + cheaper)
       mRho += monopole_density<kDim>(s.th, s.lat);
+      hel.add(s.th, s.lat);
       mP1  += polyakov_abs<kDim>(s.th, s.lat, 1);
       mPq  += polyakov_abs<kDim>(s.th, s.lat, q);
       wilson_grids<kDim>(s.th, s.lat, q, 2, w1, wq);
-      for (int R = 1; R <= 2; ++R) for (int T = 1; T <= 2; ++T) { acc1[R][T] += w1[R][T]; accq[R][T] += wq[R][T]; }
+      wilson_grids<kDim>(s.th, s.lat, 2, 2, wd, w2);   // charge-2 channel (q4: 4 does NOT divide 2 -> sigma2>0 Z2 residue)
+      for (int R = 1; R <= 2; ++R) for (int T = 1; T <= 2; ++T) { acc1[R][T] += w1[R][T]; accq[R][T] += wq[R][T]; acc2[R][T] += w2[R][T]; }
+      for (size_t c = 0; c < sig_charges.size(); ++c) {   // P0 extra charges (only when GH_SIGMA_CHARGES set)
+        WGrid scr(3, std::vector<double>(3, 0.0)), wm(3, std::vector<double>(3, 0.0));
+        wilson_grids<kDim>(s.th, s.lat, sig_charges[c], 2, scr, wm);
+        for (int R = 1; R <= 2; ++R) for (int T = 1; T <= 2; ++T) accE[c][R][T] += wm[R][T];
+      }
       ++ng;
     }
   }
-  for (int R = 1; R <= 2; ++R) for (int T = 1; T <= 2; ++T) { acc1[R][T] /= ng; accq[R][T] /= ng; }
-  const double sig1 = creutz_chi(acc1, 2), sigq = creutz_chi(accq, 2);   // sigma_1 (charge-1) + sigma_q control
+  for (int R = 1; R <= 2; ++R) for (int T = 1; T <= 2; ++T) { acc1[R][T] /= ng; accq[R][T] /= ng; acc2[R][T] /= ng; }
+  const double sig1 = creutz_chi(acc1, 2), sigq = creutz_chi(accq, 2), sig2 = creutz_chi(acc2, 2);   // sigma_1, sigma_q, sigma_2 (charge-2)
   const double V = double(s.lat.vol);
   // susceptibilities = Var/vol (intensive); chi_link (conjugate to kappa) PEAKS at the Higgs transition,
   // chi_plaq (conjugate to beta) peaks at the gauge transition. The order parameter, NOT the hopping energy.
@@ -73,8 +109,23 @@ int mode_point(int argc, char** argv) {
   std::printf("# <A>=%.4f  <B>=%.4f  <plaq>=%.5f  <cos>_link=%.5f\n", mA / n, mB / n, mP / n, mL / n);
   std::printf("# chi_plaq=%.5f  chi_link=%.5f   (Var/vol; peak => transition)\n", chiA, chiB);
   // IDENTIFY set: sigma_1>0 = charge-1 confined (Confined OR deep-Higgs-Z_q); sigma_q=control; |P1| = deconf order param.
-  std::printf("# rho_M=%.5f  |P1|=%.5f  |Pq|=%.5f  sigma1=%.5f  sigmaq=%.5f   (sigma=chi(2,2); area>0=confine)\n",
-              mRho / ng, mP1 / ng, mPq / ng, sig1, sigq);
+  std::printf("# rho_M=%.5f  |P1|=%.5f  |Pq|=%.5f  sigma1=%.5f  sigma2=%.5f  sigmaq=%.5f  Y_hel=%.5f   (sigma=chi(2,2); sigma2=charge-2; area>0=confine; Y_hel!=0 => Coulomb)\n",
+              mRho / ng, mP1 / ng, mPq / ng, sig1, sig2, sigq,
+              hel.upsilon(beta, s.lat.vol, /*spatial_only=*/false));   // isotropic L^4: average all planes
+  if (!sig_charges.empty()) {                       // P0: composite-charge screening hierarchy (extra line)
+    std::printf("# sigma_charges:");
+    for (size_t c = 0; c < sig_charges.size(); ++c) {
+      for (int R = 1; R <= 2; ++R) for (int T = 1; T <= 2; ++T) accE[c][R][T] /= ng;
+      // SIGN-ROBUST Creutz: charge-m Wilson loops go NEGATIVE when m | q (the Z_{q/m} residue makes
+      // <cos(m*flux)> < 0, e.g. charge-4 in q8), which nan's the raw -ln[ratio]. The |W| area-law
+      // magnitude is well-defined and IS the confinement measure (the sign is the residue phase, not
+      // the string tension). For unscreened charges with W>0 this equals the raw Creutz.
+      WGrid aw = accE[c];
+      for (int R = 1; R <= 2; ++R) for (int T = 1; T <= 2; ++T) aw[R][T] = std::fabs(aw[R][T]);
+      std::printf(" sigma%d=%.5f", sig_charges[c], creutz_chi(aw, 2));
+    }
+    std::printf("  (chi(2,2) on |W| per charge; sign-robust; screened iff q|m)\n");
+  }
   std::printf("# gauge_acc=%.2f gor_acc=%.2f zq_flip=%.2f matter_acc=%.2f step=%.3f\n",
               s.gauge_acc(), s.gor_rate(), s.zq_flip(), s.matter_acc(), s.gauge_step);
   std::printf("# DONE\n");
@@ -150,28 +201,71 @@ int mode_mucaA(int argc, char** argv) {
 
   // Convention: biased weight exp(-S + g(A)); accept uses +Δg; reweight uses exp(-g). WL DECREMENTS g on visit.
   MucaB WA(Amin, Amax, nbin);
-  s.mucaA = &WA;
+  // WARM-START (GH_MUCA_WARM=<file.gA>): resume the WL bias from a prior partial/converged g(A) so L>=8 can be
+  // built across SEVERAL bounded (<=5 min) invocations that accumulate -- the fix for "L=8 doesn't tunnel in one
+  // budget". Same (Amin,Amax,nbin) domain only (same L); load restores g and f, build continues from there.
+  if (const char* wf = std::getenv("GH_MUCA_WARM")) {
+    if (WA.load(wf)) std::printf("# warm-start: loaded g(A) from %s (resume f=%.4f)\n", wf, WA.f);
+    else std::printf("# warm-start: FAILED to load %s -- starting fresh\n", wf);
+  }
+  s.mucaA = &WA; s.matter_metro = true;   // broad uniform-proposal matter Metropolis (mirror mode_muca): a von
+                                          // Mises heatbath proposal only ever proposes the ORDERED direction and
+                                          // stays trapped, so the A-bias can never drive the system across the wall.
   const double lo = Amin + 0.05 * (Amax - Amin), hi = Amax - 0.05 * (Amax - Amin);
   const double Amid = 0.5 * (Amin + Amax);
   std::printf("# u1_frozen mucaA: D=%d L=%d beta=%g kappa=%g q=%d  A=[%g,%g] nbin=%d  (tunnels the large-beta Z_q barrier)\n",
               kDim, L, beta, kappa, q, Amin, Amax, nbin);
-  long sweep = 0; int stage = 0; double avlo = 1e18, avhi = -1e18; bool tunneled = false;
+  const double loband = Amid - 0.1 * (Amax - Amin), hiband = Amid + 0.1 * (Amax - Amin);
+  long sweep = 0; int stage = 0; double avlo = 1e18, avhi = -1e18; bool build_spanned = false;
   while (sweep < maxsweep && WA.f > 0.01) {
     for (int k = 0; k < 2000 && sweep < maxsweep; ++k, ++sweep) {
       s.sweep();
       const double A = s.cur_A();
       const int bi = WA.bin(A); WA.g[bi] -= WA.f; WA.H[bi] += 1;
       avlo = std::min(avlo, A); avhi = std::max(avhi, A);
-      if (A < Amid - 0.1 * (Amax - Amin)) tunneled |= (avhi > Amid + 0.1 * (Amax - Amin));
     }
+    build_spanned = (avlo < loband && avhi > hiband);   // build merely SAW both basins -- NOT a tunneling verdict
     const double flat = WA.flatness(lo, hi);
-    std::printf("# sweep %ld stage %d f=%.4f flat=%.2f  A[%.0f,%.0f] tunneled=%d\n",
-                sweep, stage, WA.f, flat, avlo, avhi, (int)tunneled);
+    std::printf("# sweep %ld stage %d f=%.4f flat=%.2f  A[%.0f,%.0f] spanned=%d\n",
+                sweep, stage, WA.f, flat, avlo, avhi, (int)build_spanned);
     if (flat > 0.8) { WA.halve_f(); ++stage; }
-  }
+    { char cp[512]; std::snprintf(cp, sizeof cp, "%s.gA", outbase); WA.save(cp); }  // CHECKPOINT g every stage
+  }                                                                                  // -> bounded chunks resume + survive timeout
   char gpath[512]; std::snprintf(gpath, sizeof gpath, "%s.gA", outbase); WA.save(gpath);
-  std::printf("# DONE: f=%.4f A[%.0f,%.0f] (mid=%.0f) TUNNELED=%s -> wrote %s\n",
-              WA.f, avlo, avhi, Amid, tunneled ? "YES" : "NO", gpath);
+  std::printf("# DONE build: f=%.4f A[%.0f,%.0f] (mid=%.0f) spanned=%s -> wrote %s\n",
+              WA.f, avlo, avhi, Amid, build_spanned ? "YES" : "NO", gpath);
+
+  // ---- production: fixed g, reweight -> CANONICAL gauge-action histogram P(A) (weights exp(-g(A))) ----
+  // Mirrors u1_mucab.cpp:67-81 (B->A). With the bias FROZEN (no more WL decrement) the chain still tunnels;
+  // each visit deposits exp(-g(A)) into its A-bin, undoing the bias so the bin sum is the canonical P(A).
+  // Two peaks at the height-balanced beta => first order; barrier depth ln(P_max/P_min) feeds Lee-Kosterlitz.
+  WA.reset_hist();
+  std::vector<double> Hw(nbin, 0.0);                 // sum of exp(-g) per A-bin (reweighted canonical density)
+  const long nprod = ai(14, 40000);                  // production sweeps (optional 15th positional arg)
+  // Count genuine ROUND-TRIPS (low<->high) in the FROZEN-bias chain -- THIS is the tunneling verdict. The old
+  // build-phase latch fired on a single ballistic crossing (false positives at L=8); a real tunnel random-walks
+  // across the barrier many times, so we require >=5 round-trips.
+  int basin = 0; long crossings = 0;
+  for (long t = 0; t < nprod; ++t) {
+    s.sweep();
+    const double A = s.cur_A();
+    Hw[WA.bin(A)] += std::exp(-WA.gval(A));
+    const int b = (A < loband) ? -1 : (A > hiband) ? +1 : 0;
+    if (b != 0) { if (basin != 0 && b != basin) ++crossings; basin = b; }
+  }
+  const long round_trips = crossings / 2;
+  const bool tunneled = round_trips >= 5;
+  char hp[512]; std::snprintf(hp, sizeof hp, "%s.histA", outbase);
+  FILE* fp = std::fopen(hp, "w");
+  std::fprintf(fp, "# A_bin_centre  reweighted_density  g(A)   (beta=%g kappa=%g q=%d L=%d nprod=%ld)\n",
+               beta, kappa, q, L, nprod);
+  for (int i = 0; i < nbin; ++i)
+    std::fprintf(fp, "%g %g %g\n", Amin + (i + 0.5) * WA.dB, Hw[i], WA.g[i]);
+  std::fclose(fp);
+  std::printf("# wrote %s (g) and %s (reweighted canonical P(A))\n", gpath, hp);
+  std::printf("# prod_round_trips=%ld TUNNELED=%s  (>=5 round-trips in frozen-bias production = genuine tunnel)\n",
+              round_trips, tunneled ? "YES" : "NO");
+  std::printf("# DONE\n");
   return 0;
 }
 
@@ -229,13 +323,22 @@ int mode_pm(int argc, char** argv) {
 
   std::array<int, kDim> e{}; e[0] = Lt; for (int m = 1; m < kDim; ++m) e[m] = Ls;   // dir 0=time(Lt), 1..=space(Ls)
   U1Frozen<kDim> s(e, seed);
-  s.beta = beta; s.kappa = kappa; s.q = q; s.n_or = n_or; s.hot(0.8);
+  s.beta = beta; s.kappa = kappa; s.q = q; s.n_or = n_or;
+  // GH_COLD=1 starts ORDERED (cold) instead of hot. For the hot-vs-cold equilibration check of the photon
+  // estimator deep in the Higgs (does the stiff large-kappa gauge field actually mix, or is m_gamma a stuck-chain
+  // artifact?): run with and without GH_COLD and compare m2_robust / R(p). Hot!=cold => not equilibrated.
+  const bool cold_start = []{ const char* e = std::getenv("GH_COLD"); return e && std::atoi(e) != 0; }();
+  if (cold_start) s.cold(); else s.hot(0.8);
+  // GH_DUMP_A=1 prints '# Sconf <S(p_min)> <plaq>' per measured config, so the lowest-momentum magnetic
+  // structure factor TIME SERIES is available offline for tau_int + hot-start relaxation diagnostics.
+  const bool dump_S = []{ const char* e = std::getenv("GH_DUMP_A"); return e && std::atoi(e) != 0; }();
   s.thermalize((int)ntherm);
   const u1::PhotonMomenta<kDim> mom = u1::photon_momenta<kDim>(s.lat);
   const int ng = mom.n_groups();
   std::vector<std::vector<Real>> perConfig;
   // full gauge fingerprint on the SAME points (so the phase map can be classified entirely by the gauge field).
   double mP = 0, mL = 0, mRho = 0, mP1 = 0, mPq = 0; long nm = 0;
+  u1::HelicityAccum<kDim> hel;   // helicity modulus (spatial/magnetic planes): !=0 => Coulomb, ~0 => Higgs/confined
   WGrid w1(3, std::vector<double>(3, 0.0)), wq(3, std::vector<double>(3, 0.0));
   WGrid acc1(3, std::vector<double>(3, 0.0)), accq(3, std::vector<double>(3, 0.0));
   const int WRT = Rmax + 1;
@@ -244,8 +347,10 @@ int mode_pm(int argc, char** argv) {
     s.sweep();
     if (i % meas_every == 0) {
       perConfig.push_back(u1::photon_structure_factor<kDim>(s.th, s.lat, mom));
+      if (dump_S) std::printf("# Sconf %.6f %.6f\n", ng ? perConfig.back()[0] : 0.0, s.avg_plaq());
       mP += s.avg_plaq(); mL += s.link_energy();
       mRho += monopole_density<kDim>(s.th, s.lat);
+      hel.add(s.th, s.lat);
       mP1 += polyakov_abs<kDim>(s.th, s.lat, 1); mPq += polyakov_abs<kDim>(s.th, s.lat, q);
       wilson_grids<kDim>(s.th, s.lat, q, 2, w1, wq);
       for (int R = 1; R <= 2; ++R) for (int T = 1; T <= 2; ++T) { acc1[R][T] += w1[R][T]; accq[R][T] += wq[R][T]; }
@@ -267,9 +372,15 @@ int mode_pm(int argc, char** argv) {
               Ls, Lt, beta, kappa, q, perConfig.size(), ng, nfit);
   std::printf("# m_gamma=%.5f  m2=%.6f +- %.6f  phat2_min=%.4f   (m_gamma~0 => COULOMB)\n",
               fit.m_gamma, fit.m2, fit.m2_err, ng ? mom.phat2[0] : 0.0);
+  // ADDITIVE robust estimators (monotone-window weighted LSQ + two-shell R-ratio), each with jackknife error.
+  std::printf("# m2_robust=%.6f +- %.6f nfit_used=%d   (NaN => <3 monotone shells, honest fail)\n",
+              fit.m2_robust, fit.m2_robust_err, fit.nfit_used);
+  std::printf("# R_ratio=%.4f +- %.4f   (massless ~2.0 => COULOMB; massive ->1 => HIGGS)\n",
+              fit.R_ratio, fit.R_ratio_err);
   std::printf("# <plaq>=%.5f  <cos>_link=%.5f\n", mP / nm, mL / nm);
-  std::printf("# rho_M=%.5f  |P1|=%.5f  |Pq|=%.5f  sigma1=%.5f  sigmaq=%.5f\n",
-              mRho / nm, mP1 / nm, mPq / nm, sig1, sigq);
+  std::printf("# rho_M=%.5f  |P1|=%.5f  |Pq|=%.5f  sigma1=%.5f  sigmaq=%.5f  Y_hel=%.5f\n",
+              mRho / nm, mP1 / nm, mPq / nm, sig1, sigq,
+              hel.upsilon(beta, s.lat.vol, /*spatial_only=*/true));   // magnetic helicity: !=0 => Coulomb
   for (int g = 0; g < ng; ++g)
     std::printf("# phat2=%.4f  R=%.5f +- %.5f\n", mom.phat2[g],
                 g < (int)fit.R.size() ? fit.R[g] : 0.0, g < (int)fit.R_err.size() ? fit.R_err[g] : 0.0);
@@ -310,16 +421,20 @@ int mode_zq(int argc, char** argv) {
   const long nsweep = ai(5, 4000), ntherm = ai(6, 1500);
   const std::uint64_t seed = (std::uint64_t)ai(7, 7);
 
-  ZqGauge<kDim> s(ext(L), seed); s.beta = beta; s.q = q; s.hot();
+  ZqGauge<kDim> s(ext(L), seed); s.beta = beta; s.q = q;
+  const bool cold_start = []{ const char* e = std::getenv("GH_COLD"); return e && std::atoi(e) != 0; }();
+  if (cold_start) s.cold(); else s.hot();   // GH_COLD=1 -> cold start (hysteresis bracketing of the Z_q transition)
   s.thermalize((int)ntherm);
-  double mP = 0, mA = 0, mRho = 0, mP1 = 0, mPq = 0; long n = 0, ng = 0;
+  double mP = 0, mA = 0, mA2 = 0, mRho = 0, mP1 = 0, mPq = 0; long n = 0, ng = 0;
+  u1::HelicityAccum<kDim> hel;   // pure-Z_q helicity: Y_hel!=0 confirms the q>=5 intermediate Coulomb phase
   WGrid w1(3, std::vector<double>(3, 0.0)), wq(3, std::vector<double>(3, 0.0));
   WGrid acc1(3, std::vector<double>(3, 0.0)), accq(3, std::vector<double>(3, 0.0));
   for (long i = 0; i < nsweep; ++i) {
     s.sweep();
-    mP += s.avg_plaq(); mA += s.A(); ++n;
+    mP += s.avg_plaq(); mA += s.A(); mA2 += s.A() * s.A(); ++n;
     if (i % 4 == 0) {
       mRho += monopole_density<kDim>(s.th, s.lat);
+      hel.add(s.th, s.lat);
       mP1  += polyakov_abs<kDim>(s.th, s.lat, 1);
       mPq  += polyakov_abs<kDim>(s.th, s.lat, q);
       wilson_grids<kDim>(s.th, s.lat, q, 2, w1, wq);
@@ -330,9 +445,11 @@ int mode_zq(int argc, char** argv) {
   for (int R = 1; R <= 2; ++R) for (int T = 1; T <= 2; ++T) { acc1[R][T] /= ng; accq[R][T] /= ng; }
   const double sig1 = creutz_chi(acc1, 2), sigq = creutz_chi(accq, 2);
   std::printf("# u1_frozen zq (pure Z_q gauge): D=%d L=%d beta=%g q=%d  nsweep=%ld\n", kDim, L, beta, q, nsweep);
-  std::printf("# <A>=%.4f  <plaq>=%.5f\n", mA / n, mP / n);
-  std::printf("# rho_M=%.5f  |P1|=%.5f  |Pq|=%.5f  sigma1=%.5f  sigmaq=%.5f   (sigma=chi(2,2); area>0=confine)\n",
-              mRho / ng, mP1 / ng, mPq / ng, sig1, sigq);
+  const double chiA = (mA2 / n - (mA / n) * (mA / n)) / double(s.lat.vol);
+  std::printf("# <A>=%.4f  <plaq>=%.5f  chi_plaq=%.5f  cold=%d\n", mA / n, mP / n, chiA, (int)cold_start);
+  std::printf("# rho_M=%.5f  |P1|=%.5f  |Pq|=%.5f  sigma1=%.5f  sigmaq=%.5f  Y_hel=%.5f   (sigma=chi(2,2); area>0=confine; Y_hel!=0 => Coulomb)\n",
+              mRho / ng, mP1 / ng, mPq / ng, sig1, sigq,
+              hel.upsilon(beta, s.lat.vol, /*spatial_only=*/false));
   return 0;
 }
 

@@ -143,6 +143,23 @@ Real link_energy(const CVecField<D>& phi, const GaugeField<D, N>& U,
   return s / (static_cast<Real>(lat.vol) * D);
 }
 
+// RAW EXTENSIVE matter hopping  B = sum_{x,mu} 2 Re[ phi_x^dag D^(R)(U_mu(x)) phi_{x+mu} ]  (forward links).
+// This is the multicanonical order parameter: S_H = sum_x V(phi_x) - kappa*B (see scalar_action above), so the
+// matter action is linear in B and the muca bias g(B) plugs in via kappa_eff = kappa + g'(B). NB the exact
+// relation to link_energy:  B = 2 * (vol*D) * link_energy  (link_energy is the per-bond MEAN without the factor 2).
+template <int D, int N>
+Real matter_B(const CVecField<D>& phi, const GaugeField<D, N>& U, const Representation<N>& rep) {
+  const Lattice<D>& lat = *phi.lat;
+  Real s = 0.0;
+  #pragma omp parallel for schedule(static) reduction(+:s)
+  for (std::int64_t x = 0; x < lat.vol; ++x)
+    for (int mu = 0; mu < D; ++mu) {
+      const DVec Dpy = rep.rotate(U(x, mu), phi.get(lat.neighbor_fwd(x, mu)));
+      s += 2.0 * dot(phi.get(x), Dpy).real();
+    }
+  return s;
+}
+
 // Higgs length L_phi = <phi^dag phi>.
 template <int D>
 Real higgs_length(const CVecField<D>& phi) {
