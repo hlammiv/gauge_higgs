@@ -19,3 +19,8 @@ Error: fit 0.0012 (+) cubic-minus-quadratic 0.0081 (+) L=8-to-L=12 shift 0.0022,
 Variants (12^3x24): cubic without kappa=3: 2.1525(16); cubic without kappa=20: 2.1439(52); quadratic, all: 2.1606(18), chi2/dof 29, rejected.
 Weak points: kappa=3 has only two usable e0 points, so its rule-made error is large and it carries almost no weight; the cubic therefore
 rests on five points. The extrapolation error dominates and only larger kappa will reduce it. One run (L12 k3 e0=0.15) has tau ~ 790 and is unreliable.
+
+## Update rule (written before any kappa=40, 80 run)
+Add kappa=40 and 80, same e0 grid and lattices. Same recipe: cubic in 1/kappa, ALL kappa (3-80), 12^3x24; error = fit (+) |cubic-quadratic| (+) L shift.
+The first blind number stays on record. Only after the updated number is committed does pure 2T run, with the same locator, e0 grid (0.15-0.45),
+lattices, sweeps and plateau rule. Comparison: difference / combined error; "match" means within 2 sigma, whatever the literature value.
