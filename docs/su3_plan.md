@@ -26,8 +26,8 @@ S = beta sum_p (1 - Re Tr U_p/3) - 2 kappa sum_links W(U), W(U) = Re <phi_0|D^(p
 - Published freezing couplings are not used to choose windows. (3^3x6 tests are for code only and are not used in any fit.)
 
 ## Steps for Sigma(1080), each needing approval
-1. Coarse map, 4^3x8 and 6^3x12, kappa 5 to 80: find where the line is and which e0 have a flat plateau.
-2. Fix grid and fit rule in writing, then scan 8^3x16 and 12^3x24. Expected leading shift of beta_c: C_F dimG/(kappa C2) = 0.59/kappa.
+1. DONE: coarse map, 4^3x8 and 6^3x12, kappa 5 to 80: find where the line is and which e0 have a flat plateau.
+2. DONE, see `stage7_rules.md`: the mixed-phase locator fails here (no plateau); scan with free-energy matching on 6^4 and 8^4 instead. Expected leading shift of beta_c:
 3. Commit blind value; ask; pure Sigma(1080) with the same locator.
 4. Restore the potential with couplings from our paper's (6,0) map. That irrep also has a Sigma(72x3) singlet, and the complex field has a global U(1) phase that the locked model leaves out.
 5. beta_1 < 0 term and the physics comparison with SU(3): plain Wilson freezes before scaling.

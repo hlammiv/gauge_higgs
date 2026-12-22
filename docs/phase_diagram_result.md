@@ -6,7 +6,7 @@ Both have ONE line, from (beta_c(H), kappa = inf) to (beta = inf, kappa_c), firs
 | kappa = inf end | 2.1545(28) Higgs, 2.1547(1) pure | 5.6599(69) Higgs, pure not yet run |
 | beta = inf end, kappa_c | 0.5065(10) | 0.5485(10) |
 | energy jump there (phi.phi') | about .18 to .27 (weak) | about .12 to .39 (strong) |
-| runs | 136/136 | see the table of runs left at the time of writing: ramps and loops complete, 11 spin runs above kappa_c still running |
+| runs | 136/136 | 133/133 |
 
 - **beta = inf end:** half-ordered starts (slab), L=12, one seed per kappa (2I also L=8, three seeds: switch at .546-.547). Error = one kappa step, not a full finite-size analysis. Runs in `spin_slab/`.
   These were added after the planned grids: the 2I grid (.560-.600) lay entirely above kappa_c, and hot starts there only showed how long the disordered phase survives.

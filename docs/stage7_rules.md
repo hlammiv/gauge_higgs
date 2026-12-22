@@ -1,0 +1,25 @@
+# Stage 7: Sigma(1080), locked (6,0) Higgs. Map outcome, new locator, rules (2026-12-22, before the scan)
+
+**Map (84 runs, 4^3x8 and 6^3x12, stage7map/): the mixed-phase locator has no plateau.** b(e0) swings between about 3.8 and 4.5 at kappa = 20-80, with tau up to 900.
+Likely reason: the plaquette jumps by about .67 and the interface sticks to lattice layers. The map is not used for any beta_c.
+
+**New locator: free-energy matching** (`scripts/ti_betac.py`, derivation in its header). Each phase is followed from an exactly known point; beta_c is where the bulk free
+energies are equal. No pure-H simulation enters: the ordered phase starts from the exact beta = kappa = inf value and comes down in kappa at large beta0.
+
+| Test (desktop, short) | This locator | Known |
+|---|---|---|
+| pure 2T, L=6 / L=8 | 2.15493(16) / 2.15463(15) | 2.15471(10) |
+| 2T, kappa=20, L=6 | 2.2011(9) | 2.20154(1) |
+| 2T, kappa=8, L=6 | 2.2833(11) | 2.28484(4) (1.4 sigma) |
+| 2I, kappa=20, L=6 | 5.7765(53) | 5.7732(4) |
+Two bugs found on the way: W printed with too few digits (gave 2.185 at kappa=20), then a noisy kappa integral, now fitted after subtracting the exact Gaussian part.
+First Sigma(1080) value, kappa=20, 4^4: 4.228(4). Test only, not used in the fit.
+
+## Rules
+1. kappa = 5, 6, 8, 12, 20, 40, 80; lattices 6^4 and 8^4; beta0 = 9; beta* = 5.5 5.2 4.7 4.4 4.2 4.2 4.2 (inside the two-phase interval of the tiny-lattice test / near the kappa=20 test).
+   A run counts only if at beta* the two starts stay in different phases and every point of a branch lies on a smooth curve.
+2. K = Gaussian + 2 terms; error includes |2 terms - 1 term| in quadrature.
+3. Extrapolation as Stage 6: cubic in 1/kappa, 8^4; drop the smallest kappa while chi2/dof > 3 (at least 5 kept); error = fit (+) |cubic-quadratic| (+) 6^4-to-8^4 shift.
+4. Commit the blind value; then ask before pure Sigma(1080), done with the same locator. Match = within 2 sigma.
+5. The mixed-phase results for 2T and 2I stand; this method is a third, independent check there.
+Estimated cost about 35 core-hours (the mixed-phase scan would have been about 220).
