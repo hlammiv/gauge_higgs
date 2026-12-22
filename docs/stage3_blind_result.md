@@ -24,3 +24,10 @@ rests on five points. The extrapolation error dominates and only larger kappa wi
 Add kappa=40 and 80, same e0 grid and lattices. Same recipe: cubic in 1/kappa, ALL kappa (3-80), 12^3x24; error = fit (+) |cubic-quadratic| (+) L shift.
 The first blind number stays on record. Only after the updated number is committed does pure 2T run, with the same locator, e0 grid (0.15-0.45),
 lattices, sweeps and plateau rule. Comparison: difference / combined error; "match" means within 2 sigma, whatever the literature value.
+
+## UPDATED BLIND result (kappa = 40, 80 added; still before any pure-2T run)
+
+    beta_c(kappa -> infinity) = 2.1545 +- 0.0028
+
+12^3x24: kappa=40 2.17743(8), kappa=80 2.16583(42). Cubic, all eight kappa: 2.15450, fit 0.00034 (chi2/dof 2.0, dof 4) (+) |cubic-quadratic| 0.0028
+(+) L shift 0.0001. Slope c = 0.42. Consistent with the first blind number, 2.1525(84).
