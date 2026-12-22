@@ -2,6 +2,7 @@
 //   su2_loops <kappa|inf> <L> <beta> <cold|hot> [therm=1000] [meas=5000] [seed=1] [every=5]
 // Two versions: 'full' uses the links U; 'proj' uses the nearest 2T element of each unitary-gauge link (gauge invariant: built from U and phi).
 // Prints 40 bin averages per loop: '<full|proj> R T b1 ... b40'.
+// GRP=2T|2O|2I (environment) selects the subgroup; default 2T.
 #include "orbit/orbit_su2.hpp"
 #include "orbit/xoshiro.hpp"
 #include <algorithm>
@@ -14,7 +15,7 @@ int main(int c, char** v) {
   if (c < 5) { std::fprintf(stderr, "usage: %s kappa|inf L beta cold|hot [therm meas seed every]\n", v[0]); return 1; }
   const bool pure = !strcmp(v[1], "inf"); const double kap = pure ? 0 : atof(v[1]), beta = atof(v[3]); const int L = atoi(v[2]);
   const int th = c > 5 ? atoi(v[5]) : 1000, ms = c > 6 ? atoi(v[6]) : 5000; Xo R(c > 7 ? strtoull(v[7], 0, 10) : 1); const int ev = c > 8 ? atoi(v[8]) : 5;
-  const Hop hop(Group::T); const std::vector<Quat> H = group_elements(Group::T); const int nh = H.size();
+  const char* gn = std::getenv("GRP"); const Group grp = parse_group(gn ? gn : "2T"); const Hop hop(grp); const std::vector<Quat> H = group_elements(grp); const int nh = H.size();
   Lattice<4> lat({L, L, L, L}); const std::int64_t V = lat.vol; std::vector<Quat> U(4*V), P(4*V);
   if (!strcmp(v[4], "hot")) for (auto& u : U) u = H[std::min(nh-1, int(R()*nh))];
   auto F = [&](std::int64_t s, int m) { return lat.neighbor_fwd(s, m); }; auto B = [&](std::int64_t s, int m) { return lat.neighbor_bwd(s, m); };
@@ -46,7 +47,7 @@ int main(int c, char** v) {
     if (!pure) { for (std::int64_t l = 0; l < 4*V; ++l) { double best = -9; for (const Quat& h : H) { const double d = h.w*U[l].w + h.x*U[l].x + h.y*U[l].y + h.z*U[l].z; if (d > best) { best = d; P[l] = h; } } }
       loops(P, o); for (int i = 0; i < M*M; ++i) bp[b*M*M+i] += o[i]; } }
   const double sec = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
-  std::printf("# su2_loops kappa=%s L=%d beta=%.6f start=%s therm=%d meas=%d seed=%s every=%d ms/sweep=%.2f\n", v[1], L, beta, v[4], th, ms, c > 7 ? v[7] : "1", ev, 1e3*sec/ms);
+  std::printf("# su2_loops grp=%s kappa=%s L=%d beta=%.6f start=%s therm=%d meas=%d seed=%s every=%d ms/sweep=%.2f\n", gn ? gn : "2T", v[1], L, beta, v[4], th, ms, c > 7 ? v[7] : "1", ev, 1e3*sec/ms);
   for (int k = 0; k < (pure ? 1 : 2); ++k) for (int r = 1; r <= M; ++r) for (int q = r; q <= M; ++q) { std::printf("%s %d %d", k ? "proj" : "full", r, q);
     for (int b = 0; b < NB; ++b) std::printf(" %.8f", (k ? bp : bf)[b*M*M+(r-1)*M+q-1]/nn[b]);
     std::printf("\n"); }

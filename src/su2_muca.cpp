@@ -3,6 +3,7 @@
 //   Links: 4 Metropolis hits with weight exp(-g(A)), then an exact heatbath over U -> hU, h in 2T, with that same weight.
 //   su2_muca <kappa|inf> <L> <wl_sweeps> <prod_sweeps> <seed> [elo=0] [ehi=0.75] [nbin=240]
 // Output: '# trips N' (full traversals between the outer fifths), then 'e lnrho H'. Analysis: scripts/muca_analyze.py
+// GRP=2T|2O|2I (environment) selects the subgroup; default 2T.
 #include "orbit/orbit_su2.hpp"
 #include "orbit/xoshiro.hpp"
 #include <algorithm>
@@ -15,7 +16,7 @@ int main(int c, char** v) {
   if (c < 6) { std::fprintf(stderr, "usage: %s kappa|inf L wl_sweeps prod_sweeps seed [elo ehi nbin]\n", v[0]); return 1; }
   const bool pure = !strcmp(v[1], "inf"); const double kap = pure ? 0 : atof(v[1]); const int L = atoi(v[2]); const long wl = atol(v[3]), pr = atol(v[4]);
   Xo R(strtoull(v[5], 0, 10)); const double elo = c > 6 ? atof(v[6]) : 0.0, ehi = c > 7 ? atof(v[7]) : 0.75; const int nb = c > 8 ? atoi(v[8]) : 240;
-  const Hop hop(Group::T); const std::vector<Quat> H = group_elements(Group::T); const int nh = H.size();
+  const char* gn = std::getenv("GRP"); const Group grp = parse_group(gn ? gn : "2T"); const Hop hop(grp); const std::vector<Quat> H = group_elements(grp); const int nh = H.size();
   Lattice<4> lat({L, L, L, L}); const std::int64_t V = lat.vol; const double Np = double(lat.n_plaq()), lo = elo*Np - 0.25, hi = ehi*Np + 0.25, bw = (hi-lo)/nb;
   std::vector<Quat> U(4*V); std::vector<double> g(nb), Hi(nb, 0.0), cum(nh), An(nh);
   for (int b = 0; b < nb; ++b) g[b] = 2.0*b*bw;                        // starting slope only; WL replaces it
@@ -60,6 +61,6 @@ int main(int c, char** v) {
   for (long t = 1; t <= pr; ++t) { sweep(); if (t % 200 == 0) A = totA();
     const double x = (A-lo)/(hi-lo); xmin = std::min(xmin, x); xmax = std::max(xmax, x); if (x < 0.2) { if (side == 1) ++trips; side = -1; } else if (x > 0.8) { if (side == -1) ++trips; side = 1; } }
   const double sec = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
-  std::printf("# su2_muca q=2T L=%d kappa=%s seed=%s wl=%ld prod=%ld onet=%d lnf_end=%.2e ms/sweep=%.3f reach=%.3f-%.3f\n# trips %ld\n", L, v[1], v[5], wl, pr, int(onet), f, 1e3*sec/(wl+pr), xmin, xmax, trips);
+  std::printf("# su2_muca q=%s L=%d kappa=%s seed=%s wl=%ld prod=%ld onet=%d lnf_end=%.2e ms/sweep=%.3f reach=%.3f-%.3f\n# trips %ld\n", gn ? gn : "2T", L, v[1], v[5], wl, pr, int(onet), f, 1e3*sec/(wl+pr), xmin, xmax, trips);
   for (int b = 0; b < nb; ++b) std::printf("%.6f %.6f %.0f\n", (lo+(b+0.5)*bw)/Np, Hi[b] > 0 ? g[b]+std::log(Hi[b]) : -1e30, Hi[b]);
 }

@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Stage 3 beta_c(kappa) and extrapolation. Rule fixed in docs/stage2_result.md before any data. stage3_analyze.py <dir...>
 Plateau: 3 consecutive e0 with smallest chi2/dof (as Stage 2). '*' = time-averaged slab contrast <= 0.15 (printed only)."""
-import glob, sys, numpy as np
+import glob, os, sys, numpy as np
+GRP = os.environ.get("GRP", "2T")   # GRP=2I for Stage 6
 from collections import defaultdict
 D = defaultdict(list)
 for d in sys.argv[1:]:
     for f in glob.glob(d + "/s3_*.out"):
         for l in open(f):
-            if l.startswith("2T"): r = l.split(); D[int(r[1]), float(r[3])].append((float(r[4]), float(r[5]), float(r[6]), float(r[11])-float(r[10])))
+            if l.startswith(GRP): r = l.split(); D[int(r[1]), float(r[3])].append((float(r[4]), float(r[5]), float(r[6]), float(r[11])-float(r[10])))
 R = defaultdict(list)
 for (L, k), v in sorted(D.items()):
     v.sort(); best = None

@@ -30,7 +30,7 @@ for fn in sorted(glob.glob(sys.argv[1] + "/*.out")):
     t = open(fn).read().split('\n')
     su2 = t[0].startswith('# su2_muca')
     if not (su2 or t[0].startswith('# u1_muca')): continue
-    h = dict(x.split('=') for x in t[0].split()[2:]); trips = int(t[1].split()[-1]); q, L = h['q'] if su2 else int(h['q']), int(h['L']); D = 244 if su2 else q**3; rng = (1.5, 3.5) if su2 else (.3, 1.3)
+    h = dict(x.split('=') for x in t[0].split()[2:]); trips = int(t[1].split()[-1]); q, L = h['q'] if su2 else int(h['q']), int(h['L']); D = {'2T': 244, '2O': 392, '2I': 636}[q] if su2 else q**3; rng = ({'2T': (1.5, 3.5), '2O': (2, 5), '2I': (4, 8)}[q] if su2 else (.3, 1.3))   # D: scripts/hom_count.py
     d = np.array([list(map(float, l.split())) for l in t[2:] if l]); d = d[d[:, 2] > 0]; Np = 6*L**4
     x, y = solve(d[:, 0], d[:, 1], Np, D, *rng), solve(d[:, 0], d[:, 1], Np, 1, *rng)
     if x is None or y is None: print(fn, "NO two-phase solution, trips", trips); continue
