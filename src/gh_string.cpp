@@ -170,7 +170,9 @@ int main(int argc, char** argv) {
                                                    nullptr, nullptr, nullptr, pG2T, pVev, rep.get()); }
     std::printf("# ANNEAL kappa=%.4f start=%s  (config-chained beta ramp, therm=%d meas=%d)\n",
                 static_cast<double>(kappa), std::getenv("GH_COLD") ? "cold/ordered" : "hot/disordered", a_th, a_ms);
-    std::printf("# beta plaq L_link chi_plaq P_2T_abs\n"); std::fflush(stdout);
+    // cols: beta plaq L_link chi_plaq P_2T_abs | plaq_err plaq_tau L_link_err L_link_tau (autocorr-aware)
+    std::printf("# beta plaq L_link chi_plaq P_2T_abs plaq_err plaq_tau Llink_err Llink_tau\n"); std::fflush(stdout);
+    const char* ts_pref = std::getenv("GH_ANNEAL_TS");  // if set, dump raw time series per beta
     for (double bv : abetas) {
       hmc.beta = bv;
       for (int t = 0; t < a_th; ++t) { hmc.trajectory();        // re-equilibrate at new beta (carry config)
@@ -184,11 +186,167 @@ int main(int argc, char** argv) {
         ll.add(link_energy<kDim, kN>(hmc.phi, hmc.U, *rep));
         if (meas_2T) { Real p2, pl2;               // E1: projected-2T Polyakov -> is beta_f the 2T deconfinement?
           measure_reduced_2T<kDim, kN>(hmc.U, hmc.phi, ugauge_vev, *rep, G2T, p2, pl2); p2t.add(std::abs(pl2)); } }
-      std::printf("%.4f %.6f %.6f %.6f %.6f\n", bv, pl.mean(), ll.mean(),
-                  pl.susceptibility(static_cast<double>(Vpl)), meas_2T ? p2t.mean() : 0.0);
+      std::printf("%.4f %.6f %.6f %.6f %.6f %.3e %.2f %.3e %.2f\n", bv, pl.mean(), ll.mean(),
+                  pl.susceptibility(static_cast<double>(Vpl)), meas_2T ? p2t.mean() : 0.0,
+                  pl.tau_error(), pl.tau_int(), ll.tau_error(), ll.tau_int());
       std::fflush(stdout);
+      if (ts_pref) {                              // raw time series for offline blocking/tau verification
+        char fn[600]; std::snprintf(fn, sizeof fn, "%s_b%.3f.dat", ts_pref, bv);
+        if (std::FILE* fo = std::fopen(fn, "w")) {
+          for (std::size_t i = 0; i < pl.x.size(); ++i)
+            std::fprintf(fo, "%zu %.6f %.6f\n", i, pl.x[i], ll.x[i]);
+          std::fclose(fo);
+        }
+      }
     }
     std::printf("# ANNEAL DONE\n");
+    return 0;
+  }
+  // ---- JARZYNSKI mode (env GH_JARZ=<b_start>,<b_end>,<n_steps>): nonequilibrium-work free energy.
+  // A finite-time beta ramp; along it we accumulate the work  W = sum_k (beta_{k+1}-beta_k)*A(U_k),
+  // where A = gauge_A_now() is the EXTENSIVE gauge action (S_g = beta*A, so dS/dbeta = A). Jarzynski's
+  // identity gives F(beta_k)-F(beta_0) = -log <exp(-W_{0..k})> over independent replicas -- EXACTLY,
+  // for any ramp speed (fast just inflates variance). It never tunnels; it only switches beta then relaxes.
+  // Run MANY replicas: cold start (GH_COLD) traces the ORDERED branch F_ord (ramp beta DOWN = super-heat);
+  // hot start traces the DISORDERED branch F_dis (ramp beta UP = super-cool). beta_c is where F_ord=F_dis.
+  // One process = GH_JARZ_NREP replicas (each re-decorrelated at b_start). Output GH_JARZ_OUT rows:
+  //   rep step beta plaq A W P2T     (plaq = 1 - A/n_plaq; P2T only if GH_MEAS_2T set).
+  if (const char* jz = std::getenv("GH_JARZ")) {
+    std::vector<double> jv;
+    { std::string s(jz); std::size_t p = 0;
+      while (p <= s.size()) { std::size_t c = s.find(',', p);
+        std::string tok = s.substr(p, c == std::string::npos ? std::string::npos : c - p);
+        if (!tok.empty()) jv.push_back(std::stod(tok));
+        if (c == std::string::npos) break; p = c + 1; } }
+    if (jv.size() != 3) { std::fprintf(stderr, "GH_JARZ needs b_start,b_end,n_steps\n"); return 1; }
+    const double b0 = jv[0], b1 = jv[1];
+    const int nstep = std::max(2, static_cast<int>(jv[2]));
+    const int j_nup   = std::getenv("GH_JARZ_NUP")     ? std::atoi(std::getenv("GH_JARZ_NUP"))     : 1;
+    const int j_therm = std::getenv("GH_JARZ_THERM")   ? std::atoi(std::getenv("GH_JARZ_THERM"))   : 500;
+    const int j_nrep  = std::getenv("GH_JARZ_NREP")    ? std::atoi(std::getenv("GH_JARZ_NREP"))    : 1;
+    const int j_redec = std::getenv("GH_JARZ_REDECOR") ? std::atoi(std::getenv("GH_JARZ_REDECOR")) : j_therm;
+    const char* j_out = std::getenv("GH_JARZ_OUT");
+    const double Vpl = static_cast<double>(hmc.U.lat->n_plaq());
+    std::FILE* fo = j_out ? std::fopen(j_out, "w") : stdout;
+    if (!fo) { std::fprintf(stderr, "cannot open GH_JARZ_OUT=%s\n", j_out); return 1; }
+    std::fprintf(fo, "# JARZ kappa=%.4f start=%s b0=%.4f b1=%.4f nstep=%d nup=%d nrep=%d therm=%d n_plaq=%.0f\n",
+                 static_cast<double>(kappa), std::getenv("GH_COLD") ? "cold/ordered" : "hot/disordered",
+                 b0, b1, nstep, j_nup, j_nrep, j_therm, Vpl);
+    std::fprintf(fo, "# rep step beta plaq A W P2T\n"); std::fflush(fo);
+    auto relax = [&](int n) { for (int t = 0; t < n; ++t) { hmc.trajectory();
+        if (gupd.enabled) run_gauge_update<kDim, kN>(hmc, gupd, hmc.traj_count,
+                                                     nullptr, nullptr, nullptr, pG2T, pVev, rep.get()); } };
+    auto p2t_now = [&]() -> double { if (!meas_2T) return 0.0; Real pp, pl2;
+        measure_reduced_2T<kDim, kN>(hmc.U, hmc.phi, ugauge_vev, *rep, G2T, pp, pl2); return std::abs(double(pl2)); };
+    for (int r = 0; r < j_nrep; ++r) {
+      hmc.beta = b0;
+      relax(r == 0 ? j_therm : j_redec);                 // (re)equilibrate at b_start
+      double W = 0.0;
+      { double A0 = double(hmc.gauge_A_now());
+        std::fprintf(fo, "%d %d %.6f %.6f %.6f %.8e %.6f\n", r, 0, b0, 1.0 - A0 / Vpl, A0, 0.0, p2t_now()); }
+      double beta_prev = b0;
+      for (int k = 1; k < nstep; ++k) {
+        const double beta_k = b0 + (b1 - b0) * double(k) / double(nstep - 1);
+        const double A = double(hmc.gauge_A_now());       // config equilibrated at beta_prev
+        W += (beta_k - beta_prev) * A;                     // work to switch beta_prev -> beta_k
+        hmc.beta = beta_k; relax(j_nup);                   // switch parameter, then re-relax
+        const double Ak = double(hmc.gauge_A_now());
+        std::fprintf(fo, "%d %d %.6f %.6f %.6f %.8e %.6f\n", r, k, beta_k, 1.0 - Ak / Vpl, Ak, W, p2t_now());
+        beta_prev = beta_k;
+      }
+      std::fflush(fo);
+      std::fprintf(stderr, "# JARZ rep %d/%d done (W_final=%.4f)\n", r + 1, j_nrep, W);
+    }
+    if (j_out) std::fclose(fo);
+    std::fprintf(stderr, "# JARZ DONE\n");
+    return 0;
+  }
+  // ---- COEXISTENCE mode (env GH_COEX=1): direct two-phase coexistence at FIXED beta (the positional
+  // beta arg). Seed a config that is ORDERED (cold links) in the half z<L/2 and DISORDERED (hot links)
+  // in z>=L/2 (z = last coordinate), leaving two interfaces (periodic BC). Evolve at fixed beta and watch
+  // the interface move: the STABLE phase invades. plaq-slice profile drifting toward ordered => beta>beta_c,
+  // toward disordered => beta<beta_c, stationary => beta~beta_c. This needs NO tunneling -- the interface is
+  // pre-seeded, so there is no nucleation barrier -- and it directly reports the ORDER (a stable interface =>
+  // 1st-order; if it always runs away to one phase for every beta => crossover). Bracket beta_c by bisection
+  // across runs. Output GH_COEX_OUT: a per-sweep global line "S <sweep> <plaq> <P2T> <ord_frac>" and, every
+  // GH_COEX_PROF sweeps, the slab profile "P <sweep> <z> <plaq_z>".
+  if (std::getenv("GH_COEX")) {
+    const int c_therm = std::getenv("GH_COEX_THERM") ? std::atoi(std::getenv("GH_COEX_THERM")) : 0;
+    const int c_meas  = std::getenv("GH_COEX_MEAS")  ? std::atoi(std::getenv("GH_COEX_MEAS"))  : 400;
+    const int c_nup   = std::getenv("GH_COEX_NUP")   ? std::atoi(std::getenv("GH_COEX_NUP"))   : 1;
+    const int c_prof  = std::getenv("GH_COEX_PROF")  ? std::atoi(std::getenv("GH_COEX_PROF"))  : 20;
+    const double c_thr = std::getenv("GH_COEX_THR")  ? std::atof(std::getenv("GH_COEX_THR"))   : 0.6;
+    const char* c_out = std::getenv("GH_COEX_OUT");
+    std::FILE* fc = c_out ? std::fopen(c_out, "w") : stdout;
+    if (!fc) { std::fprintf(stderr, "cannot open GH_COEX_OUT=%s\n", c_out); return 1; }
+    const Lattice<kDim>& clat = *hmc.U.lat;
+    // Mixed init. DEFAULT (asymmetric): ordered half = identity (plaq 1), disordered half = hot (plaq ~0.07)
+    // -> the two halves relax UNEQUALLY, a suspected beta_c bias. GH_COEX_SYM = SYMMETRIC seed control:
+    // pre-thermalize an ordered reference (cold @ GH_COEX_BORD, deep-ordered) and a disordered reference
+    // (hot @ GH_COEX_BDIS, deep-disordered), splice z<L/2 ordered | z>=L/2 disordered, so BOTH halves start
+    // AT their equilibrium branch (equal relaxation). If beta_c is unchanged vs the default, the coex is unbiased.
+    if (std::getenv("GH_COEX_SYM")) {
+      // thermalize each reference INSIDE its phase's stable region (ordered above beta_c, disordered below) so
+      // it sits at its branch value (~0.85 / ~0.4); placed at the run beta both then relax only a little, and
+      // SYMMETRICALLY -- vs the default identity(1.0)->0.85 (0.15) vs hot(0.07)->0.45 (0.38) asymmetry.
+      const double b_ord = std::getenv("GH_COEX_BORD") ? std::atof(std::getenv("GH_COEX_BORD")) : 2.4;
+      const double b_dis = std::getenv("GH_COEX_BDIS") ? std::atof(std::getenv("GH_COEX_BDIS")) : 1.4;
+      const int    n_th  = std::getenv("GH_COEX_SYMTH") ? std::atoi(std::getenv("GH_COEX_SYMTH")) : 80;
+      auto therm = [&](double bb) { hmc.beta = bb;
+        for (int t = 0; t < n_th; ++t) { hmc.trajectory();
+          if (gupd.enabled) run_gauge_update<kDim, kN>(hmc, gupd, hmc.traj_count, nullptr, nullptr, nullptr, pG2T, pVev, rep.get()); } };
+      // ordered reference: cold gauge AND cold (aligned) matter -- else ordered-gauge+random-matter disorders.
+      hmc.U.cold(); hmc.phi.cold(1.0); if (frozen) hmc.normalize_phi(); therm(b_ord);
+      std::vector<Cmat<kN>> Uord = hmc.U.u;
+      std::vector<Complex> phiord = hmc.phi.data;                              // save the ordered MATTER too
+      // disordered reference: hot gauge AND random matter
+      hmc.U.hot(hmc.rng, 0.8); hmc.phi.gaussian(hmc.rng, 54321, rep->real, 0.3);
+      if (frozen) hmc.normalize_phi(); therm(b_dis);
+      { std::array<int, kDim> x{}; const int pd = rep->d;
+        for (std::int64_t s = 0; s < clat.vol; ++s) { clat.coords(s, x);
+          if (x[kDim - 1] < Lext / 2) {                                        // splice BOTH gauge and matter
+            for (int mu = 0; mu < kDim; ++mu) hmc.U(s, mu) = Uord[s * kDim + mu];
+            for (int k = 0; k < pd; ++k) hmc.phi.data[s * pd + k] = phiord[s * pd + k];
+          } } }
+    } else {
+      hmc.U.hot(hmc.rng, 0.8);
+      { std::array<int, kDim> x{};
+        for (std::int64_t s = 0; s < clat.vol; ++s) { clat.coords(s, x);
+          if (x[kDim - 1] < Lext / 2) for (int mu = 0; mu < kDim; ++mu) hmc.U(s, mu) = Cmat<kN>::identity(); } }
+    }
+    if (frozen) hmc.normalize_phi();
+    // slab plaquette profile: mean (1/N)ReTr U_pl over plaquettes whose base site has last-coord z.
+    auto slab_profile = [&](std::vector<double>& prof) {
+      std::vector<double> sum(Lext, 0.0); std::vector<long> cnt(Lext, 0);
+      std::array<int, kDim> x{};
+      for (std::int64_t s = 0; s < clat.vol; ++s) { clat.coords(s, x); const int z = x[kDim - 1];
+        for (int mu = 0; mu < kDim; ++mu) { const std::int64_t s_pmu = clat.neighbor_fwd(s, mu);
+          for (int nu = mu + 1; nu < kDim; ++nu) { const std::int64_t s_pnu = clat.neighbor_fwd(s, nu);
+            Cmat<kN> P = hmc.U(s, mu) * hmc.U(s_pmu, nu) * hmc.U(s_pnu, mu).dagger() * hmc.U(s, nu).dagger();
+            sum[z] += P.trace().real(); cnt[z]++; } } }
+      prof.assign(Lext, 0.0);
+      for (int z = 0; z < Lext; ++z) prof[z] = cnt[z] ? sum[z] / (double(kN) * cnt[z]) : 0.0; };
+    hmc.beta = beta;
+    for (int t = 0; t < c_therm; ++t) { hmc.trajectory();
+      if (gupd.enabled) run_gauge_update<kDim, kN>(hmc, gupd, hmc.traj_count, nullptr, nullptr, nullptr, pG2T, pVev, rep.get()); }
+    std::fprintf(fc, "# COEX beta=%.4f kappa=%.4f L=%d meas=%d nup=%d thr=%.3f\n",
+                 double(beta), double(kappa), Lext, c_meas, c_nup, c_thr);
+    std::fprintf(fc, "# S sweep plaq P2T ord_frac   |   P sweep z plaq_z\n"); std::fflush(fc);
+    std::vector<double> prof;
+    for (int sw = 0; sw < c_meas; ++sw) {
+      for (int t = 0; t < c_nup; ++t) { hmc.trajectory();
+        if (gupd.enabled) run_gauge_update<kDim, kN>(hmc, gupd, hmc.traj_count, nullptr, nullptr, nullptr, pG2T, pVev, rep.get()); }
+      slab_profile(prof);
+      int nord = 0; for (double pz : prof) if (pz > c_thr) ++nord;
+      const double gpl = avg_plaquette<kDim, kN>(hmc.U);
+      double p2 = 0.0; if (meas_2T) { Real pp, pl2; measure_reduced_2T<kDim, kN>(hmc.U, hmc.phi, ugauge_vev, *rep, G2T, pp, pl2); p2 = std::abs(double(pl2)); }
+      std::fprintf(fc, "S %d %.6f %.6f %.6f\n", sw, gpl, p2, double(nord) / Lext);
+      if (c_prof > 0 && (sw % c_prof == 0 || sw == c_meas - 1))
+        for (int z = 0; z < Lext; ++z) std::fprintf(fc, "P %d %d %.6f\n", sw, z, prof[z]);
+      std::fflush(fc);
+    }
+    if (c_out) std::fclose(fc);
+    std::fprintf(stderr, "# COEX DONE\n");
     return 0;
   }
   // Optional mid-run progress lines (env GH_PROGRESS): "# PROGRESS <phase> <done>/<total>", flushed

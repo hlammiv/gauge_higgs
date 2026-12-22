@@ -23,6 +23,7 @@
 //   (One-line invariant: window E2=-B, kappa_eff=+a2, gauge weight exp(-a1*dA + a2*dB).)
 // =====================================================================================
 #include "u1/u1.hpp"          // U1HMC machinery, plaq_angle, scalar_action/force
+#include "u1/u1_frozen.hpp"   // draw_vonmises (frozen |phi|=1 matter heatbath) -- FROZEN path only
 #include "u1/scan_obs.hpp"    // plaq_energy_sum (=A), hop_energy_sum (=B)
 #include "core/geometry.hpp"
 #include "core/rng.hpp"
@@ -145,6 +146,14 @@ struct U1LLR {
   int  q = 1;
   Real lambda = 0.5;
 
+  // FROZEN |phi|=1 (London limit) matter path (env GH_LLR_FROZEN=1). When set, the scalar HMC +
+  // single-site scalar Metropolis half is REPLACED by the von-Mises phase heatbath + overrelaxation
+  // (ported from U1Frozen): phi[x] stays unit-modulus, lambda is ignored, S_pot drops out. The gauge
+  // link Metropolis WITH the LLR a-weight and the whole RM/windowing machinery are UNCHANGED.
+  bool frozen = false;
+  int  n_frozen_or = 3;   // matter overrelaxation sweeps per heatbath sweep (U1Frozen::n_or default)
+  long acc_frozen = 0, hit_frozen = 0;   // diagnostics (heatbath always "accepts"; tracks box-guarded)
+
   // gauge local-Metropolis + overrelaxation tuning
   Real delta0 = 0.6;     // Metropolis proposal half-width (auto-tuned to ~50% accept)
   int  n_hit_g = 10;     // hits per link per Metropolis sweep
@@ -195,14 +204,15 @@ struct U1LLR {
   // ---- start configurations ----
   void cold() {  // ordered gauge (th=0 -> small A) + cold phi (matches U1HMC::cold_phi)
     std::fill(th.begin(), th.end(), 0.0);
-    for (auto& z : phi) z = Complex(1.0, 0.0);
+    for (auto& z : phi) z = Complex(1.0, 0.0);   // |phi|=1 either way (frozen-safe)
     A_run = recompute_A(); B_run = recompute_B();
   }
-  void hot() {   // random th + random phi (matches U1HMC::hot scaling)
+  void hot() {   // random th + random phi (matches U1HMC::hot scaling; frozen -> unit-modulus phases)
     for (std::int64_t s = 0; s < lat.vol; ++s) {
       for (int mu = 0; mu < D; ++mu)
         th[s * D + mu] = kPi * (2.0 * rng.uniform(Rng::key(0x40, s, mu)) - 1.0);
-      phi[s] = Complex(0.3 * rng.gauss(Rng::key(0x41, s, 0)), 0.3 * rng.gauss(Rng::key(0x41, s, 1)));
+      phi[s] = frozen ? std::polar(1.0, kPi * (2.0 * rng.uniform(Rng::key(0x42, s)) - 1.0))
+                      : Complex(0.3 * rng.gauss(Rng::key(0x41, s, 0)), 0.3 * rng.gauss(Rng::key(0x41, s, 1)));
     }
     A_run = recompute_A(); B_run = recompute_B();
   }
@@ -234,6 +244,79 @@ struct U1LLR {
       drift_scalar(0.5 * d);
       kick_scalar((j != n_md_s - 1 ? 2.0 * lam : lam) * d, keff);
     }
+  }
+
+  // -----------------------------------------------------------------------------------
+  // FROZEN-MATTER helpers (London limit |phi|=1). Used only when `frozen` is set.
+  // -----------------------------------------------------------------------------------
+  // Matter resultant R_x: the B contribution from the 2D bonds touching x is 2 Re[conj(phi_x) R_x]
+  // (phi unit-modulus), so a phase change phi_x->phi' gives dB = 2 Re[(conj(phi')-conj(phi_x)) R_x],
+  // identically the site_dB helper. Derived from site_dB (backward bond carries e^{-iq th}, matching
+  // U1Frozen::matter_resultant chi[yb]-q*th[yb,mu]):
+  //   R_x = sum_mu [ e^{+iq th_mu(x)} phi[fwd(x,mu)] + e^{-iq th_mu(x-mu)} phi[bwd(x,mu)] ].
+  // FD-checked against site_dB in fd_self_check_frozen (part a).
+  Complex matter_resultant(std::int64_t x) const {
+    Complex R(0.0, 0.0);
+    for (int mu = 0; mu < D; ++mu) {
+      const std::int64_t yf = lat.neighbor_fwd(x, mu);
+      const std::int64_t yb = lat.neighbor_bwd(x, mu);
+      R += std::polar(1.0,  q * th[x * D + mu])  * phi[yf];         // forward bond (x,mu):  e^{+iq th}
+      R += std::polar(1.0, -q * th[yb * D + mu]) * phi[yb];         // backward bond (x-mu,mu): e^{-iq th}
+    }
+    return R;
+  }
+
+  // Initialise unit-modulus phases (cold = aligned, hot = random) and resync B (A untouched).
+  void frozen_init(bool hot_phases) {
+    for (std::int64_t s = 0; s < lat.vol; ++s)
+      phi[s] = hot_phases ? std::polar(1.0, kPi * (2.0 * rng.uniform(Rng::key(0x44, s)) - 1.0))
+                          : Complex(1.0, 0.0);
+    B_run = recompute_B();
+  }
+
+  // One frozen-matter pass at kappa_eff = a2 (window E2=-B). Replaces the scalar HMC + scalar-site
+  // Metropolis half. Each site gets ONE von-Mises heatbath draw + n_frozen_or overrelaxations;
+  // every B-changing move is guarded against the cell's E2-window (A is matter-invariant). B_run is
+  // updated incrementally. driveIn: pull B toward the window with the same elliptic metric as the
+  // dynamical path. When driveIn is false and there is no a2 (slab path), keff is passed in directly.
+  void frozen_matter_pass(Real keff, Real E2lo, Real E2hi, bool driveIn, bool windowed) {
+    const unsigned ssw = sweep_counter++;
+    // --- von Mises heatbath on the phase ---
+    for (std::int64_t x = 0; x < lat.vol; ++x) {
+      const Complex R = matter_resultant(x);
+      Real a = 2.0 * keff * std::abs(R), alpha = std::arg(R);
+      if (a < 0.0) { a = -a; alpha += kPi; }                        // keff<0 safety
+      const Real chi_new = alpha + draw_vonmises(a, rng, Rng::key(0xD0, ssw, x));
+      const Complex phi_new = std::polar(1.0, chi_new);
+      const Real dB = site_dB<D>(phi_new, phi[x], phi, th, lat, x, q);
+      const Real Bn = B_run + dB, E2n = -Bn;
+      ++hit_frozen;
+      bool accept;
+      if (driveIn) {
+        const bool inbox_now = (-B_run >= E2lo && -B_run <= E2hi);
+        const Real dc = std::fabs(-B_run - 0.5 * (E2lo + E2hi));
+        const Real dn = std::fabs(E2n - 0.5 * (E2lo + E2hi));
+        accept = inbox_now ? (E2n >= E2lo && E2n <= E2hi) : (dn < dc);
+      } else {
+        accept = (!windowed) || (E2n >= E2lo && E2n <= E2hi);       // box guard (heatbath proposal)
+      }
+      if (accept) { phi[x] = phi_new; B_run = Bn; ++acc_frozen; }
+    }
+    // --- matter overrelaxation: chi -> 2 arg R - chi (action-preserving in the unbiased measure) ---
+    if (!driveIn)
+      for (int it = 0; it < n_frozen_or; ++it) {
+        const unsigned osw = sweep_counter++;
+        for (std::int64_t x = 0; x < lat.vol; ++x) {
+          const Complex R = matter_resultant(x);
+          const Real chi_new = 2.0 * std::arg(R) - std::arg(phi[x]);
+          const Complex phi_new = std::polar(1.0, chi_new);
+          const Real dB = site_dB<D>(phi_new, phi[x], phi, th, lat, x, q);
+          const Real Bn = B_run + dB, E2n = -Bn;
+          ++hit_frozen;
+          if (!windowed || (E2n >= E2lo && E2n <= E2hi)) { phi[x] = phi_new; B_run = Bn; ++acc_frozen; }
+          (void)osw;
+        }
+      }
   }
 
   // -----------------------------------------------------------------------------------
@@ -301,6 +384,7 @@ struct U1LLR {
             }
           }
 
+      if (!frozen) {
       // ---- guarded Higgs HMC trajectory (samples exp(+a2*B - S_pot), kappa_eff=+a2) ----
       const Real keff = a2;
       const Real Bsave = B_run;
@@ -320,6 +404,13 @@ struct U1LLR {
       }
       if (acc_traj) { B_run = Bf; ++acc_hmc; } else { phi = phi0; B_run = Bsave; }
       ++traj_s;
+      }
+    }
+
+    // ---- FROZEN matter: von-Mises heatbath + overrelaxation (replaces scalar HMC + site Metropolis) ----
+    if (frozen) {
+      frozen_matter_pass(a2, E2lo, E2hi, driveIn, /*windowed=*/true);
+      return;
     }
 
     // ---- interleaved single-site scalar Metropolis (always respects the box exactly) ----
@@ -491,6 +582,7 @@ struct U1LLR {
               th[x * D + mu] = 2.0 * phiR - theta;
             }
           }
+      if (!frozen) {
       // ---- PHYSICAL scalar HMC at kappa (no B-window guard: matter is unconstrained) ----
       const Real keff = kappa;
       std::vector<Complex> phi0 = phi;
@@ -503,6 +595,12 @@ struct U1LLR {
       const bool acc_traj = (dH <= 0.0) || (rng.uniform(Rng::key(0x73, traj_s)) < std::exp(-dH));
       if (acc_traj) { ++acc_hmc; B_run = recompute_B(); } else { phi = phi0; }   // A unchanged either way
       ++traj_s;
+      }
+    }
+    // ---- FROZEN matter (slab): von-Mises heatbath + overrelax at PHYSICAL kappa (no B-window) ----
+    if (frozen) {
+      frozen_matter_pass(kappa, 0.0, 0.0, /*driveIn=*/false, /*windowed=*/false);
+      return;
     }
     // ---- PHYSICAL single-site scalar Metropolis at kappa (no B-window) ----
     const Real keff = kappa;
@@ -615,6 +713,42 @@ struct U1LLR {
       const Real dB_f = recompute_B() - B_before;
       phi[x] = save;
       maxerr = std::max(maxerr, std::fabs(dB_h - dB_f));
+    }
+    return maxerr;
+  }
+
+  // -----------------------------------------------------------------------------------
+  // FROZEN self-check: (a) matter_resultant consistent with site_dB (the B contribution at x is
+  // 2 Re[conj(phi_x) R_x] for unit-modulus phi -> a phase change chi_x->chi' has dB matching
+  // site_dB), and (b) the von-Mises heatbath + overrelaxation update B_run incrementally to within
+  // tol of a full recompute_B over a number of passes. Returns max(|resultant-dB - site_dB|,
+  // |B_run - recompute_B| after passes). Pass < 1e-9.
+  // -----------------------------------------------------------------------------------
+  Real fd_self_check_frozen(int nsites = 60, int npass = 8) {
+    frozen = true;
+    Real maxerr = 0.0;
+    // start from a random frozen config (unit-modulus phases + random links)
+    for (std::int64_t s = 0; s < lat.vol; ++s) {
+      for (int mu = 0; mu < D; ++mu)
+        th[s * D + mu] = 1.3 * (2.0 * rng.uniform(Rng::key(0xE0, s, mu)) - 1.0);
+      phi[s] = std::polar(1.0, kPi * (2.0 * rng.uniform(Rng::key(0xE1, s)) - 1.0));
+    }
+    A_run = recompute_A(); B_run = recompute_B();
+    // (a) resultant <-> site_dB consistency: B contribution at x = 2 Re[conj(phi_x) R_x]; a phase
+    //     change phi_x -> phi_new gives dB = 2 Re[(conj(phi_new)-conj(phi_x)) R_x] (= site_dB).
+    for (int t = 0; t < nsites; ++t) {
+      const std::int64_t x = std::int64_t(lat.vol * rng.uniform(Rng::key(0xE2, t, 0))) % lat.vol;
+      const Real chi_new = kPi * (2.0 * rng.uniform(Rng::key(0xE2, t, 1)) - 1.0);
+      const Complex phi_new = std::polar(1.0, chi_new);
+      const Complex R = matter_resultant(x);
+      const Real dB_res = 2.0 * ((std::conj(phi_new) - std::conj(phi[x])) * R).real();
+      const Real dB_site = site_dB<D>(phi_new, phi[x], phi, th, lat, x, q);
+      maxerr = std::max(maxerr, std::fabs(dB_res - dB_site));
+    }
+    // (b) incremental B_run vs recompute over several heatbath+overrelax passes (no window).
+    for (int p = 0; p < npass; ++p) {
+      frozen_matter_pass(/*keff=*/0.7, 0.0, 0.0, /*driveIn=*/false, /*windowed=*/false);
+      maxerr = std::max(maxerr, std::fabs(B_run - recompute_B()));
     }
     return maxerr;
   }

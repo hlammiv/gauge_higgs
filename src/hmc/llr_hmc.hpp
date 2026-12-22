@@ -63,6 +63,31 @@ struct LLRWindow {
   int  n_mloc  = 4;                  // local matter sweeps per 1D-B trajectory; GH_LLR_NMLOC
   bool mb_adapt = true;              // adapt mb_step only in the RM FIND phase (frozen in AVERAGE -> bal. ok)
   double mloc_asum = 0.0; long mloc_an = 0;   // local-matter acceptance accumulator (acc_matter diagnostic)
+  // ---- 1D-A SEAM FIX (GH_LLR_MEQUIL): per-cell matter equilibration. In 1D-A the matter phi only rides the
+  // HMC trajectories; in the GAP cells (cold pass walked PAST the transition, or hot pass below it) the
+  // carried-over matter is in the WRONG basin and the HMC cannot relax it within NRM -> B sits at the wrong
+  // conditional value -> a1 biased -> beta_f drifts with NRM (the 1.91->1.54 seam). FIX: after windowing A,
+  // run n_mequil broad sphere-Metropolis sweeps on phi (changes B freely at FIXED U -> A unchanged) so the
+  // matter relaxes to its conditional equilibrium at the windowed A BEFORE the RM accumulates a1. The broad
+  // move is verified to sweep B's full range (the matter "already mixes"), so this nulls the seam.
+  int  n_mequil   = 0;               // # broad matter sweeps per cell seed (GH_LLR_MEQUIL); 0 = off (old behavior)
+  Real mequil_w   = 0.1;             // broad sphere-Metropolis width (GH_LLR_MEQUIL_W)
+  std::uint64_t mqctr = 0;           // RNG counter for the matter-equilibration sweeps
+  // ---- 1D-A SEAM FIX #2 (GH_LLR_COSET): the NONLOCAL barrier-interior mixer. The matter-equilibration
+  // sweep (n_mequil) decorrelates phi but leaves the GAUGE stuck: in the gap cells the local multi-hit
+  // Metropolis cannot hop between the degenerate mixed configs at ~fixed A (they are separated by the
+  // ~kappa hopping cost of the off-2T path), so a1 echoes whichever sub-basin the seed fell into -> huge
+  // seed-scatter (the barrier "seam"). This is the SAME wall the muca's large-kappa A-crosser defeats.
+  // Ported here: U(s,mu) -> Omega(s)^dag g Omega(s) U(s,mu), g uniform over the |2T|=24 group, Omega(s)
+  // aligning phi_s to the 2T-singlet VEV. In the local matter frame this is h -> g h, matter-invariant BY
+  // CONSTRUCTION (dS_h ~ 0), so it jumps between the cosets FREELY and makes the gap cells ERGODIC ->
+  // collapses the seam scatter AND removes the which-basin bias (unlike finer cells, which only shrink
+  // scatter). Symmetric proposal (g,g^-1 both in 2T) -> exact Metropolis on the LLR weight (a1 tilt +
+  // hard/soft window). N==2 only; NO-OP unless the driver sets coset_G (so all other reps are unaffected).
+  int n_coset = 0;                                   // # coset sweeps per heatbath traj (GH_LLR_COSET); 0 = off
+  const std::vector<Cmat<N>>* coset_G = nullptr;     // the |2T|=24 group elements (driver-owned)
+  const DVec* coset_vev = nullptr;                   // the 2T-singlet VEV (driver-owned)
+  std::uint64_t cctr = 0;                            // RNG counter for the coset sweeps
 
   explicit LLRWindow(GaugeHiggsHMC<D, N>& h) : hmc(h) {}
 
@@ -137,11 +162,19 @@ struct LLRWindow {
       if (hard_window)                                            // pull A into [A0-hw,A0+hw] first (greedy)
         for (int i = 0; i < 300 && std::abs(A_run - A0) > hw; ++i)
           gauge_sweep_llr(a1, A0, lw, hw, /*driveIn=*/true, gctr++);
+      equilibrate_matter();                                        // SEAM FIX: relax phi at the windowed A
       for (int i = 0; i < nseed; ++i) heatbath_traj(a1, A0, lw, hw, kappa);
       hmc.U.reunitarize_all(); A_run = A();                        // kill accumulated drift
     } else {
+      equilibrate_matter();                                        // SEAM FIX (restraint path too)
       for (int i = 0; i < nseed; ++i) restrained_traj(a1, A0, lw);
     }
+  }
+
+  // SEAM FIX: relax the matter to its conditional equilibrium at the (already-windowed) gauge field. Broad
+  // sphere-Metropolis on phi only -> changes B freely, leaves U (hence A) untouched. No-op when n_mequil==0.
+  void equilibrate_matter() {
+    for (int i = 0; i < n_mequil; ++i) hmc.broad_metro_sweep(Rng::key(0x71E, mqctr++), mequil_w);
   }
 
   // Robbins-Monro solve for a1(A0): pin <A>=A0. Step 12/(W^2 (m+1)). tau-ADAPTIVE K (item 1):
@@ -208,6 +241,53 @@ struct LLRWindow {
     return a1n ? a1sum / a1n : a1;                                 // tail-averaged a1
   }
 
+  // ---- SLAB-FLIP barrier crosser (GH_LLR_SLABFLIP): the order-parameter-PRESERVING nonlocal move.
+  // Unlike the coset jump (which symmetrizes the 2T orientation = the order parameter, so it convexifies and
+  // DESTROYS the first-order loop), this rotates a whole spatial SLAB of crossing-links by ONE coherent
+  // random SU(2) g. That coherently disturbs the ordered/disordered domain structure straddling the slab --
+  // an interface-scale collective move that can nucleate/shift a domain wall -- WITHOUT touching the 2T
+  // orientation. Proposal is symmetric (g drawn width-w, g^-1 equally likely) => exact Metropolis on the LLR
+  // weight (a1*dA + dSh, hard/soft window). n_slab attempts/traj; returns acceptance (empirical: does a
+  // collective move cross the L=6 strong-first-order barrier, or is the acceptance wall fundamental?).
+  int n_slab = 0; Real slab_w = 0.5; std::uint64_t sfctr = 0;
+  double slab_acc_sum = 0.0; long slab_acc_n = 0;               // slab-flip acceptance diagnostic
+  double slab_flip_llr(Real a1, Real A0, Real lw, Real hw, std::uint64_t sweepid) {
+    long acc = 0, tot = 0;
+    const Real Alo = A0 - hw, Ahi = A0 + hw;
+    for (int att = 0; att < n_slab; ++att, ++tot) {
+      const int nu = static_cast<int>(hmc.rng.uniform(Rng::key(0x5B01, sweepid, att, 0)) * D) % D;  // slab normal
+      const int c  = static_cast<int>(hmc.rng.uniform(Rng::key(0x5B02, sweepid, att, 1)) * hmc.lat.L[nu]) % hmc.lat.L[nu];
+      AlgVec<N> gv{};                                                 // one coherent random SU(2) for the whole slab
+      for (int a = 0; a < n_gen<N>(); ++a)
+        gv[a] = slab_w * hmc.rng.gauss(Rng::key(0x5B03, sweepid, att, static_cast<std::uint64_t>(a)));
+      const Cmat<N> g = expi<N>(alg_to_mat<N>(gv));
+      // gather the crossing links U_nu(s) with x_nu==c; rotate U -> g U; accumulate exact dA (Wilson) + dSh.
+      Real dA = 0, dSh = 0;
+      std::vector<std::int64_t> sites;
+      std::array<int, D> x{};
+      for (std::int64_t s = 0; s < hmc.lat.vol; ++s) {
+        hmc.lat.coords(s, x);
+        if (x[nu] != c) continue;
+        sites.push_back(s);
+        const Cmat<N> Uo = hmc.U(s, nu), Up = g * Uo;
+        const Cmat<N> Sig = staple<D, N>(hmc.U, s, nu);
+        Cmat<N> dU = Up; dU -= Uo;
+        dA += -(1.0 / N) * reTrProd(dU, Sig);
+        const std::int64_t y = hmc.lat.neighbor_fwd(s, nu);
+        const DVec px = hmc.phi.get(s), py = hmc.phi.get(y);
+        dSh += -2.0 * hmc.kappa * (dot(px, hmc.rep->rotate(Up, py)).real() - dot(px, hmc.rep->rotate(Uo, py)).real());
+      }
+      const Real An = A_run + dA;
+      const double r = hmc.rng.uniform(Rng::key(0x5B04, sweepid, att, 2));
+      bool accept;
+      if (hard_window) { accept = (An >= Alo && An <= Ahi) && ((a1 * dA + dSh) <= 0.0 || r < std::exp(-(a1 * dA + dSh))); }
+      else { const Real beff = a1 + lw * (A_run - A0); const Real dS = beff * dA + 0.5 * lw * dA * dA + dSh;
+             accept = (dS <= 0.0 || r < std::exp(-dS)); }
+      if (accept) { for (std::int64_t s : sites) { Cmat<N> Up = g * hmc.U(s, nu); reunitarize<N>(Up); hmc.U(s, nu) = Up; } A_run = An; ++acc; }
+    }
+    return tot ? double(acc) / double(tot) : 0.0;
+  }
+
   // ============================ HEATBATH PATH (GH_LLR_HEATBATH) ============================
   // Replaces the nmd-24 gauge MD with a cheap LOCAL SU(2) gauge sweep (multi-hit Metropolis on the
   // LLR-tilted+restrained gauge action, matter at physical kappa) + a SCALAR-ONLY HMC for phi (links
@@ -269,6 +349,54 @@ struct LLRWindow {
     return tot ? double(acc) / double(tot) : 0.0;
   }
 
+  // One LLR-restrained 2T-COSET sweep: the nonlocal barrier-interior mixer. Proposal is the muca A-crosser
+  // U(s,mu) -> Omega(s)^dag g Omega(s) U(s,mu) (g uniform over the |2T|=24 group, Omega aligns phi_s to the
+  // singlet VEV), but ACCEPTED on the SAME LLR weight as gauge_sweep_llr -- hard window: exp(-a1*dA - dSh)
+  // inside [A0-hw,A0+hw]; soft restraint: exp(-(beff*dA + (lw/2)dA^2 + dSh)). A_run tracked incrementally.
+  // phi is FIXED during the sweep so Omega(s) is precomputed once. This connects the degenerate mixed
+  // states at fixed A that the local sweep cannot reach, so the gap-cell a1 stops echoing the seed basin.
+  double coset_sweep_llr(Real a1, Real A0, Real lw, Real hw, std::uint64_t sweepid) {
+    if (!coset_G || !coset_vev || coset_G->empty()) return -1.0;   // NO-OP unless the driver wired the group
+    const int ng = static_cast<int>(coset_G->size());
+    std::vector<Cmat<N>> Om(hmc.lat.vol);                          // phi FIXED -> precompute Omega(s) once
+    #pragma omp parallel for schedule(dynamic, 64)
+    for (std::int64_t s = 0; s < hmc.lat.vol; ++s)
+      Om[s] = align_to_vev<N>(hmc.phi.get(s), *coset_vev, *hmc.rep);
+    long acc = 0, tot = 0;
+    const Real Alo = A0 - hw, Ahi = A0 + hw;                        // hard-window edges (if hard_window)
+    for (std::int64_t s = 0; s < hmc.lat.vol; ++s)
+      for (int mu = 0; mu < D; ++mu) {
+        const Cmat<N> Uo = hmc.U(s, mu);
+        int gi = static_cast<int>(hmc.rng.uniform(Rng::key(0xC051, sweepid, s, mu)) * ng);
+        if (gi >= ng) gi = ng - 1;
+        Cmat<N> Up = Om[s].dagger() * (*coset_G)[gi] * Om[s] * Uo;  // U -> Omega^dag g Omega U
+        reunitarize<N>(Up);                                        // g_eff*Uo carries ~1e-15 roundoff
+        const Cmat<N> Sig = staple<D, N>(hmc.U, s, mu);
+        Cmat<N> dU = Up; dU -= Uo;
+        const Real dA = -(1.0 / N) * reTrProd(dU, Sig);            // A change (beta=1, extensive)
+        const Real An = A_run + dA;
+        const std::int64_t y = hmc.lat.neighbor_fwd(s, mu);
+        const DVec px = hmc.phi.get(s), py = hmc.phi.get(y);
+        const Real dSh = -2.0 * hmc.kappa * (dot(px, hmc.rep->rotate(Up, py)).real()   // ~0 by construction
+                                           - dot(px, hmc.rep->rotate(Uo, py)).real()); // (kept exact)
+        const double r = hmc.rng.uniform(Rng::key(0xC052, sweepid, s, mu));
+        bool accept;
+        if (hard_window) {                                         // ----- HARD reflective window -----
+          const bool inbox_new = (An >= Alo && An <= Ahi);
+          if (inbox_new) { const Real dS = a1 * dA + dSh; accept = (dS <= 0.0 || r < std::exp(-dS)); }
+          else            accept = false;                          // leaves the box -> reject (wall)
+        } else {                                                   // ----- SOFT harmonic restraint -----
+          const Real beff = a1 + lw * (A_run - A0);
+          const Real dSg  = beff * dA + 0.5 * lw * dA * dA;        // d[a1*A + (lw/2)(A-A0)^2]
+          const Real dS   = dSg + dSh;
+          accept = (dS <= 0.0 || r < std::exp(-dS));
+        }
+        if (accept) { hmc.U(s, mu) = Up; A_run = An; ++acc; }
+        ++tot;
+      }
+    return tot ? double(acc) / double(tot) : 0.0;
+  }
+
   // Scalar-only HMC at physical kappa (links FIXED -> A invariant). Omelyan on (phi,pi) using the
   // engine's scalar_force + geodesic drift (frozen) / linear drift. Accept on the matter dH only.
   bool scalar_hmc(Real kappa) {
@@ -305,6 +433,9 @@ struct LLRWindow {
   void heatbath_traj(Real a1, Real A0, Real lw, Real hw, Real kappa) {
     hmc.kappa = kappa;
     gauge_sweep_llr(a1, A0, lw, hw, /*driveIn=*/false, gctr++);
+    for (int c = 0; c < n_coset; ++c)                            // NONLOCAL barrier-interior mixer (seam cure)
+      coset_sweep_llr(a1, A0, lw, hw, cctr++);
+    if (n_slab) slab_acc_sum += slab_flip_llr(a1, A0, lw, hw, sfctr++), ++slab_acc_n;  // barrier-crosser diag
     if (scalar_hmc(kappa)) ++traj_acc;
     ++traj_tot;
   }

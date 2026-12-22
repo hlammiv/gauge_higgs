@@ -144,6 +144,29 @@ struct Stats {
     m2 /= x.size(); m4 /= x.size();
     return (m2 > 0.0) ? 1.0 - m4 / (3.0 * m2 * m2) : 0.0;
   }
+  // Integrated autocorrelation time (in units of measurements) via Sokal automatic windowing:
+  //   tau_int = 1/2 + sum_{t>=1} rho(t),  windowed at the first W with W >= 6*tau_int.
+  // Autocorrelation-corrected error on the mean = sqrt(var * 2*tau_int / N).
+  double tau_int() const {
+    const int N = n();
+    if (N < 10) return 0.5;
+    const double m = mean(), v = var();
+    if (v <= 0.0) return 0.5;
+    double tau = 0.5;
+    for (int t = 1; t < N; ++t) {
+      double c = 0.0;
+      for (int i = 0; i < N - t; ++i) c += (x[i] - m) * (x[i + t] - m);
+      c /= static_cast<double>(N - t) * v;
+      tau += c;
+      if (static_cast<double>(t) > 6.0 * tau) break;   // Sokal window
+    }
+    return tau < 0.5 ? 0.5 : tau;
+  }
+  // Autocorrelation-corrected error on the mean (uses tau_int).
+  double tau_error() const {
+    const int N = n(); if (N < 2) return 0.0;
+    return std::sqrt(var() * 2.0 * tau_int() / static_cast<double>(N));
+  }
   // Block-jackknife error on the mean using nbins blocks (autocorrelation-aware).
   double binned_error(int nbins = 16) const {
     const int N = n();

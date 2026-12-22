@@ -215,13 +215,19 @@ std::vector<Real> photon_structure_factor(const std::vector<Real>& th,
 
 // ---- pole fit + jackknife -------------------------------------------------
 struct PhotonMassFit {
-  Real m2 = 0.0;       // intercept/slope of the R^{-1} = a + b*phat2 fit
-  Real m2_err = 0.0;   // delete-1 jackknife error over configs
-  Real m_gamma = 0.0;  // sqrt(max(0, m2))
+  Real m2 = 0.0;       // intercept/slope of the R^{-1} = a + b*phat2 fit (legacy: fixed nfit window, unweighted)
+  Real m2_err = 0.0;   // delete-1 jackknife error over configs (legacy m2)
+  Real m_gamma = 0.0;  // sqrt(max(0, m2))  -- from the ROBUST m2 (see below); falls back to legacy m2 if robust is NaN
   // R(phat2) table from the full (all-config) mean, for visualization:
   std::vector<Real> phat2;   // distinct phat2 (== mom.phat2)
   std::vector<Real> R;       // R(p) = <S(p)>/phat2
   std::vector<Real> R_err;   // SEM of R(p) (delete-1 jackknife of a mean)
+  // ---- ADDITIVE robust estimators (this session's upgrade) ----
+  Real m2_robust = 0.0;       // weighted LSQ over the MONOTONE-DECREASING low-phat2 window; NaN if <3 usable shells
+  Real m2_robust_err = 0.0;   // delete-1 jackknife (window+weights recomputed per replica)
+  int  nfit_used = 0;         // # shells the robust window actually used (monotone, low-phat2)
+  Real R_ratio = 0.0;         // R(phat2_min)/R(2nd shell): massless ~ phat2_2/phat2_1 (~2); massive -> 1
+  Real R_ratio_err = 0.0;     // delete-1 jackknife error on R_ratio  (>=1.7 Coulomb, <=1.4 Higgs)
 };
 
 // Linear least-squares of y = a + b x over n points (returns m2 = a/b, or NaN if
@@ -239,6 +245,49 @@ inline bool linfit_m2(const std::vector<Real>& x, const std::vector<Real>& y,
   if (std::fabs(b) < 1e-300) return false;
   m2_out = a / b;                                    // m^2 = (m^2/Z)/(1/Z)
   return true;
+}
+
+// Robust m^2 from R(phat2): select the contiguous LOW-phat2 window where R is
+// monotone DECREASING (a rising R = doubler/aliasing contamination -> dropped),
+// then do a WEIGHTED LSQ of y = 1/R vs x = phat2 with weight w = 1/Var(1/R).
+// Returns m2 = a/b and the window length in `nf_used`. NaN if < 3 usable shells
+// (honest fail, never a fabricated 0). `Rerr` may be empty -> equal weights.
+//   x = phat2[g], y = 1/R[g], Var(y) = (R_err[g]/R[g]^2)^2.
+inline Real robust_m2(const std::vector<Real>& phat2,
+                      const std::vector<Real>& R,
+                      const std::vector<Real>& Rerr,
+                      int& nf_used) {
+  nf_used = 0;
+  const int ng = static_cast<int>(R.size());
+  if (ng < 3) return std::numeric_limits<Real>::quiet_NaN();
+  // Walk up from the lowest phat2; stop at the first shell that RISES vs the
+  // previous (or is non-positive). Keeps the physical pole region only.
+  int nf = 1;
+  for (int g = 1; g < ng; ++g) {
+    if (R[g] <= 0.0 || R[g] > R[g - 1]) break;       // non-monotone or invalid -> window ends
+    ++nf;
+  }
+  if (nf < 3) return std::numeric_limits<Real>::quiet_NaN();
+  nf_used = nf;
+  // Weighted LSQ of y = a + b x.
+  const bool weighted = (static_cast<int>(Rerr.size()) >= nf);
+  Real Sw = 0, Swx = 0, Swy = 0, Swxx = 0, Swxy = 0;
+  for (int i = 0; i < nf; ++i) {
+    const Real x = phat2[i], y = 1.0 / R[i];
+    Real wgt = 1.0;
+    if (weighted) {
+      const Real ey = (R[i] > 0.0) ? Rerr[i] / (R[i] * R[i]) : 0.0;  // err on 1/R
+      wgt = (ey > 0.0) ? 1.0 / (ey * ey) : 0.0;
+    }
+    if (!(wgt > 0.0) || !std::isfinite(wgt)) wgt = 1.0;  // degenerate err -> equal weight (don't drop the point)
+    Sw += wgt; Swx += wgt * x; Swy += wgt * y; Swxx += wgt * x * x; Swxy += wgt * x * y;
+  }
+  const Real den = Sw * Swxx - Swx * Swx;
+  if (std::fabs(den) < 1e-300) return std::numeric_limits<Real>::quiet_NaN();
+  const Real b = (Sw * Swxy - Swx * Swy) / den;       // slope = 1/Z
+  const Real a = (Swy - b * Swx) / Sw;                // intercept = m^2/Z
+  if (std::fabs(b) < 1e-300) return std::numeric_limits<Real>::quiet_NaN();
+  return a / b;                                       // m^2
 }
 
 // Given the accumulated per-config structure factors perConfig[c][g] (g indexes
@@ -272,29 +321,13 @@ PhotonMassFit photon_mass_fit(const std::vector<std::vector<Real>>& perConfig,
 
   // Delete-1 jackknife over configs for m2 and R errors.
   out.R_err.assign(ng, 0.0);
+  // First pass: per-group R errors (needed to WEIGHT the robust fit) and the
+  // per-replica delete-1 R tables (reused by the legacy m2, robust m2, R-ratio).
+  std::vector<std::vector<Real>> Rjk(ng, std::vector<Real>(K, 0.0));  // Rjk[g][k] = R with config k deleted
   if (K >= 2) {
-    std::vector<Real> jk; jk.reserve(K);
-    std::vector<std::vector<Real>> Rjk(ng, std::vector<Real>(K, 0.0));
-    for (int k = 0; k < K; ++k) {
-      std::vector<Real> Sj(ng), Rj(ng), xj(nf), yj(nf);
-      for (int g = 0; g < ng; ++g) {
-        Sj[g] = (tot[g] - perConfig[k][g]) / (K - 1);
-        Rj[g] = Sj[g] / mom.phat2[g];
-        Rjk[g][k] = Rj[g];
-      }
-      for (int i = 0; i < nf; ++i) { xj[i] = mom.phat2[i]; yj[i] = 1.0 / Rj[i]; }
-      Real m2k = 0.0;
-      if (linfit_m2(xj, yj, m2k)) jk.push_back(m2k);
-    }
-    if (jk.size() >= 2) {
-      const int Kj = static_cast<int>(jk.size());
-      Real jbar = 0.0; for (Real v : jk) jbar += v; jbar /= Kj;
-      Real sw = 0.0; for (Real v : jk) sw += (v - jbar) * (v - jbar);
-      // Report the jackknife-bias-aware central value as the full-sample estimate,
-      // with the standard delete-1 jackknife standard error.
-      out.m2_err = std::sqrt((static_cast<Real>(Kj - 1) / Kj) * sw);
-    }
-    // Per-group R error (delete-1 jackknife of a mean == SEM).
+    for (int k = 0; k < K; ++k)
+      for (int g = 0; g < ng; ++g)
+        Rjk[g][k] = ((tot[g] - perConfig[k][g]) / (K - 1)) / mom.phat2[g];
     for (int g = 0; g < ng; ++g) {
       Real rbar = 0.0; for (int k = 0; k < K; ++k) rbar += Rjk[g][k]; rbar /= K;
       Real sw = 0.0; for (int k = 0; k < K; ++k) sw += (Rjk[g][k] - rbar) * (Rjk[g][k] - rbar);
@@ -302,7 +335,56 @@ PhotonMassFit photon_mass_fit(const std::vector<std::vector<Real>>& perConfig,
     }
   }
 
-  out.m_gamma = std::sqrt(std::max<Real>(0.0, out.m2));
+  // ROBUST m2 on the full sample (monotone window + weighted LSQ using R_err).
+  int nf_used = 0;
+  out.m2_robust = robust_m2(out.phat2, out.R, out.R_err, nf_used);
+  out.nfit_used = nf_used;
+
+  // R-ratio discriminant on the full sample: R(min)/R(2nd shell). Massless
+  // (R ~ Z/phat2) => RR = phat2_2/phat2_1 ~ 2; massive => R flattens => RR -> 1.
+  if (ng >= 2 && out.R[1] > 0.0) out.R_ratio = out.R[0] / out.R[1];
+
+  // Delete-1 jackknife over configs for legacy m2, robust m2 (window+weights
+  // recomputed per replica), and R-ratio.
+  if (K >= 2) {
+    std::vector<Real> jk; jk.reserve(K);             // legacy fixed-window m2
+    std::vector<Real> jkr; jkr.reserve(K);           // robust m2
+    std::vector<Real> jrr; jrr.reserve(K);           // R-ratio
+    // Per-replica R_err (weights) recomputed by leave-one-out among the OTHER
+    // (K-1) configs would be O(K^2 ng); instead reuse the full-sample R_err as
+    // the weight scale (it changes negligibly under delete-1) -- the WINDOW and
+    // the fit ARE recomputed per replica, which is the instability that matters.
+    for (int k = 0; k < K; ++k) {
+      std::vector<Real> Rj(ng), xj(nf), yj(nf);
+      for (int g = 0; g < ng; ++g) Rj[g] = Rjk[g][k];
+      // legacy: fixed nf window, unweighted (back-compat m2 token)
+      for (int i = 0; i < nf; ++i) { xj[i] = mom.phat2[i]; yj[i] = 1.0 / Rj[i]; }
+      Real m2k = 0.0;
+      if (linfit_m2(xj, yj, m2k)) jk.push_back(m2k);
+      // robust: monotone window + weighted, recomputed on THIS replica's R
+      int nfk = 0;
+      const Real m2rk = robust_m2(out.phat2, Rj, out.R_err, nfk);
+      if (std::isfinite(m2rk)) jkr.push_back(m2rk);
+      // R-ratio
+      if (ng >= 2 && Rj[1] > 0.0) jrr.push_back(Rj[0] / Rj[1]);
+    }
+    auto jk_se = [](const std::vector<Real>& v) -> Real {
+      const int n = static_cast<int>(v.size());
+      if (n < 2) return 0.0;
+      Real bar = 0.0; for (Real x : v) bar += x; bar /= n;
+      Real s = 0.0; for (Real x : v) s += (x - bar) * (x - bar);
+      return std::sqrt((static_cast<Real>(n - 1) / n) * s);
+    };
+    out.m2_err        = jk_se(jk);
+    out.m2_robust_err = jk_se(jkr);
+    out.R_ratio_err   = jk_se(jrr);
+  }
+
+  // m_gamma reports the ROBUST m2 when available (honest, monotone-window,
+  // weighted); falls back to the legacy fixed-window m2 if the robust fit failed
+  // (too few monotone shells) so the existing m_gamma token is never empty.
+  const Real m2_for_mg = std::isfinite(out.m2_robust) ? out.m2_robust : out.m2;
+  out.m_gamma = std::sqrt(std::max<Real>(0.0, m2_for_mg));
   return out;
 }
 
