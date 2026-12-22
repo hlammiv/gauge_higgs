@@ -22,6 +22,7 @@ while IFS='|' read -r n t c <&3; do
   [[ -z $n || $n == \#* || -e $OUT/$n.done ]] && continue
   if (( t > MAX_THREADS )); then log "SKIP $n needs $t threads"; continue; fi
   reap; until room "$t"; do sleep "$POLL"; reap; done
+  [[ -e $OUT/$n.done ]] && { log "skip $n (marked done while waiting)"; continue; }
   run "$n" "$t" "$c" & TH[$!]=$t; used=$((used+t)); log "run $n ($t thr, $used in use)"; sleep "${STAGGER:-2}"
 done 3<"$JOBS"
 wait; log "all done"
