@@ -23,3 +23,6 @@ No scale setting or gradient flow is needed. Scaling is taken to start at b = 2.
 
 **Code checks (`src/su3_loops.cpp`):** plain SU(3) 8^4 beta=5.7: plaquette .5493(2), literature .5492; 12^4 beta=6.0: .5945(2) and .5936(1) from 40-sweep warm-ups, literature .5937 (production uses 400).
 Sigma(1080) kappa=5, beta=5: .4004(3), older code .4006(2). kappa=3, beta=2.5: .1656(2) and .1659(2), older code .1661(1). SU(2) code at kappa=0: .6300 at 2.4 as known, same from the 2T and 2I binaries.
+
+**Started 2026-12-22 19:46** on lenore (83 jobs: SU(3), Sigma(1080), 2T seed 1), desktop (40: 2I), loranne (51: SU(2), 2T seed 2). `scripts/guard.sh` pauses loop jobs whenever the blind scan needs the threads.
+Scan units 6:15, 6:28, 6:60 were moved from loranne to the desktop. Same seeds, same settings; no scan result had been seen.
