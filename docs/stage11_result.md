@@ -14,3 +14,13 @@ Shift Delta = beta_c(potential) - beta_c(locked):
 3. **Rule 3 (wrong starting shape) FAILS as written**, for a reason that is understood: phi and -phi are different, equally deep 2I vacua (the potential is even). On 8^3x16 the start breaks into regions of both kinds
    (31-54% of sites on +, 3-16% of links between unlike neighbours, checked in three 280-sweep repeats) that do not merge. Shape itself is right: 96-100% of sites within .9 overlap of a 2I orbit.
    On 6^4 all three wrong starts end in a single vacuum with the normal hopping and V. 2T does not have this problem (phi and -phi are on one orbit).
+
+## Stronger potential: r = 100 and 300 (18 more runs, e0 = .064 .078 .091; 2026-12-23, 1:20 am)
+| kappa | r=30 | r=100 | r=300 | r -> inf, line through r >= 30 | chi2/dof |
+|---|---|---|---|---|---|
+| 8 | +.0150(8) | +.0058(11) | +.0022(14) | +.0013(11), 1.2 sigma | 0.2 |
+| 20 | +.0034(6) | +.0006(7) | +.0004(8) | -.0002(6), -0.3 sigma | 0.3 |
+| 40 | +.0017(6) | +.0002(11) | +.0003(6) | +.0001(6), 0.1 sigma | 0.1 |
+
+**The shift goes to zero at all three kappa** once r >= 30 is used, and r = 3, 10 are outside the straight-line range (including r=10: chi2/dof 2.6, 8.0, 4.0; 2.4 to 3.1 sigma). This confirms the explanation given above.
+The choice r >= 30 was made after seeing the points; r >= 100 alone gives zero as well (0.2, 0.3, 0.4 sigma). Rule 2 as first written (r = 3, 10, 30) stays recorded as failed.
