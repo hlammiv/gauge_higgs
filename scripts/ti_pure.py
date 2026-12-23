@@ -4,6 +4,7 @@ Blind rule: S1080 runs only if docs/stage7_blind_result2.md is committed."""
 import numpy as np, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 g, L, bs, b0, sw = sys.argv[1], sys.argv[2], float(sys.argv[3]), float(sys.argv[4]), sys.argv[5]; nt = int(sys.argv[6]) if len(sys.argv) > 6 else 13; s0 = int(sys.argv[7]) if len(sys.argv) > 7 else 1
+if g == "2O" and not (os.path.exists("docs/stage12_blind_result.md") or os.environ.get("BLIND_COMMITTED")): sys.exit("blind 2O value not committed yet")
 if g == "S1080" and not (os.path.exists("docs/stage7_blind_result2.md") or os.environ.get("BLIND_COMMITTED")): sys.exit("second blind value not committed yet")
 H = {"2T": 24, "2O": 48, "2I": 120, "S1080": 1080}[g]; exe = "build/orbit_mixed_su3" if g[0] == "S" else "build/orbit_mixed_w"; x, w = np.polynomial.legendre.leggauss(18); lo = (bs*(x+1)/2, w*bs/2); hi = (bs+(b0-bs)*(x+1)/2, w*(b0-bs)/2)
 def run(a):
