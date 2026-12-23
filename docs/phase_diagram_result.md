@@ -3,7 +3,7 @@ Both have ONE line, from (beta_c(H), kappa = inf) to (beta = inf, kappa_c), firs
 
 | | 2T (spin 3) | 2I (spin 6) |
 |---|---|---|
-| kappa = inf end | 2.1545(28) Higgs, 2.1547(1) pure | 5.6599(69) Higgs, pure not yet run |
+| kappa = inf end | 2.1545(28) Higgs, 2.1547(1) pure | 5.6599(69) Higgs, 5.6614(4) pure |
 | beta = inf end, kappa_c | 0.5065(10) | 0.5485(10) |
 | energy jump there (phi.phi') | about .18 to .27 (weak) | about .12 to .39 (strong) |
 | runs | 136/136 | 133/133 |

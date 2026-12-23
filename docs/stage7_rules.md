@@ -23,3 +23,8 @@ First Sigma(1080) value, kappa=20, 4^4: 4.228(4). Test only, not used in the fit
 4. Commit the blind value; then ask before pure Sigma(1080), done with the same locator. Match = within 2 sigma.
 5. The mixed-phase results for 2T and 2I stand; this method is a third, independent check there.
 Estimated cost about 35 core-hours (the mixed-phase scan would have been about 220).
+
+## Amendment, 2026-12-22 6:05 pm, after seeing six 8^4 points (kappa = 5-40), before any extrapolation in kappa
+The last step used a constant energy gap between beta* and beta_c. At kappa = 5 (beta* = 5.5, beta_c about 5.77) that is not accurate. For every point: if |beta_c - beta*| > 0.02, the four
+runs' worth of gap near beta_c is measured (both phases at beta_c first estimate and halfway) and the equation solved with Simpson's rule for the gap. Applied to all kappa and both lattices alike.
+If the two phases do not both survive at the first estimate, the point is dropped and reported.

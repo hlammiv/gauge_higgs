@@ -9,7 +9,7 @@ B = B[B[:, 2] < .02]   # drops kappa=2, which has no plateau
 ra = ramps(run("scripts/phase_analyze.py", "pd", "phased", "phased_len", "phased_lor"), 12); rb = ramps(run("scripts/phase_analyze.py", "pi", "phase2I_len", "phase2Ib_len", "phase2I_lor", "phase2Ib_lor"), 8)
 X, Y = lambda b: b/(b+4), lambda k: k/(k+2); INK, MUT = "#191919", "#666666"; plt.rcParams.update({"font.size": 11, "text.color": INK, "axes.labelcolor": INK, "xtick.color": MUT, "ytick.color": MUT, "axes.edgecolor": "#bbbbbb"})
 fig, ax = plt.subplots(1, 2, figsize=(12, 5.6), sharey=True)
-for a, name, M, r, kc, binf, lab in ((ax[0], "SU(2) + spin-3 Higgs → 2T", A, ra, .5065, 2.1545, "2.1545(28) from Higgs runs\n2.1547(1) pure 2T"), (ax[1], "SU(2) + spin-6 Higgs → 2I", B, rb, .5485, 5.6599, "5.660(7) from Higgs runs\npure 2I not yet run")):
+for a, name, M, r, kc, binf, lab in ((ax[0], "SU(2) + spin-3 Higgs → 2T", A, ra, .5065, 2.1545, "2.1545(28) from Higgs runs\n2.1547(1) pure 2T"), (ax[1], "SU(2) + spin-6 Higgs → 2I", B, rb, .5485, 5.6599, "5.660(7) from Higgs runs\n5.6614(4) pure 2I")):
     r = r[~((r[:, 0] <= 4) & (name.endswith("2T")) & (r[:, 0] < 3))]; p = np.array(sorted([(1.0, Y(kc))] + [(X(b), Y(k)) for b, k, e in r] + [(X(b), Y(k)) for k, b, e in M] + [(X(binf), 1.0)], key=lambda t: t[1]))
     a.fill_betweenx(p[:, 1], p[:, 0], 1, color="#257de0", alpha=.12, lw=0); a.plot(p[:, 0], p[:, 1], color=INK, lw=1.2, zorder=2)
     a.errorbar(X(M[:, 1]), Y(M[:, 0]), fmt="o", ms=8, color="#257de0", mec="white", mew=1, zorder=4, label="mixed-phase β_c, 12³×24 (errors smaller than points)")
