@@ -5,7 +5,7 @@ from collections import defaultdict
 exec(open("scripts/phase_figure.py").read().split("X, Y =")[0])                      # A, B mixed-phase points; ra, rb ramps
 X, Y = lambda b: np.asarray(b, float)/(np.asarray(b, float)+4), lambda k: np.where(np.isinf(np.asarray(k, float)), 1, np.asarray(k, float)/(np.minimum(np.asarray(k, float), 1e300)+2))
 S = [(float(a), float(b)) for a, b in re.findall(r"L=8 kappa=(\d+) .*?beta_c=([\d.]+)", run("scripts/stage7b_analyze.py"))]
-S += [(5, 5.7686), (6, 5.1573), (4.5, 6.344), (4, 7.191), (3.5, 8.559), (3, 10.86), (2.5, 15.9), (2, 33.8)]; S = np.array(sorted(set(S)));
+S += [(5, 5.7686), (6, 5.1573), (4.5, 6.344), (4, 7.196), (3.5, 8.536), (3, 10.84), (2.5, 15.8), (2, 33.0)]; S = np.array(sorted(set(S)));
 O = [(float(a), float(b)) for a, b in re.findall(r"L=8 kappa=(\d+) .*?beta_c=([\d.]+)", run("scripts/global_analyze.py", "2O", "stage12", "s12", "8.8"))] + [(1.25, 6.857), (1.5, 5.796), (2, 4.720), (2.5, 4.217), (3, 3.935), (4, 3.659), (5, 3.529), (6, 3.455)]; O = np.array(sorted(set(O)))   # docs/stage16_2O_result.md
 RO = np.array([[8, 1.1125, .025], [10, .9625, .025], [14, .8, .0375], [24, .675, .0375]])   # 8^4 kappa ramps, stage18/pd_ramp_L8_*
 rs = ramps(run("scripts/phase_analyze.py", "px", "phase1080"), 6); rs = rs[:0]   # ramps are superseded by the free-energy points
@@ -25,7 +25,7 @@ def onset(g, b):   # beta(kappa) where the equivalent coupling is b; linear in b
 def su3(g, b0):   # high kappa: stage 15 free energies; low kappa: stage 18
     P = {float(a): float(b) for a, b in re.findall(r"L=8 kappa=(\d+) .*?beta_c=([\d.]+)", run("scripts/global_analyze.py", g, "stage15", g, b0)) if float(a) >= 8}
     P.update({float(a): float(b) for a, b in re.findall(rf"^{g} kappa=([\d.]+) .*?beta_c=([\d.]+)", LOW, re.M) if float(a) < 8}); return np.array(sorted(P.items()))
-LOW = run("scripts/stage18_analyze.py")
+LOW = subprocess.run(["python3", "scripts/stage18_analyze.py"], capture_output=True, text=True, env=dict(__import__("os").environ, LL="8")).stdout
 INK, MUT = "#191919", "#666666"; BL, OR, GR = "#257de0", "#f47230", "#00b894"
 plt.rcParams.update({"font.size": 11, "text.color": INK, "axes.labelcolor": INK, "xtick.color": MUT, "ytick.color": MUT, "axes.edgecolor": "#bbbbbb"})
 def line(M, r, kc, binf): p = np.array(sorted([(1., Y(kc))]+[(X(b), Y(k)) for b, k, e in r]+[(X(b), Y(k)) for k, b in M]+[(X(binf), 1.)], key=lambda t: t[1])); return p[:, 0], p[:, 1]

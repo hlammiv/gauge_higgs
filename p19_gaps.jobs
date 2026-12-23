@@ -1,0 +1,4 @@
+gap_S108_L8_k2_b12.467_hot|1|OM_FREE=1 OM_START=hot OM_WEV=50 build/orbit_mixed_su3 S108 8 8 2 0 12.467 400 2000 29001
+gap_S108_L8_k2_b12.467_cold|1|OM_FREE=1 OM_START=cold OM_WEV=50 build/orbit_mixed_su3 S108 8 8 2 0 12.467 400 2000 29002
+gap_S108_L8_k2_b12.708_hot|1|OM_FREE=1 OM_START=hot OM_WEV=50 build/orbit_mixed_su3 S108 8 8 2 0 12.708 400 2000 29003
+gap_S108_L8_k2_b12.708_cold|1|OM_FREE=1 OM_START=cold OM_WEV=50 build/orbit_mixed_su3 S108 8 8 2 0 12.708 400 2000 29004
