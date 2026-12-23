@@ -1,0 +1,1 @@
+S1080 L=6 kappa=12 beta_c=4.38694(0.00075) unchanged
