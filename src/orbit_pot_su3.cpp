@@ -5,7 +5,7 @@
 // Updates: links 4 Metropolis hits; jumps U -> hU, h in Sigma(1080), drawn from the plaquette weight and accepted with the change of the hopping term; phi: 10 Metropolis hits on S^55.
 // Before the links of a site are updated the site is gauge rotated so that |<phi_0|phi_x>| is maximal (deterministic function of phi_x, unique up to H close to the orbit). Jumps are made only
 // if V(phi_x) < 0.02, where that maximum exists, so the decision and the jump set g H g^dag depend on phi_x only and detailed balance holds.
-//   orbit_pot_su3 <L> <T> <kappa> <r> <beta> <cold|hot> [therm=300] [meas=1000] [seed=1]      hot = random H links.  OP_NOJUMP=1: no jumps (test).  OP_PHI=random: random start for phi.
+//   orbit_pot_su3 <L> <T> <kappa> <r> <beta> <cold|hot> [therm=300] [meas=1000] [seed=1]      hot = random H links.  OP_NOJUMP=1: no jumps (test).  OP_PHI=random|s72|x6|quad: other starts for phi.
 #include "orbit/sextic.hpp"
 #include "measure/observables.hpp"
 #include <chrono>
@@ -22,7 +22,10 @@ int main(int c, char** v) {
   const Orbit3 O("S1080"); const Sextic S(O); const int L = atoi(v[1]), T = atoi(v[2]); const double kap = atof(v[3]), f = atof(v[4])*kap, be = atof(v[5]); const bool jumps = !std::getenv("OP_NOJUMP");
   const int th = c > 7 ? atoi(v[7]) : 300, ms = c > 8 ? atoi(v[8]) : 1000; Xo R(c > 9 ? strtoull(v[9], 0, 10) : 1); Lattice<4> lat({L, L, L, T}); const std::int64_t V = lat.vol; const double Np = double(lat.n_plaq());
   std::vector<M3> U(4*V, one()); std::vector<P6> ph(V, S.phi0); const bool rp = std::getenv("OP_PHI");
-  if (v[6][0] == 'h') for (auto& u : U) u = O.H[std::min(O.H.size()-1, std::size_t(R()*O.H.size()))]; if (rp) for (auto& p : ph) { for (C& x : p) x = {R.gauss(), R.gauss()}; S.normalize(p); }
+  if (v[6][0] == 'h') for (auto& u : U) u = O.H[std::min(O.H.size()-1, std::size_t(R()*O.H.size()))]; if (rp && strcmp(std::getenv("OP_PHI"), "random")) { const std::string w = std::getenv("OP_PHI"); P6 q; q.fill(0); auto set = [&](double x, int a, int b) { const int i = S.ix[a][b]; q[i] = x/S.n[i]; };   // wrong shapes: s72 = Sigma(72x3) sextic, x6, quad = (x^2+y^2+z^2)^3
+    if (w == "x6") set(1,6,0); else { set(1,6,0); set(1,0,6); set(1,0,0); if (w == "s72") { set(-10,3,3); set(-10,0,3); set(-10,3,0); } else if (w == "quad") { set(3,4,2); set(3,2,4); set(3,4,0); set(3,2,0); set(3,0,4); set(3,0,2); set(6,2,2); } else return 1; }
+    S.normalize(q); ph.assign(V, q); }
+  else if (rp) for (auto& p : ph) { for (C& x : p) x = {R.gauss(), R.gauss()}; S.normalize(p); }
   auto lk = [&](std::int64_t s, int m) -> M3& { return U[4*s+m]; }; auto F = [&](std::int64_t s, int m) { return lat.neighbor_fwd(s, m); }; auto B = [&](std::int64_t s, int m) { return lat.neighbor_bwd(s, m); };
   std::vector<P6> tg(8); for (int a = 0; a < 8; ++a) { double x[8] = {}; const double e = 1e-4; x[a] = e; const P6 p = S.act(expi(x), S.phi0); x[a] = -e; const P6 q = S.act(expi(x), S.phi0); for (int k = 0; k < 28; ++k) tg[a][k] = (p[k]-q[k])/(2*e); }   // d/da D(exp(i a T))phi_0, norm^2 = 18/8
   double w = 0.3, wf = 0.05; long na = 0, nt = 0, nf = 0, ntf = 0, nj = 0, njt = 0, ng = 0, ngt = 0; std::vector<Orbit3::V8> scr(O.nk/8);

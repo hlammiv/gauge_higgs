@@ -1,0 +1,52 @@
+p8_shift_k12_r30_cold|1|build/orbit_pot_su3 6 6 12 30 4.388 cold 400 3000 12001
+p8_shift_k12_r30_hot|1|build/orbit_pot_su3 6 6 12 30 4.388 hot 400 3000 12002
+p8_shift_k12_r50_cold|1|build/orbit_pot_su3 6 6 12 50 4.388 cold 400 3000 12003
+p8_shift_k12_r50_hot|1|build/orbit_pot_su3 6 6 12 50 4.388 hot 400 3000 12004
+p8_shift_k12_r100_cold|1|build/orbit_pot_su3 6 6 12 100 4.388 cold 400 3000 12005
+p8_shift_k12_r100_hot|1|build/orbit_pot_su3 6 6 12 100 4.388 hot 400 3000 12006
+p8_shift_k12_r200_cold|1|build/orbit_pot_su3 6 6 12 200 4.388 cold 400 3000 12007
+p8_shift_k12_r200_hot|1|build/orbit_pot_su3 6 6 12 200 4.388 hot 400 3000 12008
+p8_shift_k12_r400_cold|1|build/orbit_pot_su3 6 6 12 400 4.388 cold 400 3000 12009
+p8_shift_k12_r400_hot|1|build/orbit_pot_su3 6 6 12 400 4.388 hot 400 3000 12010
+p8_shift_k12_r1000_cold|1|build/orbit_pot_su3 6 6 12 1000 4.388 cold 400 3000 12011
+p8_shift_k12_r1000_hot|1|build/orbit_pot_su3 6 6 12 1000 4.388 hot 400 3000 12012
+p8_shift_k20_r30_cold|1|build/orbit_pot_su3 6 6 20 30 4.230 cold 400 3000 12013
+p8_shift_k20_r30_hot|1|build/orbit_pot_su3 6 6 20 30 4.230 hot 400 3000 12014
+p8_shift_k20_r50_cold|1|build/orbit_pot_su3 6 6 20 50 4.230 cold 400 3000 12015
+p8_shift_k20_r50_hot|1|build/orbit_pot_su3 6 6 20 50 4.230 hot 400 3000 12016
+p8_shift_k20_r100_cold|1|build/orbit_pot_su3 6 6 20 100 4.230 cold 400 3000 12017
+p8_shift_k20_r100_hot|1|build/orbit_pot_su3 6 6 20 100 4.230 hot 400 3000 12018
+p8_shift_k20_r200_cold|1|build/orbit_pot_su3 6 6 20 200 4.230 cold 400 3000 12019
+p8_shift_k20_r200_hot|1|build/orbit_pot_su3 6 6 20 200 4.230 hot 400 3000 12020
+p8_shift_k20_r400_cold|1|build/orbit_pot_su3 6 6 20 400 4.230 cold 400 3000 12021
+p8_shift_k20_r400_hot|1|build/orbit_pot_su3 6 6 20 400 4.230 hot 400 3000 12022
+p8_shift_k20_r1000_cold|1|build/orbit_pot_su3 6 6 20 1000 4.230 cold 400 3000 12023
+p8_shift_k20_r1000_hot|1|build/orbit_pot_su3 6 6 20 1000 4.230 hot 400 3000 12024
+p8_shift_k40_r30_cold|1|build/orbit_pot_su3 6 6 40 30 4.130 cold 400 3000 12025
+p8_shift_k40_r30_hot|1|build/orbit_pot_su3 6 6 40 30 4.130 hot 400 3000 12026
+p8_shift_k40_r50_cold|1|build/orbit_pot_su3 6 6 40 50 4.130 cold 400 3000 12027
+p8_shift_k40_r50_hot|1|build/orbit_pot_su3 6 6 40 50 4.130 hot 400 3000 12028
+p8_shift_k40_r100_cold|1|build/orbit_pot_su3 6 6 40 100 4.130 cold 400 3000 12029
+p8_shift_k40_r100_hot|1|build/orbit_pot_su3 6 6 40 100 4.130 hot 400 3000 12030
+p8_shift_k40_r200_cold|1|build/orbit_pot_su3 6 6 40 200 4.130 cold 400 3000 12031
+p8_shift_k40_r200_hot|1|build/orbit_pot_su3 6 6 40 200 4.130 hot 400 3000 12032
+p8_shift_k40_r400_cold|1|build/orbit_pot_su3 6 6 40 400 4.130 cold 400 3000 12033
+p8_shift_k40_r400_hot|1|build/orbit_pot_su3 6 6 40 400 4.130 hot 400 3000 12034
+p8_shift_k40_r1000_cold|1|build/orbit_pot_su3 6 6 40 1000 4.130 cold 400 3000 12035
+p8_shift_k40_r1000_hot|1|build/orbit_pot_su3 6 6 40 1000 4.130 hot 400 3000 12036
+p8_shape_k20_r100_s72|1|OP_PHI=s72 build/orbit_pot_su3 4 4 20 100 4.230 cold 1500 1000 12101
+p8_shape_k20_r100_x6|1|OP_PHI=x6 build/orbit_pot_su3 4 4 20 100 4.230 cold 1500 1000 12102
+p8_shape_k20_r100_quad|1|OP_PHI=quad build/orbit_pot_su3 4 4 20 100 4.230 cold 1500 1000 12103
+p8_shape_k20_r100_random|1|OP_PHI=random build/orbit_pot_su3 4 4 20 100 4.230 cold 1500 1000 12104
+p8_shape_k20_r300_s72|1|OP_PHI=s72 build/orbit_pot_su3 4 4 20 300 4.230 cold 1500 1000 12105
+p8_shape_k20_r300_x6|1|OP_PHI=x6 build/orbit_pot_su3 4 4 20 300 4.230 cold 1500 1000 12106
+p8_shape_k20_r300_quad|1|OP_PHI=quad build/orbit_pot_su3 4 4 20 300 4.230 cold 1500 1000 12107
+p8_shape_k20_r300_random|1|OP_PHI=random build/orbit_pot_su3 4 4 20 300 4.230 cold 1500 1000 12108
+p8_shape_k40_r100_s72|1|OP_PHI=s72 build/orbit_pot_su3 4 4 40 100 4.130 cold 1500 1000 12109
+p8_shape_k40_r100_x6|1|OP_PHI=x6 build/orbit_pot_su3 4 4 40 100 4.130 cold 1500 1000 12110
+p8_shape_k40_r100_quad|1|OP_PHI=quad build/orbit_pot_su3 4 4 40 100 4.130 cold 1500 1000 12111
+p8_shape_k40_r100_random|1|OP_PHI=random build/orbit_pot_su3 4 4 40 100 4.130 cold 1500 1000 12112
+p8_shape_k40_r300_s72|1|OP_PHI=s72 build/orbit_pot_su3 4 4 40 300 4.130 cold 1500 1000 12113
+p8_shape_k40_r300_x6|1|OP_PHI=x6 build/orbit_pot_su3 4 4 40 300 4.130 cold 1500 1000 12114
+p8_shape_k40_r300_quad|1|OP_PHI=quad build/orbit_pot_su3 4 4 40 300 4.130 cold 1500 1000 12115
+p8_shape_k40_r300_random|1|OP_PHI=random build/orbit_pot_su3 4 4 40 300 4.130 cold 1500 1000 12116
