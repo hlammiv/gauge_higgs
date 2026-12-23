@@ -8,7 +8,7 @@ C_F dim G/C_2 = (3/4)(3)/20 = 0.113.
 5. Phase diagram (low kappa, beta = infinity end) and loops below the line for the regime question: about 15 core-hours.
 Total about 50 core-hours. Costs are scaled from 2T timings (2O has twice the elements), not measured.
 
-## Rules fixed from the map (2026-12-22, about 10:35 pm, before the scan; finite-kappa Higgs runs only)
+## Rules fixed from the map (2026-12-22, about 10:27 pm, before the scan; finite-kappa Higgs runs only)
 Approved by the user. Map: stage12/map/. W and one-link checks pass (17/17). First order for kappa >= 3. On 8^4, 600 sweeps, hot and cold differ for beta = 3.35-3.40+ (kappa 8), 3.20-3.35 (20), 3.15-3.30 (80).
 - beta* = 3.185 + 1.45/kappa (inside every interval; any value inside would do). beta0 = 8.8. 18 nodes, 4000 sweeps, kappa integral 10000, 6^4 and 8^4, kappa = 8 10 12 15 20 28 40 60 80 120 160.
 - K: one fit per lattice over all integrand values with 1/kappa' <= 1/8; terms = first with chi2/dof < 1.5; error = fit (+) one more term.
