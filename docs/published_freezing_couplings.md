@@ -13,3 +13,6 @@ Newest table: arXiv:2611.08161 (Sigma(216x3) gates, Tab. I). Figures there and i
 Older SU(2) values: arXiv:1906.11213, "refined the results of" Petcher and Weingarten, PRD 22, 2465 (1980). Older SU(3) values 3.2(1), 3.43(2), 3.58(2): Bhanot and Rebbi, PRD 24, 3319 (1981) (cited for all three in 1906.11213 and 2405.05973).
 Related early work cited in 1906.11213: Jacobs and Rebbi, J. Comput. Phys. 41, 203 (1981); Grosse and Kuhnelt, PLB 101, 77 (1981); Bhanot, PLB 108, 337 (1982); Lisboa and Michael, PLB 113, 303 (1982); Flyvbjerg, NPB 243, 350 (1984).
 The transition is strongly first order, so the plaquette of a scan jumps anywhere inside the two-phase interval (6^4, kappa = 80: Sigma(36x3) about 2.25-3.25, Sigma(72x3) 2.5-3.75, Sigma(216x3) 3-4.5). All published values lie inside it.
+
+**Method (from the user, 2026-12-23):** the newer values are the peak of d<plaquette>/d beta. Across a first-order jump that peak sits where the run happens to change phase, i.e. inside the two-phase interval, not at equal free energy. The older runs had strong hysteresis.
+All published 8^4-era values agree with ours within 7% (largest: Sigma(72x3), 6.8%); the user does not consider differences below 10% a concern. No further work on this.
