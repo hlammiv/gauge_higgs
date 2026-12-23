@@ -1,0 +1,3 @@
+# S1080 L=6 start=slab therm=1500 meas=200
+# kappa E err tau | acc ms/sweep
+1.69000  0.612849 1.5e-03 7.2  0.52 10.33
