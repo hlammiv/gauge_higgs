@@ -1,4 +1,4 @@
-# Stage 9 result: when do three regimes become two? (2026-12-22, all but 2 of 174 runs; the 2 missing are second seeds at Sigma(1080) kappa=40)
+# Stage 9 result: when do three regimes become two? (2026-12-22, 174 of 174 runs)
 b = coupling of the plain SU(N) theory with the same Wilson loops (12^4). b_edge = value at the freezing line. Scaling starts at 2.2-2.3 (SU2), 5.7-6.0 (SU3).
 
 | theory | b_edge | verdict |
