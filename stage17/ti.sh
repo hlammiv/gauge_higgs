@@ -1,0 +1,1 @@
+for s in 1 2 3; do python3 scripts/ti_pure.py S1080 2 3.93 9 60000 10 $((900+s)) > stage17/ti_L2_s$s.out 2>&1; done; python3 scripts/ti_pure.py S1080 3 4.02 9 20000 10 911 > stage17/ti_L3_s1.out 2>&1; touch stage17/ti.done
