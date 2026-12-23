@@ -13,7 +13,7 @@ for d in dirs:
 S = defaultdict(dict)
 for n, a in F.items():
     m = re.match(pre + r"_spin_L(\d+)_k([\d.]+)_(\w+)", n)
-    if m: r = np.array(a[-1][:8], float); S[float(m[2])][int(m[1]), m[3]] = r
+    if m and len(a[-1]) >= 8: r = np.array(a[-1][:8], float); S[float(m[2])][int(m[1]), m[3]] = r
 if S:
     cols = sorted({c for v in S.values() for c in v}); print("SPIN  kappa  E / |M| / U4 per", cols)
     for k in sorted(S): print(f"{k:.3f}", "  ".join(f"{S[k][c][1]:.4f} {S[k][c][4]:.3f} {S[k][c][6]:.3f}" if c in S[k] else "-"*18 for c in cols))

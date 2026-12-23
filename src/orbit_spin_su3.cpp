@@ -22,5 +22,6 @@ int main(int c, char** v) {
     for (int t = 0; t < th; ++t) { na = nt = 0; sweep(); w = std::min(3.0, std::max(0.01, w*(na > 0.5*nt ? 1.03 : 0.97))); }
     Stats E; na = nt = 0; const auto t0 = std::chrono::steady_clock::now();
     for (int t = 0; t < ms; ++t) { sweep(); double e = 0; for (std::int64_t s = 0; s < V; ++s) { const M3 d = dag(g[s]); for (int m = 0; m < 4; ++m) e += O.hop(d*g[lat.neighbor_fwd(s, m)]); } E.add(e/(4*V)); }
-    std::printf("%.5f  %.6f %.1e %.1f  %.2f %.2f\n", k, E.mean(), E.tau_error(), E.tau_int(), double(na)/nt, 1e3*std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count()/ms); std::fflush(stdout); }
+    std::printf("%.5f  %.6f %.1e %.1f  %.2f %.2f\n", k, E.mean(), E.tau_error(), E.tau_int(), double(na)/nt, 1e3*std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count()/ms); std::fflush(stdout);
+    if (std::getenv("OS_PROF")) { std::printf("# slices"); for (int x = 0; x < L; ++x) { double e = 0; for (std::int64_t s = x*(V/L); s < (x+1)*(V/L); ++s) { const M3 d = dag(g[s]); for (int m = 0; m < 3; ++m) e += O.hop(d*g[lat.neighbor_fwd(s, m)]); } std::printf(" %.2f", e/(3.0*V/L)); } std::printf("\n"); } }   // energy inside each slice, last configuration
 }
