@@ -1,0 +1,12 @@
+px_poly_L8_k8_b4.0|1|build/orbit_scan_su3 S1080 8 beta 8 4.0 hot 300 1000 11501
+px_poly_L8_k8_b5.2|1|build/orbit_scan_su3 S1080 8 beta 8 5.2 cold 300 1000 11502
+px_poly_L8_k20_b3.6|1|build/orbit_scan_su3 S1080 8 beta 20 3.6 hot 300 1000 11503
+px_poly_L8_k20_b4.8|1|build/orbit_scan_su3 S1080 8 beta 20 4.8 cold 300 1000 11504
+px_poly_L6_k8_b4.0|1|build/orbit_scan_su3 S1080 6 beta 8 4.0 hot 300 1000 11505
+px_poly_L6_k8_b5.2|1|build/orbit_scan_su3 S1080 6 beta 8 5.2 cold 300 1000 11506
+px_poly_L6_k20_b3.6|1|build/orbit_scan_su3 S1080 6 beta 20 3.6 hot 300 1000 11507
+px_poly_L6_k20_b4.8|1|build/orbit_scan_su3 S1080 6 beta 20 4.8 cold 300 1000 11508
+px_poly_L4_k8_b4.0|1|build/orbit_scan_su3 S1080 4 beta 8 4.0 hot 300 1000 11509
+px_poly_L4_k8_b5.2|1|build/orbit_scan_su3 S1080 4 beta 8 5.2 cold 300 1000 11510
+px_poly_L4_k20_b3.6|1|build/orbit_scan_su3 S1080 4 beta 20 3.6 hot 300 1000 11511
+px_poly_L4_k20_b4.8|1|build/orbit_scan_su3 S1080 4 beta 20 4.8 cold 300 1000 11512
