@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+"""Phase diagrams with the scaling regime: 2T, zoom on 2T, 2I, Sigma(1080) -> phase_diagram_scaling.png. Lines as phase_figure.py; onset of scaling from the Wilson-loop match (stage 9)."""
+import re, glob, subprocess, numpy as np
+from collections import defaultdict
+exec(open("scripts/phase_figure.py").read().split("X, Y =")[0])                      # A, B mixed-phase points; ra, rb ramps
+X, Y = lambda b: np.asarray(b, float)/(np.asarray(b, float)+4), lambda k: np.where(np.isinf(np.asarray(k, float)), 1, np.asarray(k, float)/(np.minimum(np.asarray(k, float), 1e300)+2))
+S = [(float(a), float(b)) for a, b in re.findall(r"L=8 kappa=(\d+) .*?beta_c=([\d.]+)", run("scripts/stage7b_analyze.py"))]
+S += [(5, 5.7686), (6, 5.1573)]; S = np.array(sorted(set(S))); rs = ramps(run("scripts/phase_analyze.py", "px", "phase1080"), 6); rs = rs[rs[:, 0] >= 7]
+E = defaultdict(list)                                                                 # equivalent coupling from chi(2,2)
+for l in run("scripts/stage9_analyze.py", "stage9", "stage9_len", "stage9_lor", "stage9b").split("\n"):
+    m = re.match(r"(\w+) +([\w.]+) ([\d.]+) \|.*?\|.*?\|.*?\| +([\d.]+)\(([\d.]+)\)", l)
+    if m: E[m[1], float(m[2])].append((float(m[3]), float(m[4])))
+def onset(g, b):   # beta(kappa) where the equivalent coupling is b; linear in beta between the measured points, extrapolation at most .06 (SU2), .12 (SU3, where the slope is 1)
+    o = [(0., b)]
+    for (gg, k), v in sorted(E.items()):
+        v = np.array(sorted(v))
+        if gg != g or len(v) < 2: continue
+        i = np.clip(np.searchsorted(v[:, 1], b)-1, 0, len(v)-2); (x0, y0), (x1, y1) = v[i], v[i+1]; x = x0+(b-y0)*(x1-x0)/(y1-y0)
+        d = .12 if g[0] == "S" else .06
+        if v[0, 0]-d <= x <= v[-1, 0]+d: o.append((k, x))
+    return np.array(o)
+INK, MUT = "#191919", "#666666"; BL, OR, GR = "#257de0", "#f47230", "#00b894"
+plt.rcParams.update({"font.size": 11, "text.color": INK, "axes.labelcolor": INK, "xtick.color": MUT, "ytick.color": MUT, "axes.edgecolor": "#bbbbbb"})
+def line(M, r, kc, binf): p = np.array(sorted([(1., Y(kc))]+[(X(b), Y(k)) for b, k, e in r]+[(X(b), Y(k)) for k, b in M]+[(X(binf), 1.)], key=lambda t: t[1])); return p[:, 0], p[:, 1]
+def draw(a, g, M, r, kc, binf, on, name, H):
+    lx, ly = line(M, r, kc, binf); y = np.linspace(0, 1, 2001); L = np.where(y < ly[0], 1, np.interp(y, ly, lx)); c = []
+    for b in on: o = onset(g, b); print(g, b, [(k, round(x, 3)) for k, x in o]); c.append(np.minimum(np.interp(y, Y(o[:, 0]), X(o[:, 1])), L))
+    a.fill_betweenx(y, L, 1, color=BL, alpha=.14, lw=0); a.fill_betweenx(y, c[1], L, color=GR, alpha=.22, lw=0); a.fill_betweenx(y, c[0], c[1], color=GR, alpha=.45, lw=0)
+    a.plot(lx, ly, color=INK, lw=1.3, zorder=3); a.plot(X(M[:, 1]), Y(M[:, 0]), "o", ms=7, color=BL, mec="white", zorder=5, label="β_c measured (errors smaller than points)")
+    a.errorbar(X(r[:, 0]), Y(r[:, 1]), yerr=[Y(r[:, 1])-Y(r[:, 1]-r[:, 2]), Y(r[:, 1]+r[:, 2])-Y(r[:, 1])], fmt="s", ms=6, color=OR, mec="white", lw=1.4, zorder=4, label="κ ramps: middle of hot–cold interval")
+    a.plot([1], [Y(kc)], "D", ms=8, color=INK, mec="white", clip_on=False, zorder=6, label="β = ∞ end"); a.plot([X(binf)], [1], "*", ms=15, color=INK, mec="white", clip_on=False, zorder=6, label="κ = ∞ end")
+    a.set_title(name, loc="left", fontsize=13, pad=10)
+def ticks(a, bt, kt, xl, yl):
+    a.set_xticks(X(bt), [f"{b:g}" for b in bt]); a.set_yticks(Y(kt), [f"{k:g}" for k in kt]); a.set_xlim(*xl); a.set_ylim(*yl); a.grid(color="#eeeeee", lw=.8); a.set_axisbelow(True); a.set_xlabel("β (gauge coupling)"); a.set_ylabel("κ (Higgs coupling)")
+    if yl[1] == 1: a.set_yticks(list(Y(kt))+[1], [f"{k:g}" for k in kt]+["∞"])
+    if xl[1] == 1: a.set_xticks(list(X(bt))+[1], [f"{b:g}" for b in bt]+["∞"])
+    [a.spines[s].set_visible(False) for s in ("top", "right")]
+if __name__ == "__main__":
+    fig, ax = plt.subplots(2, 2, figsize=(13, 11.4)); T = (A[:, :2], ra[ra[:, 0] >= 3], .5065, 2.1547, (2.2, 2.3)); KT = [0, .5, 1, 2, 3, 4, 6, 8, 12, 20, 40]
+    draw(ax[0, 0], "2T", *T, "SU(2) + spin-3 Higgs → 2T", "2T"); draw(ax[0, 1], "2T", *T, "2T enlarged: scaling is squeezed out near κ ≈ 20", "2T")
+    draw(ax[1, 0], "2I", B[:, :2], rb, .5485, 5.6614, (2.2, 2.3), "SU(2) + spin-6 Higgs → 2I", "2I"); draw(ax[1, 1], "S1080", S, rs, 1.64, 4.0413, (5.7, 6.0), "SU(3) + (6,0) Higgs → Σ(1080)", "S")
+    for a in (ax[0, 0], ax[1, 0]): ticks(a, [0, 1, 2, 3, 4, 6, 8, 12, 24], KT, (0, 1), (0, 1))
+    ticks(ax[1, 1], [0, 2, 4, 6, 8, 12, 24], [0, 1, 2, 3, 4, 5, 6, 8, 12, 20, 40], (0, 1), (0, 1)); ticks(ax[0, 1], [2.0, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7], [3, 4, 6, 8, 12, 20, 40, 80], (X(2.0), X(2.75)), (Y(2.7), 1))
+    def t(a, x, y, s, **k): a.text(x, y, s, fontsize=k.pop("fs", 12), ha="center", va="center", zorder=7, **k)
+    t(ax[0, 0], .16, .55, "strong-coupling\nconfined"); t(ax[0, 0], .62, .13, "confined, SU(2) scaling"); t(ax[0, 0], .75, .72, "frozen\n2T gauge theory")
+    t(ax[0, 1], X(2.088), Y(3.4), "strong-coupling\nconfined", fs=11); t(ax[0, 1], X(2.49), Y(3.05), "SU(2) scaling"); t(ax[0, 1], X(2.55), Y(12), "frozen\n2T gauge theory")
+    t(ax[1, 0], .16, .55, "strong-coupling\nconfined"); t(ax[1, 0], .475, .55, "confined,\nSU(2)\nscaling"); t(ax[1, 0], .82, .72, "frozen\n2I gauge theory")
+    t(ax[1, 1], .24, .55, "strong-coupling\nconfined"); t(ax[1, 1], .8, .2, "confined, SU(3) scaling"); t(ax[1, 1], .8, .85, "frozen\nΣ(1080) gauge theory")
+    from matplotlib.patches import Patch
+    h, l = ax[1, 1].get_legend_handles_labels(); h += [Patch(color=GR, alpha=.45), Patch(color=GR, alpha=.22)]; l += ["scaling sets in (plain-theory β 2.2–2.3; SU(3) 5.7–6.0)", "scaling regime"]
+    fig.legend(h, l, loc="lower center", ncol=3, frameon=False, fontsize=10.5); fig.subplots_adjust(.06, .13, .98, .96, .16, .28); fig.savefig("phase_diagram_scaling.png", dpi=150)
