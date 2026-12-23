@@ -7,3 +7,11 @@ C_F dim G/C_2 = (3/4)(3)/20 = 0.113.
 4. Cross-check by the mixed-phase locator at kappa = 8, 20, 40, 8^3x16: about 10 core-hours.
 5. Phase diagram (low kappa, beta = infinity end) and loops below the line for the regime question: about 15 core-hours.
 Total about 50 core-hours. Costs are scaled from 2T timings (2O has twice the elements), not measured.
+
+## Rules fixed from the map (2026-12-22, about 10:35 pm, before the scan; finite-kappa Higgs runs only)
+Approved by the user. Map: stage12/map/. W and one-link checks pass (17/17). First order for kappa >= 3. On 8^4, 600 sweeps, hot and cold differ for beta = 3.35-3.40+ (kappa 8), 3.20-3.35 (20), 3.15-3.30 (80).
+- beta* = 3.185 + 1.45/kappa (inside every interval; any value inside would do). beta0 = 8.8. 18 nodes, 4000 sweeps, kappa integral 10000, 6^4 and 8^4, kappa = 8 10 12 15 20 28 40 60 80 120 160.
+- K: one fit per lattice over all integrand values with 1/kappa' <= 1/8; terms = first with chi2/dof < 1.5; error = fit (+) one more term.
+- If |beta_c - beta*| > 0.02: measure the gap at beta*, half way and at the estimate, and integrate it (amendment 1 of stage 7).
+- Quartic in 1/kappa on 8^4; while chi2/dof > 3 drop the smallest kappa (at least 7 kept). Error = fit (+) |quartic - cubic| (+) mean 8^4 - 6^4 shift.
+- Commit, then pure 2O (ti_pure.py 2O, 6^4 and 8^4, beta* = the prediction, beta0 = 8.8). Match = within 2 sigma. **No pure 2O before that commit.**
