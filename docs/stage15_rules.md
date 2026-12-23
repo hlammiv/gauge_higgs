@@ -21,3 +21,5 @@ Analysis (scripts/global_analyze.py), as for the second Sigma(1080) prediction:
 2. If |beta_c - beta*| > .02: measure the gap half way and at the estimate and integrate it.
 3. Quartic in 1/kappa on 8^4; while chi2/dof > 3 drop the smallest kappa (at least 7 kept). Error = fit (+) |quartic - cubic| (+) mean 8^4 - 6^4 shift.
 4. Commit, then ti_pure.py on 6^4 and 8^4 with beta* = the prediction. Match = within 2 sigma (error of both sides).
+
+**Amendment, 2026-12-23, about 8:50 am:** S504 and S180 were stopped at the user's request ("they have bigger problems") after 10 and 8 of 11 points on 8^4 (all 11 on 6^4). No kappa -> infinity value was extracted or committed and no pure run was made. The partial files are kept in stage15/.
