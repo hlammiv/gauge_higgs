@@ -34,3 +34,12 @@ Rule 2's two-term fit of the kappa integrand fails for small kappa (chi2/dof 500
 u = 1/kappa', measured at 8 points for each of the 7 kappas. So for each lattice: one fit to all 56 values, Gaussian + polynomial in u without constant; number of terms = the smallest with
 chi2/dof < 1.5 (at most 14); K(kappa) by exact integration for every kappa. Error: fit (times sqrt(chi2/dof) if > 1) (+) change when one more term is added. The gap correction is redone with the new K.
 Rules 3 and 4 are unchanged. The extrapolation with the original rule 2 (error = |2 terms - 1 term|) is reported next to it.
+
+## Second blind prediction, rules fixed 2026-12-22 7 pm before its runs (first one, 4.0375(134), stays on record)
+Its error is truncation of the 1/kappa series, so: kappa = 8 10 12 15 20 28 40 60 80 120 160, new runs on 8^4 for all of them (kappa integral 20000 sweeps, beta integral 2000), on 6^4
+for the new kappa only (8000 / 3000). 18 nodes per beta integral instead of 14 (checks the integration). beta* = first scan's cubic (Higgs data only).
+1. K: amendment 2, using every measured integrand value with 1/kappa' <= 1/8, old and new runs together, per lattice.
+2. beta_c per run with this K; old and new runs at the same kappa averaged with the errors of I; the K error is common. Gap correction as amendment 1 where |beta_c - beta*| > 0.02.
+3. **Quartic in 1/kappa**, 8^4, kappa >= 8. While chi2/dof > 3 drop the smallest kappa (at least 7 kept).
+4. Error = fit (+) |quartic - cubic| on the same points (+) weighted mean over kappa of beta_c(8^4) - beta_c(6^4).
+5. Commit, then pure Sigma(1080) (approved by the user together with these runs): same locator, 6^4 and 8^4, 18 nodes. Match = within 2 sigma of the SECOND prediction; the first is compared too.

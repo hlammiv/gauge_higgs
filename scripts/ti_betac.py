@@ -11,11 +11,12 @@ g, L, k = sys.argv[1], sys.argv[2], float(sys.argv[3]); bs, b0, sw = float(sys.a
 H = {"2T": 24, "2O": 48, "2I": 120, "S108": 108, "S216": 216, "S648": 648, "S1080": 1080}[g]; exe = "build/orbit_mixed_su3" if g[0] == "S" else "build/orbit_mixed_w"
 N, dG, C2 = {"2T": (2, 3, 12), "2O": (2, 3, 20), "2I": (2, 3, 42), "S1080": (3, 8, 18)}[g]
 gap, ng = {"2T": (.5, 8), "2O": (1-2**-.5, 6), "2I": (1-np.cos(np.pi/5), 12), "S1080": ((3-1.618034)/3, 72)}[g]; cor = 4*ng*np.exp(-6*b0*gap); assert cor < 1e-5, f"beta0 too small: pure-H correction {cor:.1e}"
-nb, nk = 14, 8; x, w = np.polynomial.legendre.leggauss(nb); lo = (bs*(x+1)/2, w*bs/2); hi = (bs+(b0-bs)*(x+1)/2, w*(b0-bs)/2)
+nb, nk = int(os.environ.get('TI_NB', 14)), 8; ksw = os.environ.get('TI_KSW', sw);   # nodes in beta; sweeps for the kappa integral
+ x, w = np.polynomial.legendre.leggauss(nb); lo = (bs*(x+1)/2, w*bs/2); hi = (bs+(b0-bs)*(x+1)/2, w*(b0-bs)/2)
 u = np.linspace(.3, 1, nk)/k
 def run(a):
     kk, b, st, wev, sd = a; e = dict(os.environ, OM_FREE="1", OM_START=st, OM_WEV=str(wev), OMP_NUM_THREADS="1"); e.pop("OM_PURE", None)
-    r = subprocess.run(["nice", "-n", "19", exe, g, L, L, f"{kk:.8f}", "0", f"{b:.8f}", "400", sw, str(1000*s0+sd)], env=e, capture_output=True, text=True).stdout.split("\n")[1].split()
+    r = subprocess.run(["nice", "-n", "19", exe, g, L, L, f"{kk:.8f}", "0", f"{b:.8f}", "400", ksw if wev == 2 else sw, str(1000*s0+sd)], env=e, capture_output=True, text=True).stdout.split("\n")[1].split()
     return 6*(1-float(r[8])), 6*float(r[9]), float(r[13]), float(r[14])
 J = [(k, b, "hot", 50, i) for i, b in enumerate(lo[0])] + [(k, b, "cold", 50, i+50) for i, b in enumerate(hi[0])] + [(k, bs, "hot", 50, 98), (k, bs, "cold", 50, 99)] + [(1/v, b0, "cold", 2, 100+i) for i, v in enumerate(u)] + [(1/v, 0, "cold", 2, 120+i) for i, v in enumerate(u)]
 with ThreadPoolExecutor(nt) as p: R = np.array(list(p.map(run, J)))
@@ -26,5 +27,5 @@ f = 8*(o[:, 2]-z[:, 2])/u**2; sf = 8*np.hypot(o[:, 3], z[:, 3])/u**2; fG = np.ar
 def ki(m):   # remainder vanishes at u = 0: c1 u + ... + cm u^m, integrated exactly
     P = np.arange(1, m+1); A = u[:, None]**P; C = np.linalg.inv((A/sf[:, None]).T@(A/sf[:, None])); y = f-fG; h = C@(A/sf[:, None]).T@(y/sf); v = k**-(P+1.)/(P+1); return KG+v@h, np.sqrt(v@C@v), (((A@h-y)/sf)**2).sum()/(nk-m)
 (K, sK, cK), (K1, s1, c1), (K3, s3, c3) = ki(2), ki(1), ki(3); print(f"K: Gaussian {KG:.5f}; +1 term {K1:.5f}({s1:.5f}) chi2/dof {c1:.1f}; +2 terms {K:.5f}({sK:.5f}) {cK:.1f}; +3 terms {K3:.5f}({s3:.5f}) {c3:.1f}")
-print("a_dis", np.round(R[:nb, 0], 4)); print("a_ord", np.round(R[nb:n, 0], 4)); print("integrand/Gaussian", np.round(f/fG, 3), "+-", np.round(sf/fG, 3))
-print(f"{g} L={L} kappa={k:g}  I={I:.5f}({sI:.5f}) 3ln|H|={t:.5f} K={K:.5f}({sK:.5f}) DeltaE={D:.4f}  beta_c={bs+(t+K-I)/D:.5f}({np.hypot(sI, sK)/D:.5f})")
+print("a_dis", np.round(R[:nb, 0], 4)); print("a_ord", np.round(R[nb:n, 0], 4)); print("integrand/Gaussian", np.round(f/fG, 6), "+-", np.round(sf/fG, 6))
+print(f"betastar={bs:.5f} beta0={b0:g} nb={nb} sweeps={sw} ksweeps={ksw}"); print(f"{g} L={L} kappa={k:g}  I={I:.5f}({sI:.5f}) 3ln|H|={t:.5f} K={K:.5f}({sK:.5f}) DeltaE={D:.4f}  beta_c={bs+(t+K-I)/D:.5f}({np.hypot(sI, sK)/D:.5f})")
