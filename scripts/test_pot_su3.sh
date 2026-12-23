@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # jumps on/off comparison: test_pot_su3.sh <kappa> <r> <beta> <seed offset> <meas>
-D=$(mktemp -d); for s in 1 2 3; do (timeout 118 build/orbit_pot_su3 2 2 $1 $2 $3 hot 400 $5 $((4000+$4+s)) 2>>$D/err | tail -1 > $D/jump$s)& (OP_NOJUMP=1 timeout 118 build/orbit_pot_su3 2 2 $1 $2 $3 hot 400 $5 $((5000+$4+s)) 2>>$D/err | tail -1 > $D/nojump$s)& done; wait; cat $D/err $D/jump* $D/nojump*
+D=$(mktemp -d); for s in 1 2 3; do (timeout 118 build/orbit_pot_su3 2 2 $1 $2 $3 hot 600 $5 $((4000+$4+s)) 2>>$D/err | tail -1 > $D/jump$s)& (OP_NOJUMP=1 timeout 118 build/orbit_pot_su3 2 2 $1 $2 $3 hot 600 $5 $((5000+$4+s)) 2>>$D/err | tail -1 > $D/nojump$s)& done; wait; cat $D/err $D/jump* $D/nojump*
 python3 - $D <<'P'
 import sys,glob,numpy as np
 o={}
