@@ -28,3 +28,9 @@ Estimated cost about 35 core-hours (the mixed-phase scan would have been about 2
 The last step used a constant energy gap between beta* and beta_c. At kappa = 5 (beta* = 5.5, beta_c about 5.77) that is not accurate. For every point: if |beta_c - beta*| > 0.02, the four
 runs' worth of gap near beta_c is measured (both phases at beta_c first estimate and halfway) and the equation solved with Simpson's rule for the gap. Applied to all kappa and both lattices alike.
 If the two phases do not both survive at the first estimate, the point is dropped and reported.
+
+## Amendment 2, 2026-12-22 6:50 pm, all 14 points seen, before any extrapolation in kappa
+Rule 2's two-term fit of the kappa integrand fails for small kappa (chi2/dof 5000, 290, 97 at kappa = 5, 6, 8 on 8^4; about 1 for kappa >= 12). The integrand at beta0 = 9 is ONE function of
+u = 1/kappa', measured at 8 points for each of the 7 kappas. So for each lattice: one fit to all 56 values, Gaussian + polynomial in u without constant; number of terms = the smallest with
+chi2/dof < 1.5 (at most 14); K(kappa) by exact integration for every kappa. Error: fit (times sqrt(chi2/dof) if > 1) (+) change when one more term is added. The gap correction is redone with the new K.
+Rules 3 and 4 are unchanged. The extrapolation with the original rule 2 (error = |2 terms - 1 term|) is reported next to it.
