@@ -5,7 +5,7 @@ from collections import defaultdict
 exec(open("scripts/phase_figure.py").read().split("X, Y =")[0])                      # A, B mixed-phase points; ra, rb ramps
 X, Y = lambda b: np.asarray(b, float)/(np.asarray(b, float)+4), lambda k: np.where(np.isinf(np.asarray(k, float)), 1, np.asarray(k, float)/(np.minimum(np.asarray(k, float), 1e300)+2))
 S = [(float(a), float(b)) for a, b in re.findall(r"L=8 kappa=(\d+) .*?beta_c=([\d.]+)", run("scripts/stage7b_analyze.py"))]
-S += [(5, 5.7686), (6, 5.1573)]; S = np.array(sorted(set(S))); rs = ramps(run("scripts/phase_analyze.py", "px", "phase1080"), 6); rs = rs[rs[:, 0] >= 7]
+S += [(5, 5.7686), (6, 5.1573), (4.5, 6.344), (4, 7.191), (3.5, 8.559), (3, 10.86), (2.5, 15.9), (2, 33.8)]; S = np.array(sorted(set(S))); rs = ramps(run("scripts/phase_analyze.py", "px", "phase1080"), 6); rs = rs[:0]   # ramps are superseded by the free-energy points
 E = defaultdict(list)                                                                 # equivalent coupling from chi(2,2)
 for l in run("scripts/stage9_analyze.py", "stage9", "stage9_len", "stage9_lor", "stage9b").split("\n"):
     m = re.match(r"(\w+) +([\w.]+) ([\d.]+) \|.*?\|.*?\|.*?\| +([\d.]+)\(([\d.]+)\)", l)
@@ -36,16 +36,16 @@ def ticks(a, bt, kt, xl, yl):
     if xl[1] == 1: a.set_xticks(list(X(bt))+[1], [f"{b:g}" for b in bt]+["∞"])
     [a.spines[s].set_visible(False) for s in ("top", "right")]
 if __name__ == "__main__":
-    fig, ax = plt.subplots(2, 2, figsize=(13, 11.4)); T = (A[:, :2], ra[ra[:, 0] >= 3], .5065, 2.1547, (2.2, 2.3)); KT = [0, .5, 1, 2, 3, 4, 6, 8, 12, 20, 40]
+    fig, ax = plt.subplots(2, 2, figsize=(13, 11.4)); A2 = np.vstack([A[A[:, 0] > 3][:, :2], [[1.5, 3.944], [1.75, 3.509], [2, 3.223], [2.5, 2.873], [3, 2.678]]]); T = (A2[np.argsort(A2[:, 0])], ra[ra[:, 0] >= 5], .5065, 2.1547, (2.2, 2.3)); KT = [0, .5, 1, 2, 3, 4, 6, 8, 12, 20, 40]
     draw(ax[0, 0], "2T", *T, "SU(2) + spin-3 Higgs → 2T", "2T"); draw(ax[0, 1], "2T", *T, "2T enlarged: scaling is squeezed out near κ ≈ 20", "2T")
     draw(ax[1, 0], "2I", B[:, :2], rb, .5485, 5.6614, (2.2, 2.3), "SU(2) + spin-6 Higgs → 2I", "2I"); draw(ax[1, 1], "S1080", S, rs, 1.64, 4.0413, (5.7, 6.0), "SU(3) + (6,0) Higgs → Σ(1080)", "S")
     for a in (ax[0, 0], ax[1, 0]): ticks(a, [0, 1, 2, 3, 4, 6, 8, 12, 24], KT, (0, 1), (0, 1))
-    ticks(ax[1, 1], [0, 2, 4, 6, 8, 12, 24], [0, 1, 2, 3, 4, 5, 6, 8, 12, 20, 40], (0, 1), (0, 1)); ticks(ax[0, 1], [2.0, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7], [3, 4, 6, 8, 12, 20, 40, 80], (X(2.0), X(2.75)), (Y(2.7), 1))
+    ticks(ax[1, 1], [0, 2, 4, 6, 8, 12, 24, 40], [0, 1, 2, 3, 4, 5, 6, 8, 12, 20, 40], (0, 1), (0, 1)); ticks(ax[0, 1], [2.0, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7], [3, 4, 6, 8, 12, 20, 40, 80], (X(2.0), X(2.75)), (Y(2.7), 1))
     def t(a, x, y, s, **k): a.text(x, y, s, fontsize=k.pop("fs", 12), ha="center", va="center", zorder=7, **k)
     t(ax[0, 0], .16, .55, "strong-coupling\nconfined"); t(ax[0, 0], .62, .13, "confined, SU(2) scaling"); t(ax[0, 0], .75, .72, "frozen\n2T gauge theory")
     t(ax[0, 1], X(2.088), Y(3.4), "strong-coupling\nconfined", fs=11); t(ax[0, 1], X(2.49), Y(3.05), "SU(2) scaling"); t(ax[0, 1], X(2.55), Y(12), "frozen\n2T gauge theory")
     t(ax[1, 0], .16, .55, "strong-coupling\nconfined"); t(ax[1, 0], .475, .55, "confined,\nSU(2)\nscaling"); t(ax[1, 0], .82, .72, "frozen\n2I gauge theory")
-    t(ax[1, 1], .24, .55, "strong-coupling\nconfined"); t(ax[1, 1], .8, .2, "confined, SU(3) scaling"); t(ax[1, 1], .8, .85, "frozen\nΣ(1080) gauge theory")
+    t(ax[1, 1], .24, .55, "strong-coupling\nconfined"); t(ax[1, 1], .8, .3, "confined, SU(3) scaling"); t(ax[1, 1], .8, .85, "frozen\nΣ(1080) gauge theory")
     from matplotlib.patches import Patch
-    h, l = ax[1, 1].get_legend_handles_labels(); h += [Patch(color=GR, alpha=.45), Patch(color=GR, alpha=.22)]; l += ["scaling sets in (plain-theory β 2.2–2.3; SU(3) 5.7–6.0)", "scaling regime"]
+    h, l = ax[0, 0].get_legend_handles_labels(); h += [Patch(color=GR, alpha=.45), Patch(color=GR, alpha=.22)]; l += ["scaling sets in (plain-theory β 2.2–2.3; SU(3) 5.7–6.0)", "scaling regime"]
     fig.legend(h, l, loc="lower center", ncol=3, frameon=False, fontsize=10.5); fig.subplots_adjust(.06, .13, .98, .96, .16, .28); fig.savefig("phase_diagram_scaling.png", dpi=150)
