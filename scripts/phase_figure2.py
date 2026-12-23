@@ -7,6 +7,7 @@ X, Y = lambda b: np.asarray(b, float)/(np.asarray(b, float)+4), lambda k: np.whe
 S = [(float(a), float(b)) for a, b in re.findall(r"L=8 kappa=(\d+) .*?beta_c=([\d.]+)", run("scripts/stage7b_analyze.py"))]
 S += [(5, 5.7686), (6, 5.1573), (4.5, 6.344), (4, 7.191), (3.5, 8.559), (3, 10.86), (2.5, 15.9), (2, 33.8)]; S = np.array(sorted(set(S)));
 O = [(float(a), float(b)) for a, b in re.findall(r"L=8 kappa=(\d+) .*?beta_c=([\d.]+)", run("scripts/global_analyze.py", "2O", "stage12", "s12", "8.8"))] + [(1.25, 6.857), (1.5, 5.796), (2, 4.720), (2.5, 4.217), (3, 3.935), (4, 3.659), (5, 3.529), (6, 3.455)]; O = np.array(sorted(set(O)))   # docs/stage16_2O_result.md
+RO = np.array([[8, 1.1125, .025], [10, .9625, .025], [14, .8, .0375], [24, .675, .0375]])   # 8^4 kappa ramps, stage18/pd_ramp_L8_*
 rs = ramps(run("scripts/phase_analyze.py", "px", "phase1080"), 6); rs = rs[:0]   # ramps are superseded by the free-energy points
 E = defaultdict(list)                                                                 # equivalent coupling from chi(2,2)
 for l in run("scripts/stage9_analyze.py", "stage9", "stage9_len", "stage9_lor", "stage9b", "stage16").split("\n"):
@@ -40,7 +41,7 @@ def ticks(a, bt, kt, xl, yl):
 if __name__ == "__main__":
     fig, ax = plt.subplots(3, 2, figsize=(13, 16.6)); A2 = np.vstack([A[A[:, 0] > 3][:, :2], [[1.5, 3.944], [1.75, 3.509], [2, 3.223], [2.5, 2.873], [3, 2.678]]]); T = (A2[np.argsort(A2[:, 0])], ra[ra[:, 0] >= 5], .5065, 2.1547, (2.2, 2.3)); KT = [0, .5, 1, 2, 3, 4, 6, 8, 12, 20, 40]
     draw(ax[0, 0], "2T", *T, "SU(2) + spin-3 Higgs → 2T", "2T"); draw(ax[0, 1], "2T", *T, "2T enlarged: scaling is squeezed out near κ ≈ 20", "2T")
-    draw(ax[1, 0], "2O", O, np.zeros((0, 3)), .5125, 3.1862, (2.2, 2.3), "SU(2) + spin-4 Higgs → 2O", "2O"); draw(ax[1, 1], "2I", B[:, :2], rb, .5485, 5.6614, (2.2, 2.3), "SU(2) + spin-6 Higgs → 2I", "2I"); draw(ax[2, 0], "S1080", S, rs, 1.64, 4.0413, (5.7, 6.0), "SU(3) + (6,0) Higgs → Σ(1080)", "S")
+    draw(ax[1, 0], "2O", O, RO, .5125, 3.1862, (2.2, 2.3), "SU(2) + spin-4 Higgs → 2O", "2O"); draw(ax[1, 1], "2I", B[:, :2], rb, .5485, 5.6614, (2.2, 2.3), "SU(2) + spin-6 Higgs → 2I", "2I"); draw(ax[2, 0], "S1080", S, rs, 1.64, 4.0413, (5.7, 6.0), "SU(3) + (6,0) Higgs → Σ(1080)", "S")
     ax[2, 1].axis("off")
     for a in (ax[0, 0], ax[1, 0], ax[1, 1]): ticks(a, [0, 1, 2, 3, 4, 6, 8, 12, 24], KT, (0, 1), (0, 1))
     ticks(ax[2, 0], [0, 2, 4, 6, 8, 12, 24, 40], [0, 1, 2, 3, 4, 5, 6, 8, 12, 20, 40], (0, 1), (0, 1)); ticks(ax[0, 1], [2.0, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7], [3, 4, 6, 8, 12, 20, 40, 80], (X(2.0), X(2.75)), (Y(2.7), 1))
