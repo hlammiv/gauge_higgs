@@ -1,0 +1,4 @@
+# S216 L=6 start=slab therm=500 meas=1000
+# kappa E err tau | acc ms/sweep
+1.65000  0.604318 7.5e-04 7.5  0.50 48.09
+# slices 0.60 0.59 0.60 0.61 0.60 0.60
