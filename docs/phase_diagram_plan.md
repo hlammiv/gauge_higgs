@@ -19,3 +19,9 @@ beta = inf; kappa=1 jump at beta 16-20; beta=12 jump at kappa 1.3-1.5.
 - poly (24 jobs): kappa = 8, 20; beta = 2.0, 2.2 (confined) and 6.4, 7.0 (frozen); L = 8, 12, 16.
   |P| CANNOT test the confined side near the 2I line (beta ~ 6): SU(2) there is so weakly coupled that every affordable lattice is far smaller than the confinement scale
   (test: |P| = 0.43 at beta=5.5, L=8). Confinement there rests on the absence of any transition between beta = 2.2 and the line, checked by the Stage 6 map and ramps.
+
+# Same for Sigma(1080) ((6,0) Higgs, orbit-locked), before production (2026-12-22)
+Short tests seen: beta = inf model (L=6, 8, half-ordered starts) orders between kappa 1.60 and 1.70 with E = .07 to .6; at 1.65 the starts stay half ordered.
+Known line: kappa = 5 at beta 5.77 up to kappa = inf (stage 7). `scripts/phase1080_jobs.sh`:
+- ramp (28 jobs): beta = 6 ... 24, kappa 1.2 ... 5 step 0.1, hot and cold, L = 4, 6. Middle of the hot-cold interval = line, half of it = error.
+- poly (12 jobs): |P| at kappa = 8, 20 on both sides of the line, L = 4, 6, 8.  - spin (32 jobs): kappa 1.61 ... 1.69 half-ordered starts, L = 6, 8, two seeds.

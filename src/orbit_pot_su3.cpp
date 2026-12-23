@@ -1,0 +1,52 @@
+// SU(3) + DYNAMICAL complex (6,0) Higgs, |phi| = 1, with the potential that selects Sigma(1080) (orbit/sextic.hpp). Canonical runs.
+//   S = beta sum_p (1 - 1/3 Re Tr U_p) - 2 kappa sum Re phi_x^dag D(U) phi_{x+mu} + r kappa sum_x V(phi_x),   V = Tr rho_3^2 - 1/10
+// r -> infinity: phi_x = e^{i alpha_x} D(g_x) phi_0, i.e. the locked model plus the global-U(1)_Phi phase alpha_x.
+// Updates: links 4 Metropolis hits; jumps U -> hU, h in Sigma(1080), drawn from the plaquette weight and accepted with the change of the hopping term; phi 6 Metropolis hits on S^55.
+// Before the links of a site are updated the site is gauge rotated so that |<phi_0|phi_x>| is maximal (deterministic function of phi_x, unique up to H close to the orbit). Jumps are made only
+// if V(phi_x) < 0.02, where that maximum exists, so the decision and the jump set g H g^dag depend on phi_x only and detailed balance holds.
+//   orbit_pot_su3 <L> <T> <kappa> <r> <beta> <cold|hot> [therm=300] [meas=1000] [seed=1]      hot = random H links.  OP_NOJUMP=1: no jumps (test).  OP_PHI=random: random start for phi.
+#include "orbit/sextic.hpp"
+#include "measure/observables.hpp"
+#include <chrono>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+using namespace gh; using namespace gh::su3; typedef Sextic::P6 P6;
+static M3 expi(const double* a) {   // exp(i a_k T_k), 12th order Taylor with 2^-4 scaling
+  M3 X{}; const double s = 1.0/16, l = a[7]/std::sqrt(3.0); auto set = [&](int x, int y, double re, double im) { X.r[3*x+y] = -im*s; X.i[3*x+y] = re*s; };
+  set(0,0,(a[2]+l)/2,0); set(1,1,(-a[2]+l)/2,0); set(2,2,-l,0); set(0,1,a[0]/2,-a[1]/2); set(1,0,a[0]/2,a[1]/2); set(0,2,a[3]/2,-a[4]/2); set(2,0,a[3]/2,a[4]/2); set(1,2,a[5]/2,-a[6]/2); set(2,1,a[5]/2,a[6]/2);
+  M3 e = one(), t = one(); for (int k = 1; k <= 12; ++k) { t = t*X; for (int i = 0; i < 9; ++i) { t.r[i] /= k; t.i[i] /= k; } add(e, t); } for (int k = 0; k < 4; ++k) e = e*e; return reunit(e); }
+int main(int c, char** v) {
+  if (c < 7) { std::fprintf(stderr, "usage: %s L T kappa r beta cold|hot [therm meas seed]\n", v[0]); return 1; }
+  const Orbit3 O("S1080"); const Sextic S(O); const int L = atoi(v[1]), T = atoi(v[2]); const double kap = atof(v[3]), f = atof(v[4])*kap, be = atof(v[5]); const bool jumps = !std::getenv("OP_NOJUMP");
+  const int th = c > 7 ? atoi(v[7]) : 300, ms = c > 8 ? atoi(v[8]) : 1000; Xo R(c > 9 ? strtoull(v[9], 0, 10) : 1); Lattice<4> lat({L, L, L, T}); const std::int64_t V = lat.vol; const double Np = double(lat.n_plaq());
+  std::vector<M3> U(4*V, one()); std::vector<P6> ph(V, S.phi0); const bool rp = std::getenv("OP_PHI");
+  if (v[6][0] == 'h') for (auto& u : U) u = O.H[std::min(O.H.size()-1, std::size_t(R()*O.H.size()))]; if (rp) for (auto& p : ph) { for (C& x : p) x = {R.gauss(), R.gauss()}; S.normalize(p); }
+  auto lk = [&](std::int64_t s, int m) -> M3& { return U[4*s+m]; }; auto F = [&](std::int64_t s, int m) { return lat.neighbor_fwd(s, m); }; auto B = [&](std::int64_t s, int m) { return lat.neighbor_bwd(s, m); };
+  std::vector<P6> tg(8); for (int a = 0; a < 8; ++a) { double x[8] = {}; const double e = 1e-4; x[a] = e; const P6 p = S.act(expi(x), S.phi0); x[a] = -e; const P6 q = S.act(expi(x), S.phi0); for (int k = 0; k < 28; ++k) tg[a][k] = (p[k]-q[k])/(2*e); }   // d/da D(exp(i a T))phi_0, norm^2 = 18/8
+  double w = 0.3, wf = 0.05; long na = 0, nt = 0, nf = 0, ntf = 0, nj = 0, njt = 0, ng = 0, ngt = 0; std::vector<Orbit3::V8> scr(O.nk/8);
+  auto hopf = [&](const C* d, const M3& u, const P6& y) { double s = 0; C q[3][7]; for (int i = 0; i < 28; ++i) { for (int x = 0; x < 3; ++x) { C z = 0; for (int k = 0; k < 3; ++k) z += C(u.r[3*k+x], -u.i[3*k+x])*S.pt[i][k]; q[x][0] = 1; for (int k = 1; k < 7; ++k) q[x][k] = q[x][k-1]*z; }
+      C t = 0; for (int a = 0; a <= 6; ++a) { C b = 0; for (int e = 0; e <= 6-a; ++e) { const int k = S.ix[a][e]; b += y[k]*S.n[k]*q[1][e]*q[2][6-a-e]; } t += b*q[0][a]; } s += (d[i]*t).real(); } return s; };
+  const double Vc = 0.02; long nfail = 0;   // jumps are allowed iff V(phi_x) < Vc: depends on phi_x only. (Every sextic with V < .025 found by descent lies near the Sigma(1080) orbit.)
+  auto climb = [&](const P6& f0, M3& G) { P6 p = S.act(G, f0); double o = 0; for (int it = 0; it < 60; ++it) { const C z = S.dot(S.phi0, p); o = std::abs(z); const C u = o > 1e-6 ? z/o : C(1); double a[8], n = 0; for (int k = 0; k < 8; ++k) { a[k] = -(std::conj(u)*S.dot(tg[k], p)).real()/2.25/std::max(o, .3); n = std::max(n, std::fabs(a[k])); }
+      if (n < 1e-9) break; if (n > .5) for (double& x : a) x *= .5/n; G = reunit(expi(a)*G); p = S.act(G, f0); } return o; };
+  auto fix = [&](std::int64_t s) { if (S.V(ph[s]) >= Vc) return 0.0; M3 G = one(); const P6 f0 = ph[s]; double o = climb(f0, G); for (int t = 0; o < .8 && t < 200; ++t) { G = haar(R); o = climb(f0, G); } if (o < .8) { ++nfail; return 0.0; }   // restart until the true maximum (unique up to H) is found
+    ph[s] = S.act(G, f0); const M3 Gd = dag(G); for (int m = 0; m < 4; ++m) { lk(s,m) = reunit(G*lk(s,m)); const std::int64_t b = B(s,m); lk(b,m) = reunit(lk(b,m)*Gd); } return o; };
+  auto sweep = [&] { for (std::int64_t s = 0; s < V; ++s) {
+      const double ov = fix(s); ++ngt; ng += ov > .8; C d[28]; for (int i = 0; i < 28; ++i) { d[i] = 0; for (int k = 0; k < 28; ++k) d[i] += std::conj(ph[s][k])*S.T[28*k+i]; }
+      for (int m = 0; m < 4; ++m) { M3 A{}; const std::int64_t g = F(s, m); for (int n = 0; n < 4; ++n) if (n != m) { const std::int64_t b = B(s, n), gb = B(g, n); add(A, lk(g,n)*dag(lk(s,n)*lk(F(s,n),m))); add(A, dag(lk(b,m)*lk(gb,n))*lk(b,n)); }
+        M3 u = lk(s, m); double p = retr(u, A)/3, h = hopf(d, u, ph[g]);
+        for (int k = 0; k < 4; ++k) { const M3 x = small(R, w)*u; const double np = retr(x, A)/3, xh = hopf(d, x, ph[g]), dW = be*(p-np) - 2*kap*(xh-h); ++nt; if (dW <= 0 || R() < std::exp(-dW)) { u = x; p = np; h = xh; ++na; } }
+        if (jumps && ov > .8) { const M3 x = O.elem(O.draw(u*A, be/3, scr.data(), R))*u; const double xh = hopf(d, x, ph[g]), dW = -2*kap*(xh-h); ++njt; if (dW <= 0 || R() < std::exp(-dW)) { u = x; ++nj; } }
+        lk(s, m) = reunit(u); }
+      P6 J; J.fill(0); for (int m = 0; m < 4; ++m) { const P6 a = S.act(lk(s,m), ph[F(s,m)]), b = S.act(dag(lk(B(s,m),m)), ph[B(s,m)]); for (int k = 0; k < 28; ++k) J[k] += a[k]+b[k]; }
+      double e = -2*kap*S.dot(ph[s], J).real() + f*S.V(ph[s]); for (int k = 0; k < 6; ++k) { P6 x = ph[s]; for (C& z : x) z += wf*C(R.gauss(), R.gauss()); S.normalize(x); const double en = -2*kap*S.dot(x, J).real() + f*S.V(x); ++ntf; if (en <= e || R() < std::exp(e-en)) { ph[s] = x; e = en; ++nf; } } } };
+  auto plq = [&](std::int64_t s, int m, int n) { return retr(lk(s,m)*lk(F(s,m),n), dag(lk(s,n)*lk(F(s,n),m)))/3; };
+  for (int t = 0; t < th; ++t) { na = nt = nf = ntf = 0; sweep(); w = std::min(2.0, std::max(1e-3, w*(na > .5*nt ? 1.03 : .97))); wf = std::min(2.0, std::max(1e-3, wf*(nf > .35*ntf ? 1.03 : .97))); }
+  Stats sP, sW, sV; nj = njt = ng = ngt = 0; const auto t0 = std::chrono::steady_clock::now();
+  for (int t = 0; t < ms; ++t) { sweep(); double P = 0, k = 0, q = 0; for (std::int64_t s = 0; s < V; ++s) { for (int m = 0; m < 4; ++m) for (int n = m+1; n < 4; ++n) P += plq(s, m, n); q += S.V(ph[s]); if (t % 5 == 0) for (int m = 0; m < 4; ++m) k += S.dot(ph[s], S.act(lk(s,m), ph[F(s,m)])).real(); }
+    sP.add(P/Np); sV.add(q/V); if (t % 5 == 0) sW.add(k/(4*V)); }
+  if (nfail) std::fprintf(stderr, "WARNING: %ld site visits with V < Vc but no overlap > .8\n", nfail);
+  std::printf("# L T kappa r beta start | plaq err tau | hop err | V err tau | near-orbit fraction, jump acceptance | ms/sweep\n%d %d %g %s %g %s  %.6f %.6f %.1f  %.6f %.6f  %.6f %.6f %.1f  %.4f %.3f  %.1f\n", L, T, kap, v[4], be, v[6], sP.mean(), sP.tau_error(), sP.tau_int(), sW.mean(), sW.tau_error(),
+    sV.mean(), sV.tau_error(), sV.tau_int(), double(ng)/ngt, njt ? double(nj)/njt : 0, 1e3*std::chrono::duration<double>(std::chrono::steady_clock::now()-t0).count()/ms);
+}
