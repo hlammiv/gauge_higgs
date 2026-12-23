@@ -1,0 +1,10 @@
+# Stage 10 result: sharper 2T match (2026-12-22, 11:55 pm). Rules: stage10_rules.md
+| | beta_c |
+|---|---|
+| Higgs, kappa -> infinity (quartic, kappa 8-160, 8^4) | **2.15496(21)** [fit 19, quartic-cubic 8, volume 5; chi2/dof 1.00] |
+| pure 2T, same locator, 8^4 | 2.15463(15), difference 1.3 sigma |
+| pure 2T, mixed phase, 16^3x32 | 2.15471(10), difference 1.1 sigma |
+| earlier Higgs value | 2.1545(28) |
+
+**PASS**; the Higgs error is 13 times smaller. Not blind (pure value known before), rules fixed before the runs. All 22 high points used; dropping small kappa changes nothing (2.1548 to 2.1550).
+Low kappa (1.5 to 3): in progress. In the 8^4, kappa = 1.75 run the hot branch changed phase at beta* = 3.60 part of the way through, so its gap (.14 instead of .44) is not used; the gaps of all low points are being remeasured.
