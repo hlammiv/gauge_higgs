@@ -12,7 +12,7 @@ H = {"2T": 24, "2O": 48, "2I": 120, "S108": 108, "S216": 216, "S648": 648, "S108
 N, dG, C2 = {"2T": (2, 3, 12), "2O": (2, 3, 20), "2I": (2, 3, 42), "S1080": (3, 8, 18)}[g]
 gap, ng = {"2T": (.5, 8), "2O": (1-2**-.5, 6), "2I": (1-np.cos(np.pi/5), 12), "S1080": ((3-1.618034)/3, 72)}[g]; cor = 4*ng*np.exp(-6*b0*gap); assert cor < 1e-5, f"beta0 too small: pure-H correction {cor:.1e}"
 nb, nk = int(os.environ.get('TI_NB', 14)), 8; ksw = os.environ.get('TI_KSW', sw);   # nodes in beta; sweeps for the kappa integral
- x, w = np.polynomial.legendre.leggauss(nb); lo = (bs*(x+1)/2, w*bs/2); hi = (bs+(b0-bs)*(x+1)/2, w*(b0-bs)/2)
+x, w = np.polynomial.legendre.leggauss(nb); lo = (bs*(x+1)/2, w*bs/2); hi = (bs+(b0-bs)*(x+1)/2, w*(b0-bs)/2)
 u = np.linspace(.3, 1, nk)/k
 def run(a):
     kk, b, st, wev, sd = a; e = dict(os.environ, OM_FREE="1", OM_START=st, OM_WEV=str(wev), OMP_NUM_THREADS="1"); e.pop("OM_PURE", None)
