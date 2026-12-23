@@ -108,6 +108,12 @@ inline Cmat<3> su3_F() { using namespace detail; return mat3({-1,0,0, 0,0,-w_, 0
 inline std::vector<Cmat<3>> gens_Sigma108()  { return {su3_C(), su3_E(), su3_V()}; }
 inline std::vector<Cmat<3>> gens_Sigma216()  { return {su3_C(), su3_E(), su3_V(), su3_X()}; }
 inline std::vector<Cmat<3>> gens_Sigma648()  { return {su3_C(), su3_E(), su3_V(), su3_D()}; }
+// Sigma(60) x Z3 (icosahedral rotations times the centre) and Sigma(168) x Z3 (Klein group times the centre), both in a basis where the diagonal 2-group is diag(1,-1,-1)
+inline Cmat<3> su3_Z() { using namespace detail; return mat3({w_,0,0, 0,w_,0, 0,0,w_}); }
+inline Cmat<3> su3_I5() { using namespace detail; const double p = 1.618033988749895/2, m = 0.618033988749895/2; return mat3({Complex(-0.5,0),Complex(p,0),Complex(m,0), Complex(p,0),Complex(m,0),Complex(0.5,0), Complex(m,0),Complex(0.5,0),Complex(-p,0)}); }
+inline Cmat<3> su3_K7() { using namespace detail; const double s = 1.3228756555322954/2; const Complex b(-0.25, s), c(-0.25, -s), h(0.5,0), n(-0.5,0); return mat3({n,h,c, h,n,c, b,b,0}); }
+inline std::vector<Cmat<3>> gens_Sigma180()  { return {su3_E(), su3_A2(), su3_I5(), su3_Z()}; }
+inline std::vector<Cmat<3>> gens_Sigma504()  { return {su3_E(), su3_A2(), su3_K7(), su3_Z()}; }
 inline std::vector<Cmat<3>> gens_Sigma1080() { return {su3_A2(), su3_E(), su3_W(), su3_F()}; }
 
 }  // namespace gh

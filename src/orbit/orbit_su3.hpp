@@ -38,10 +38,12 @@ inline M3 small(Xo& R, double w) {   // small SU(2) rotation in a random SU(2) s
 struct GroupSpec { std::string name; int order, p, q; std::vector<Cmat<3>> gens; };
 inline GroupSpec group_spec(const std::string& s) {
   if (s == "S108")  return {"Sigma(36x3)",  108,  2, 2, gens_Sigma108()};
+  if (s == "S180")  return {"Sigma(60)xZ3",  180,  3, 3, gens_Sigma180()};
+  if (s == "S504")  return {"Sigma(168)xZ3", 504,  6, 0, gens_Sigma504()};
   if (s == "S216")  return {"Sigma(72x3)",  216,  4, 1, gens_Sigma216()};
   if (s == "S648")  return {"Sigma(216x3)", 648,  3, 3, gens_Sigma648()};
   if (s == "S1080") return {"Sigma(360x3)", 1080, 6, 0, gens_Sigma1080()};
-  throw std::runtime_error("group must be S108, S216, S648 or S1080"); }
+  throw std::runtime_error("group must be S108, S180, S216, S504, S648 or S1080"); }
 inline int dim_pq(int p, int q) { return (p+1)*(q+1)*(p+q+2)/2; }
 inline C chi_pq(C t, int p, int q) {   // SU(3) character from the trace
   auto h = [&](C t, int n) { C a = 1, b = 0, c = 0; for (int k = 1; k <= n; ++k) { const C d = t*a - std::conj(t)*b + c; c = b; b = a; a = d; } return n < 0 ? C(0) : a; };
@@ -86,7 +88,7 @@ struct Orbit3 {
   struct Pt { V4 z[6], w[6], dr, di; }; typedef float V8 __attribute__((vector_size(32))); static V8 v8(float x) { return V8{x, x, x, x, x, x, x, x}; }
   struct Hb { V8 r[9], i[9]; }; std::vector<Pt> pb; std::vector<Hb> hb; int nk = 0;   // nk = 3*8*blocks slots in the heatbath list (padding has weight 0)
   void pack() { pb.assign((D+3)/4, Pt{}); for (int i = 0; i < D; ++i) { Pt& b = pb[i/4]; const int l = i%4; for (int x = 0; x < 6; ++x) { b.z[x][l] = pz[x][i]; b.w[x][l] = pz[6+x][i]; } b.dr[l] = dr[i]; b.di[l] = di[i]; }
-    hb.assign((nz+7)/8, Hb{}); for (int a = 0; a < 8*(int)hb.size(); ++a) { const int s = a < nz ? a : 0; for (int k = 0; k < 9; ++k) { hb[a/8].r[k][a%8] = float(hr[k][s]); hb[a/8].i[k][a%8] = float(hi[k][s]); } } nk = 24*hb.size(); find_sextic(); }
+    hb.assign((nz+7)/8, Hb{}); for (int a = 0; a < 8*(int)hb.size(); ++a) { const int s = a < nz ? a : 0; for (int k = 0; k < 9; ++k) { hb[a/8].r[k][a%8] = float(hr[k][s]); hb[a/8].i[k][a%8] = float(hi[k][s]); } } nk = 24*hb.size(); find_sextic(); find_direct(); }
   // Sigma(1080): F = al(a^3+b^3+c^3) + be(a^2 b + b^2 c + c^2 a) + ga(a^2 c + b^2 a + c^2 b) + de abc with a,b,c = x^2,y^2,z^2; weights absorbed as d_i^(1/6) z_i, al scaled to 1.
   bool sextic = false; C be, ga, de; std::vector<Pt> ps;
   void find_sextic() { if (sp.p != 6 || sp.q) return; C m[7][7] = {}; for (const Mon& x : mon) m[(int)x.e[0]][(int)x.e[1]] = {x.r, x.i}; const C al = m[6][0]; if (std::abs(al) < 1e-9) return; be = m[4][2]/al; ga = m[4][0]/al; de = m[2][2]/al;
@@ -99,7 +101,20 @@ struct Orbit3 {
       for (int x = 0; x < 3; ++x) { const int y = (x+1)%3, z = (x+2)%3; s += c[x]*(a[x] + br*a[y] - bi*b[y] + gr*a[z] - gi*b[z]) - d[x]*(b[x] + br*b[y] + bi*a[y] + gr*b[z] + gi*a[z]); }
       const V4 u = a[0]*a[1] - b[0]*b[1], v = a[0]*b[1] + b[0]*a[1]; s += (u*a[2] - v*b[2])*er - (u*b[2] + v*a[2])*ei; }
     return s[0] + s[1] + s[2] + s[3]; }
-  double hop(const M3& U) const { return sextic ? hop6(U) : sp.q ? hop_<true>(U) : hop_<false>(U); }
+  // Direct vectorized average of Re chi_(p,q)(hU) over the representatives (triality 0 only): cheaper than the polynomial form when q > 0.
+  struct Av { V4 r[9], i[9]; }; std::vector<Av> av; V4 avlast; bool direct = false;
+  void find_direct() { if (!sp.q || (sp.p - sp.q) % 3) return; av.assign((nz+3)/4, Av{}); avlast = v4(1); if (nz % 4) for (int l = nz % 4; l < 4; ++l) avlast[l] = 0;
+    for (int a = 0; a < nz; ++a) for (int x = 0; x < 3; ++x) for (int k = 0; k < 3; ++k) { av[a/4].r[3*k+x][a%4] = hr[3*x+k][a]; av[a/4].i[3*k+x][a%4] = hi[3*x+k][a]; }
+    Xo R(98); double e = 0; for (int t = 0; t < 50; ++t) { const M3 U = haar(R); e = std::max(e, std::fabs(hop_avg(U) - hop_<true>(U))); } direct = e < 1e-12; }
+  double hop_avg(const M3& U) const { V4 ur[9], ui[9], s = v4(0); for (int k = 0; k < 9; ++k) { ur[k] = v4(U.r[k]); ui[k] = v4(U.i[k]); } const int p = sp.p, q = sp.q, n = av.size();
+    for (int b = 0; b < n; ++b) { const Av& h = av[b]; V4 x = h.r[0]*ur[0] - h.i[0]*ui[0], y = h.r[0]*ui[0] + h.i[0]*ur[0];
+      #pragma GCC unroll 8
+      for (int k = 1; k < 9; ++k) { x = x + h.r[k]*ur[k] - h.i[k]*ui[k]; y = y + h.r[k]*ui[k] + h.i[k]*ur[k]; }
+      V4 a[9], c[9]; a[0] = a[1] = v4(0); c[0] = c[1] = v4(0); a[2] = v4(1); c[2] = v4(0);    // a[n+2] + i c[n+2] = character of (n,0)
+      for (int k = 3; k <= p+2; ++k) { a[k] = x*a[k-1] - y*c[k-1] - x*a[k-2] - y*c[k-2] + a[k-3]; c[k] = x*c[k-1] + y*a[k-1] - x*c[k-2] + y*a[k-2] + c[k-3]; }
+      const V4 w = a[p+2]*a[q+2] + c[p+2]*c[q+2] - a[p+1]*a[q+1] - c[p+1]*c[q+1]; s += b == n-1 ? w*avlast : w; }
+    return (s[0] + s[1] + s[2] + s[3])/nz; }
+  double hop(const M3& U) const { return direct ? hop_avg(U) : sextic ? hop6(U) : sp.q ? hop_<true>(U) : hop_<false>(U); }
   template <bool Q> double hop_(const M3& U) const { const int p = sp.p, q = sp.q; V4 s = v4(0);
     for (const Pt& P : pb) { V4 zr[3][8], zi[3][8], wr[3][8], wi[3][8];
       for (int x = 0; x < 3; ++x) { const V4 a0 = v4(U.r[x]), a1 = v4(U.r[3+x]), a2 = v4(U.r[6+x]), b0 = v4(U.i[x]), b1 = v4(U.i[3+x]), b2 = v4(U.i[6+x]);

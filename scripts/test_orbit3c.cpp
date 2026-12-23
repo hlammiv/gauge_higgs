@@ -3,7 +3,7 @@
 #include <cstdio>
 using namespace gh; using namespace gh::su3;
 int main(int c, char** v) { const Orbit3 o(v[1]); Xo R(3); auto in = [&](const M3& U) { double m = 0; for (const M3& h : o.H) m = std::max(m, retr(dag(h), U)); return 3 - m; };
-  double b = -1; for (const char* g : {"S216", "S648", "S1080"}) for (auto& m : close_group<3>(group_spec(g).gens)) { const M3 U = from(m); if (in(U) > 1e-6) b = std::max(b, o.hop_ref(U)); }
+  double b = -1; for (const char* g : {"S180", "S216", "S504", "S648", "S1080"}) for (auto& m : close_group<3>(group_spec(g).gens)) { const M3 U = from(m); if (in(U) > 1e-6) b = std::max(b, o.hop_ref(U)); }
   int n1 = 0, bad = 0; double second = -1; for (int t = 0; t < 400; ++t) { M3 U = haar(R); double w = o.hop(U), s = 0.5; while (s > 1e-6) { bool ok = false; for (int k = 0; k < 60; ++k) { const M3 x = small(R, s)*U; const double y = o.hop(x); if (y > w) { w = y; U = reunit(x); ok = true; } } if (!ok) s *= 0.6; }
     if (w > 1 - 1e-6) { ++n1; if (in(U) > 1e-3) ++bad; } else second = std::max(second, w); }
   double lo = 9, hi = 0; for (int t = 0; t < 2000; ++t) { const double e = 1e-3; double a[8], n = 0; for (double& x : a) { x = R.gauss(); n += x*x; } n = std::sqrt(n); for (double& x : a) x *= e/n;   // U = exp(i a.T), T normalized to 1/2
