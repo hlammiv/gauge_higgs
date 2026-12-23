@@ -80,4 +80,8 @@ int main(int c, char** v) {
   std::printf("# grp L T kappa e0 | b(e0) err tau | plaq perr | slice_min slice_max | ms/sweep | W werr | r V err jumps\n");
   std::printf("2I %d %d %.4f %.4f  %.5f %.5f %.1f  %.5f %.5f  %.3f %.3f  %.2f  %.5f %.5f  %s %.5f %.5f %.4f\n", L, T, kap, e0, sA.mean(), sA.tau_error(), sA.tau_int(),
               sP.mean(), sP.tau_error(), lo, hi, 1e3*sec/ms, sW.mean(), sW.tau_error(), v[4], sV.mean(), sV.tau_error(), double(nj)/njt);
+  if (std::getenv("OP_SIGN")) {   // +ico and -ico orbits are different, equally deep vacua: count sites on each and links between unlike neighbours
+    std::vector<double> x(V); double pl = 0, un = 0, near = 0, wl = 0, wu = 0; for (std::int64_t s = 0; s < V; ++s) { x[s] = dot(S6m.act(dag(S6m.frame(f[s])), f[s]), S6m.ico); pl += x[s] > 0; near += std::fabs(x[s]) > 0.9; }
+    for (std::int64_t s = 0; s < V; ++s) for (int m = 0; m < 4; ++m) { const double h = dot(f[s], S6m.act(lk(s,m), f[F(s,m)])); if (x[s]*x[F(s,m)] < 0) { ++un; wu += h; } else wl += h; }
+    std::printf("# sites on +ico %.3f, |overlap|>0.9 %.4f, unlike links %.4f, hop like %.4f unlike %.4f\n", pl/V, near/V, un/(4*V), wl/(4*V-un), un ? wu/un : 0.0); }
 }

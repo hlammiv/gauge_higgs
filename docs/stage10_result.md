@@ -7,4 +7,13 @@
 | earlier Higgs value | 2.1545(28) |
 
 **PASS**; the Higgs error is 13 times smaller. Not blind (pure value known before), rules fixed before the runs. All 22 high points used; dropping small kappa changes nothing (2.1548 to 2.1550).
-Low kappa (1.5 to 3): in progress. In the 8^4, kappa = 1.75 run the hot branch changed phase at beta* = 3.60 part of the way through, so its gap (.14 instead of .44) is not used; the gaps of all low points are being remeasured.
+## Line at kappa = 1.5 to 3 (`scripts/stage10_low.py`; gaps remeasured in 60 short runs, stage10g/)
+| kappa | beta_c (8^4) | 8^4 - 6^4 |
+|---|---|---|
+| 1.5 | 3.944(4) | -.0020 |
+| 1.75 | 3.509(8) | -.0078 |
+| 2 | 3.223(4) | -.0039 |
+| 2.5 | 2.873(4) | -.0042 |
+| 3 | 2.678(3) | -.0028 |
+
+Errors include the volume difference. Old: kappa=3 2.677(29); ramps gave kappa = 1.475(50) at beta=4. The original kappa = 1.75 run (8^4) had a phase change at beta* = 3.60; only its integrals are used.
