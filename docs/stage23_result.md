@@ -23,6 +23,7 @@ b_eq is larger than beta. Values near 7.0 are at the end of the SU(3) table. chi
 **3. End of the wedge** (4^4, `heff_wedge.py`): F_ord - F_dis has its minimum at beta ~ 7.2-7.4: +.32 at kappa = 3.1, -.04 at 3.2. The frozen phase ends at kappa ~ 3.2.
 **4. Large-beta edge** (4^4, `heff_wedge2.py`, stage23/edge4.txt): kappa = 3.3, 3.4, 3.8, 4.2, 5.0 at beta = 9, 10, 12, 14, 18.7. Beyond it a large-beta disordered phase wins (plaquette disordered, negative action): the staple^2 term grows as beta^2. An artifact of the truncation; the Higgs model freezes there.
 Approximate: time correlations are as long as the runs. The first script gives wrong crossings for kappa >= 3.3 at large beta, because hot starts froze on the way; the second path avoids the frozen phase.
+**All seven groups and the final large-beta boundaries: docs/stage25_result.md. The edge in 4 is superseded.**
 **Limits:** S_eff describes the Higgs model only at large kappa; at kappa ~ 3 the scaling is a property of this discrete action. Whether the confined (scaling) region and the large-beta disordered phase are separated by a transition is open; first look below. One group only.
 
 **6^4 repeat of 3 and 4** (stage23/edge6.txt; the figure uses it): min F_ord - F_dis = +.30 at kappa 3.1, -.06 at 3.2 (4^4: +.32, -.04). Edge at beta 9, 10, 12, 14: kappa 3.30, 3.42, 3.78, 4.19 (4^4: 3.30, 3.44, 3.79, 4.17); kappa = 5: beta 18.45 (18.70). No visible volume shift.
