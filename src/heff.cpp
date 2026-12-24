@@ -96,13 +96,19 @@ template <int N> int simulate(const char* name, const std::vector<Cmat<N>>& gens
   double drift = 0; auto refresh = [&] { const double a = A, x = X; full(F, A, X); drift = std::max({drift, std::abs(a-A), std::abs(x-X)}); };
   auto poly = [&] { double t = 0; for (int m = 0; m < 4; ++m) { Complex z = 0; for (std::int64_t s = 0; s < V; ++s) { std::int64_t y = s; Id g = 0; for (int i = 0; i < L; ++i) { g = G(g, U[4*y+m]); y = fw(y, m); }
       for (int i = 0; i < N; ++i) z += G.el[g][(N+1)*i]; } t += std::abs(z)/(4.*N*V); } return t; };
+  // HE_LOOPS=n: Wilson loops W(r,t) of the h links, r,t <= 3, every n sweeps; 10 block means printed. Not the loops of the original U (perimeter factor and O(1/kappa) insertions missing).
+  const int nl = std::getenv("HE_LOOPS") ? atoi(std::getenv("HE_LOOPS")) : 0; double wb[10][3][3]{}; int wn[10]{};
+  auto loops = [&](int blk) { std::vector<Id> ln[3]; for (int r = 0; r < 3; ++r) { ln[r].resize(4*V); for (std::int64_t s = 0; s < V; ++s) for (int m = 0; m < 4; ++m) { std::int64_t y = s; for (int i = 0; i < r; ++i) y = fw(y, m); ln[r][4*s+m] = r ? G(ln[r-1][4*s+m], U[4*y+m]) : U[4*s+m]; } }
+    for (int r = 0; r < 3; ++r) for (int q = 0; q < 3; ++q) { double t = 0; for (std::int64_t s = 0; s < V; ++s) for (int m = 0; m < 4; ++m) for (int n = 0; n < 4; ++n) if (n != m) { std::int64_t x = s, y = s; for (int i = 0; i <= r; ++i) x = fw(x, m); for (int i = 0; i <= q; ++i) y = fw(y, n);
+        t += G.tr[G(G(ln[r][4*s+m], ln[q][4*x+n]), G.inv[G(ln[q][4*s+n], ln[r][4*y+m])])]; } wb[blk][r][q] += t/(12.*V); } ++wn[blk]; };
   const auto t0 = std::chrono::steady_clock::now(); for (int t = 0; t < th; ++t) { sweep(); if (t % 50 == 49) refresh(); } na = nt = 0;
   Stats sa, sx, sb, se, sp;
-  for (int t = 0; t < ms; ++t) { sweep(); if (t % 50 == 49) refresh(); const double a = A/V, x = X/V; sa.add(a); sx.add(x); sb.add((1-c0*eps)*a - 2*beta*g0*eps*x); se.add(-beta*c0*a - beta*beta*g0*x); if (t % 5 == 0) sp.add(poly()); }
+  for (int t = 0; t < ms; ++t) { sweep(); if (t % 50 == 49) refresh(); const double a = A/V, x = X/V; sa.add(a); sx.add(x); sb.add((1-c0*eps)*a - 2*beta*g0*eps*x); se.add(-beta*c0*a - beta*beta*g0*x); if (t % 5 == 0) sp.add(poly()); if (nl && t % nl == 0) loops(int(10L*t/ms)); }
   const double sec = std::chrono::duration<double>(std::chrono::steady_clock::now()-t0).count();
   std::printf("# heff group=%s L=%d kappa=%g beta=%.8g start=%s therm=%d meas=%d seed=%s b1=%.10g b2=%.10g update=%s\n", name, L, kap, beta, v[5], th, ms, v[8], b1, b2, met ? "metropolis" : "heatbath");
   std::printf("# a err tau | x err | dSdbeta err | dSdeps err | poly err | acceptance drift ms/sweep\n");
   std::printf("%.6f %.6f %.1f  %.6f %.6f  %.6f %.6f  %.6f %.6f  %.5f %.5f  %.3f %.1e %.2f\n", sa.mean(), sa.tau_error(), sa.tau_int(), sx.mean(), sx.tau_error(), sb.mean(), sb.tau_error(), se.mean(), se.tau_error(), sp.mean(), sp.tau_error(), double(na)/nt, drift, 1e3*sec/(th+ms));
+  if (nl) for (int b = 0; b < 10; ++b) { std::printf("LOOP %d", b); for (int r = 0; r < 3; ++r) for (int q = 0; q < 3; ++q) std::printf(" %.8f", wb[b][r][q]/std::max(1, wn[b])); std::printf("\n"); }
   return 0; }
 
 int main(int c, char** v) {
