@@ -9,7 +9,7 @@ D = 3*np.log(1080); KS = ["2.9", "3", "3.1", "3.2", "3.3", "3.5", "4", "5"]
 def ford(k):
     B = [b for b in grid(K[k]) if b >= 5]; c = np.array([rd(k, b, "cold")[5] for b in B]); cum = np.r_[0, np.cumsum(np.diff(B)*(c[1:]+c[:-1])/2)]; return dict(zip(B, D-(cum[-1]-cum)))
 FO = {k: ford(k) for k in KS}; B = np.array(grid(14)); F0 = CubicSpline(B, [rd("2.9", b, "hot")[5] for b in B]).antiderivative(); T = {}
-print("F_ord - F_third; frozen where negative. L =", L); print("beta  "+" ".join(f"k={k:>4s}" for k in KS)+"   edge kappa")
+print("F_ord - F_dis; frozen where negative. L =", L); print("beta  "+" ".join(f"k={k:>4s}" for k in KS)+"   edge kappa")
 for b in (8.5, 9, 9.5, 10, 11, 12, 13, 14):
     g = np.array([rd(k, b, "hot")[7] for k in KS]); e = np.array([1/float(k) for k in KS]); F = F0(b)-F0(0)+np.r_[0, np.cumsum(np.diff(e)*(g[1:]+g[:-1])/2)]; df = np.array([FO[k][b] for k in KS])-F
     for k, f in zip(KS, F): T[k, b] = f
