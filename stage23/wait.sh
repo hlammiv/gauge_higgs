@@ -1,0 +1,3 @@
+s() { timeout 60 rsync -a --exclude=queue.log "$@" stage23/ 2>/dev/null; }
+until [ $(cat p23_len.jobs p23_lor.jobs p23_desk.jobs | cut -d'|' -f1 | while read n; do [ -e stage23/$n.done ] && echo; done | wc -l) -ge 1342 ]; do sleep 120; s -e "ssh -p 60022 -o ConnectTimeout=15" lenore_remote:higgs_matching/stage23/; done
+for L in 6 8; do for x in 40:4.126 20:4.222 12:4.355 8:4.541 6:4.757 5:4.957 4.5:5.12 4:5.336 3.75:5.55 3.5:5.83 3.35:6.1 3.25:6.5; do python3 scripts/heff_betac.py ana S1080 $L ${x%:*} ${x#*:} $((L==8?1000:2000)) stage23; done; done > stage23/line.txt 2>&1; cat stage23/line.txt
