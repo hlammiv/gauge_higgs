@@ -120,14 +120,24 @@ template <int N> int simulate(const char* name, const std::vector<Cmat<N>>& gens
   auto loops = [&](int blk) { std::vector<Id> ln[3]; for (int r = 0; r < 3; ++r) { ln[r].resize(4*V); for (std::int64_t s = 0; s < V; ++s) for (int m = 0; m < 4; ++m) { std::int64_t y = s; for (int i = 0; i < r; ++i) y = fw(y, m); ln[r][4*s+m] = r ? G(ln[r-1][4*s+m], U[4*y+m]) : U[4*s+m]; } }
     for (int r = 0; r < 3; ++r) for (int q = 0; q < 3; ++q) { double t = 0; for (std::int64_t s = 0; s < V; ++s) for (int m = 0; m < 4; ++m) for (int n = 0; n < 4; ++n) if (n != m) { std::int64_t x = s, y = s; for (int i = 0; i <= r; ++i) x = fw(x, m); for (int i = 0; i <= q; ++i) y = fw(y, n);
         t += G.tr[G(G(ln[r][4*s+m], ln[q][4*x+n]), G.inv[G(ln[q][4*s+n], ln[r][4*y+m])])]; } wb[blk][r][q] += t/(12.*V); } ++wn[blk]; };
+  // HE_STAG=n: every n sweeps, structure factors of Re Tr P and Im Tr P (each of the 6 planes) at the 16 corner momenta (components 0 or pi), divided by the site variance: 1 = no pattern, ~V = staggered order. Bit m of k: momentum pi in direction m.
+  const int ns = std::getenv("HE_STAG") ? atoi(std::getenv("HE_STAG")) : 0; double sf[2][2][16]{}; long nsf = 0;   // [Re, Im][average, maximum over the planes][k]
+  auto stag = [&] { double pm[2][16]{}, mx[2][16]{}; for (int m = 0; m < 4; ++m) for (int n = m+1; n < 4; ++n) { double h[2][16]{}, q[2]{}; 
+      for (std::int64_t s = 0; s < V; ++s) { const Pl p = links(s, m, n); Id g[4]; for (int i = 0; i < 4; ++i) g[i] = U[p.l[i]]; const Complex c = G.trc[prod(g)]; const double e[2] = {c.real()/N, c.imag()/N};
+        std::array<int, 4> x; lat.coords(s, x); const int b = (x[0]&1) | (x[1]&1)<<1 | (x[2]&1)<<2 | (x[3]&1)<<3; for (int f = 0; f < 2; ++f) { h[f][b] += e[f]; q[f] += e[f]*e[f]; } }
+      for (int f = 0; f < 2; ++f) { double z = 0; for (double y : h[f]) z += y; const double var = q[f]/V - z*z/V/V; for (int k = 0; k < 16; ++k) { double a = 0; for (int b = 0; b < 16; ++b) a += std::popcount(unsigned(b & k)) & 1 ? -h[f][b] : h[f][b]; if (!k) a = 0; a = a*a/V/std::max(var, 1e-12); pm[f][k] += a/6; mx[f][k] = std::max(mx[f][k], a); } } }
+    for (int f = 0; f < 2; ++f) for (int k = 0; k < 16; ++k) { sf[f][0][k] += pm[f][k]; sf[f][1][k] += mx[f][k]; } ++nsf; };
+  const int nts = std::getenv("HE_TS") ? atoi(std::getenv("HE_TS")) : 0; double a2 = 0, x2 = 0, ta = 0, tx = 0;   // HE_TS=n: history, means of a and x over n sweeps
   const auto t0 = std::chrono::steady_clock::now(); for (int t = 0; t < th; ++t) { sweep(); if (t % 50 == 49) refresh(); } na = nt = 0;
   Stats sa, sx, sb, se, sp;
-  for (int t = 0; t < ms; ++t) { sweep(); if (t % 50 == 49) refresh(); const double a = A/V, x = X/V; sa.add(a); sx.add(x); sb.add((1-c0*eps)*a - 2*beta*g0*eps*x); se.add(-beta*c0*a - beta*beta*g0*x); if (t % 5 == 0) sp.add(poly()); if (nl && t % nl == 0) loops(int(10L*t/ms)); }
+  for (int t = 0; t < ms; ++t) { sweep(); if (t % 50 == 49) refresh(); const double a = A/V, x = X/V; sa.add(a); sx.add(x); a2 += a*a; x2 += x*x; if (ns && t % ns == 0) stag(); if (nts) { ta += a/nts; tx += x/nts; if (t % nts == nts-1) { std::printf("TS %d %.4f %.4f\n", t+1, ta, tx); ta = tx = 0; } } sb.add((1-c0*eps)*a - 2*beta*g0*eps*x); se.add(-beta*c0*a - beta*beta*g0*x); if (t % 5 == 0) sp.add(poly()); if (nl && t % nl == 0) loops(int(10L*t/ms)); }
   const double sec = std::chrono::duration<double>(std::chrono::steady_clock::now()-t0).count();
   std::printf("# heff group=%s L=%d kappa=%g beta=%.8g start=%s therm=%d meas=%d seed=%s b1=%.10g b2=%.10g update=%s\n", name, L, kap, beta, v[5], th, ms, v[8], b1, b2, met ? "metropolis" : "heatbath");
   std::printf("# a err tau | x err | dSdbeta err | dSdeps err | poly err | acceptance drift ms/sweep\n");
   std::printf("%.6f %.6f %.1f  %.6f %.6f  %.6f %.6f  %.6f %.6f  %.5f %.5f  %.3f %.1e %.2f\n", sa.mean(), sa.tau_error(), sa.tau_int(), sx.mean(), sx.tau_error(), sb.mean(), sb.tau_error(), se.mean(), se.tau_error(), sp.mean(), sp.tau_error(), double(na)/nt, drift, 1e3*sec/(th+ms));
   if (nl) for (int b = 0; b < 10; ++b) { std::printf("LOOP %d", b); for (int r = 0; r < 3; ++r) for (int q = 0; q < 3; ++q) std::printf(" %.8f", wb[b][r][q]/std::max(1, wn[b])); std::printf("\n"); }
+  if (ns) { std::printf("SUSC %.6f %.6f\n", V*(a2/ms - sa.mean()*sa.mean()), V*(x2/ms - sx.mean()*sx.mean())); const char* nm[2] = {"RE", "IM"};
+    for (int f = 0; f < 2; ++f) for (int j = 0; j < 2; ++j) { std::printf("STAG%s%s", nm[f], j ? "max" : "avg"); for (int k = 1; k < 16; ++k) std::printf(" %.3f", sf[f][j][k]/nsf); std::printf("\n"); } }
   return 0; }
 
 int main(int c, char** v) {
