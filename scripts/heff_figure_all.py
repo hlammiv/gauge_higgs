@@ -7,7 +7,7 @@ INK, MUT, BL, OR, GR, PU = "#191919", "#666666", "#257de0", "#f47230", "#00b894"
 plt.rcParams.update({"font.size": 10, "text.color": INK, "axes.labelcolor": INK, "xtick.color": MUT, "ytick.color": MUT, "axes.edgecolor": "#bbbbbb"})
 NAME = {"2T": "2T", "2O": "2O", "2I": "2I", "S108": "Σ(36×3)", "S216": "Σ(72×3)", "S648": "Σ(216×3)", "S1080": "Σ(360×3)"}; CSV = {"S108": "Sigma(36x3)", "S216": "Sigma(72x3)", "S648": "Sigma(216x3)", "S1080": "Sigma(360x3)"}
 BH = {"2T": 2.15468, "2O": 3.18583, "2I": 5.66143, "S108": 2.5623, "S216": 2.97771, "S648": 3.68879, "S1080": 4.04128}
-NOSE = {"2T": (1.55, 3.95), "2O": (1.5, 6.2), "2I": (1.2, 11.7), "S108": (4.25, 4.55), "S216": (3.12, 5.28), "S648": (3.3, 5.69), "S1080": (3.19, 7.19)}   # where the frozen phase ends; +-.05-.1 in kappa except Sigma(1080)
+NOSE = {"2T": (1.55, 3.95), "2O": (1.47, 5.95), "2I": (1.2, 11.7), "S108": (4.3, 4.5), "S216": (3.17, 5.19), "S648": (3.3, 5.69), "S1080": (3.19, 7.19)}   # where the frozen phase ends; +-.05-.1 in kappa except Sigma(1080)
 BR = {"2T": [(1.6, 3.8)], "2O": [(1.6, 5.35), (2.5, 3.98)], "2I": [(1.5, 9.8)]}   # from hot/cold scans on 6^4 (middle of the hysteresis)
 def freeze(g):
     P = {}
