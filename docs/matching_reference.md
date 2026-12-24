@@ -33,7 +33,7 @@ Tables are regenerated from raw output by `python3 scripts/collect_results.py` -
 ## 3. Match at kappa -> infinity
 | H | Higgs, kappa -> infinity | pure group | difference | Higgs error: fit / order / volume | blind value committed before pure runs |
 |---|---|---|---|---|---|
-| 2T | 2.15496(21) | 2.15463(15) (8^4); 2.15471(10) (16^3x32) | 1.3 / 1.1 sigma | .00019 / .00008 / .00005 | first value 2.1545(28): 877b616; the sharper one is not blind |
+| 2T | 2.15496(21) | 2.15468(5) (8^4, new seeds, pure2T_fe/; first run 2.15463(15), raw output not kept); 2.15471(10) (16^3x32) | 1.3 / 1.1 sigma | .00019 / .00008 / .00005 | first value 2.1545(28): 877b616; the sharper one is not blind |
 | 2O | 3.1862(27) | 3.18583(27) | .1 | .0007 / .0004 / .0026 | ca3192a |
 | 2I | 5.6599(69) | 5.66143(38) (12^3x24) | .2 | .0008 / .0068 / .0011 | 421ff04 (a 600-sweep timing run had been seen) |
 | Sigma(36x3) | 2.5625(13) | 2.56230(2) | .1 | .0003 / .0013 / .0000 | 7f02ab5 |
@@ -62,7 +62,7 @@ One first-order line runs from (beta_c(H), kappa = infinity) to (beta = infinity
 | Sigma(216x3) | 1.58(2) | 1.577(12) +- .014 | 1.8 | 4.2-4.5 |
 | Sigma(360x3) | 1.64(2) | 1.638(11) +- .014 | 1.8 | 4.8-5.05 (stage 13; before the line was measured: 4.7-5.1) |
 
-"From the line": 1/beta_c quadratic in kappa for kappa <= 2.5; second error = change with the fit form (stage 20). Spin-model errors are interval half-widths, not a finite-size analysis.
+"From the line": 1/beta_c quadratic in kappa for kappa <= 2.5; second error = change with the fit form (stage 20). At kappa <= 2.5 the 6^4 and 8^4 lines agree (chi2 3.5 for 10 points, stage 21). Spin-model errors are interval half-widths, not a finite-size analysis.
 **Scaling: what is measured and what is assumed.** Measured: the equivalent plain SU(N) coupling b at (beta, kappa), from chi(2,2) on 12^4 with other loops as checks (stage 9, 16, 18). Assumed, not measured here: plain SU(N) starts to scale at 2.2-2.3 (SU(2)), 5.7-6.0 (SU(3)), the usual crossover ranges.
 The onset is a smooth crossover, so its position depends on the scaling violation one accepts. No effect for 2O and 2I (b at the line far above 2.3); .2-.3 in kappa for the SU(3) groups; decisive for 2T (b at the line 2.41, 2.30, 2.25 at kappa = 8, 20, infinity: lost near 20 with 2.3, never with 2.2).
 A tolerance on a physical ratio (e.g. T_c/sqrt(sigma)) would replace the assumption; the user decided on 2026-12-23 to leave it as it is.
