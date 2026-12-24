@@ -63,7 +63,9 @@ One first-order line runs from (beta_c(H), kappa = infinity) to (beta = infinity
 | Sigma(360x3) | 1.64(2) | 1.638(11) +- .014 | 1.8 | 4.8-5.05 (stage 13; before the line was measured: 4.7-5.1) |
 
 "From the line": 1/beta_c quadratic in kappa for kappa <= 2.5; second error = change with the fit form (stage 20). Spin-model errors are interval half-widths, not a finite-size analysis.
-**"Scaling" is a convention:** plain-theory beta 2.2-2.3 (SU(2)) and 5.7-6.0 (SU(3)). The equivalent plain coupling is read from chi(2,2) on 12^4 (stage 9, 16, 18). No continuum extrapolation was made.
+**Scaling: what is measured and what is assumed.** Measured: the equivalent plain SU(N) coupling b at (beta, kappa), from chi(2,2) on 12^4 with other loops as checks (stage 9, 16, 18). Assumed, not measured here: plain SU(N) starts to scale at 2.2-2.3 (SU(2)), 5.7-6.0 (SU(3)), the usual crossover ranges.
+The onset is a smooth crossover, so its position depends on the scaling violation one accepts. No effect for 2O and 2I (b at the line far above 2.3); .2-.3 in kappa for the SU(3) groups; decisive for 2T (b at the line 2.41, 2.30, 2.25 at kappa = 8, 20, infinity: lost near 20 with 2.3, never with 2.2).
+A tolerance on a physical ratio (e.g. T_c/sqrt(sigma)) would replace the assumption; the user decided on 2026-12-23 to leave it as it is.
 
 ## 5. Figures and scripts
 | Item | Script (arguments) | Raw data |
