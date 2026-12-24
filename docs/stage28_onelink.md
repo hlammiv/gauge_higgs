@@ -29,3 +29,24 @@ So the exact discrete action (all M integrated out) has the scaling physics for 
 
 ## Range of the exact discrete action (`src/shells.cpp`, 6^4)
 Full-theory configuration; all h fixed except one link. Exact conditional probability of that link, against the one where only the M within R plaquette shells fluctuate (others replaced by r). First trial, two links: Sigma(36x3), kappa 3, beta 5.7: KL .82 (R = 0), .10 (R = 1), .016 (R = 2), noise .025. Sigma(360x3), 5, 5.5: .15, .020, .015, noise .038. An update that carries U across cell borders is essential (without it repeats disagree by .8). More links: p28_sh.jobs.
+
+## Discrete links of the full theory reach SU(3) scaling: 12^4, 800 sweeps, one seed (`scripts/full_beq.py`)
+Equivalent plain SU(3) coupling from Creutz ratios of the original links U and of the nearest group elements h alone. All points lie below the freezing line of the full theory.
+```
+group kappa beta | U: b from 2x2, 2x3 | h: b from 2x2, 2x3
+S108    2.5   5.7 | 5.713(0.002) 5.712(0.003) | 5.700(0.005) 5.703(0.010)
+S108    2.5     6 | 5.961(0.011) 5.937(0.013) | 5.929(0.015) 5.923(0.035)
+S108      3   5.7 | 5.734(0.005) 5.734(0.006) | 5.722(0.005) 5.739(0.010)
+S108      3  5.95 | 5.939(0.013) 5.920(0.018) | 5.893(0.014) 5.896(0.018)
+S1080     4   5.7 | 5.700(0.001) 5.701(0.001) | 5.699(0.002) 5.701(0.002)
+S1080     4     6 | 6.013(0.006) 6.017(0.007) | 6.011(0.008) 6.009(0.010)
+S1080     5  5.65 | 5.670(0.001) 5.670(0.002) | 5.669(0.002) 5.672(0.002)
+S216      3   5.7 | 5.699(0.002) 5.698(0.002) | 5.696(0.004) 5.694(0.005)
+S216      3     6 | 5.980(0.008) 5.968(0.010) | 5.976(0.016) 5.926(0.019)
+S216    3.5   5.7 | 5.711(0.002) 5.712(0.003) | 5.703(0.003) 5.703(0.006)
+S216    3.5  5.95 | 5.958(0.005) 5.952(0.006) | 5.955(0.007) 5.950(0.014)
+S648    3.5     6 | 6.007(0.004) 6.006(0.006) | 6.000(0.005) 6.005(0.011)
+S648      4   5.7 | 5.719(0.002) 5.719(0.002) | 5.717(0.003) 5.715(0.003)
+S648      4     6 | 6.033(0.004) 6.033(0.005) | 6.018(0.004) 6.023(0.007)
+```
+Same onset convention (5.7-6.0) and only loops up to 2x3, as before.

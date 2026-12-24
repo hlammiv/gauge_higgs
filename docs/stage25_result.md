@@ -53,3 +53,8 @@ F_dis: integral of dS/dbeta from beta = 0, hot starts, 6^4, 30 points (`heff_dis
 3. Past the jump, hot starts of 2O and 2I are partly glassy; the crystal line there is approximate, and whether the flux-rich state is a phase of its own needs larger volumes.
 4. Half-and-half runs on 8^4 for Sigma(360x3) only bracket the line (melts below about 5.0-5.1, grows above 5.6-5.8 at kappa 1.54; 5.31 from free energy).
 5. The crystal/frozen line in the figure joins the energy formula to the end point by a smooth curve.
+
+## Update from stage 26 (12^4 and 16^4, stage26/flux.txt)
+2O and 2I: the flux-rich state is confirmed at small kappa (2I .139; 2O .293, .473): sharp jump, hot and crystal starts agree just above it, no period-2 order. Probable at 2I .263, 2O .675 (crystal starts still melting). Open at 2I .375, .65 and 2O 1.0: both starts stay where they are.
+2T: jump of about .35 in a at kappa 1.6 on 8^4 and 12^4 with hysteresis: first order at least down to 1.6. 
+Better crystals (stage26 coolings): r* 2O 6.83, 2I 6.33, Sigma(36x3) 2.667; ends of the frozen phase 2O (1.47, 5.95), Sigma(36x3) (4.3, 4.5), Sigma(72x3) (3.17, 5.19). The figure and stage25/summary.txt include them; the tables above are older.
