@@ -1,0 +1,20 @@
+a_.9|1|OC_TS=100 OC_LOOPS=4 build/loopact S108 8 .875 .297 .273 .209 0 0 0 .9 - hot 200 400 3
+ac_.9|1|OC_TS=100 build/loopact S108 8 .875 .297 .273 .209 0 0 0 .9 - cold 200 400 3
+b_.9|1|OC_TS=100 OC_LOOPS=4 build/loopact S108 8 1.665 .284 .259 .201 -2.259 .228 1.282 .9 - hot 200 400 3
+bc_.9|1|OC_TS=100 build/loopact S108 8 1.665 .284 .259 .201 -2.259 .228 1.282 .9 - cold 200 400 3
+a_.95|1|OC_TS=100 OC_LOOPS=4 build/loopact S108 8 .875 .297 .273 .209 0 0 0 .95 - hot 200 400 3
+ac_.95|1|OC_TS=100 build/loopact S108 8 .875 .297 .273 .209 0 0 0 .95 - cold 200 400 3
+b_.95|1|OC_TS=100 OC_LOOPS=4 build/loopact S108 8 1.665 .284 .259 .201 -2.259 .228 1.282 .95 - hot 200 400 3
+bc_.95|1|OC_TS=100 build/loopact S108 8 1.665 .284 .259 .201 -2.259 .228 1.282 .95 - cold 200 400 3
+a_1|1|OC_TS=100 OC_LOOPS=4 build/loopact S108 8 .875 .297 .273 .209 0 0 0 1 - hot 200 400 3
+ac_1|1|OC_TS=100 build/loopact S108 8 .875 .297 .273 .209 0 0 0 1 - cold 200 400 3
+b_1|1|OC_TS=100 OC_LOOPS=4 build/loopact S108 8 1.665 .284 .259 .201 -2.259 .228 1.282 1 - hot 200 400 3
+bc_1|1|OC_TS=100 build/loopact S108 8 1.665 .284 .259 .201 -2.259 .228 1.282 1 - cold 200 400 3
+a_1.05|1|OC_TS=100 OC_LOOPS=4 build/loopact S108 8 .875 .297 .273 .209 0 0 0 1.05 - hot 200 400 3
+ac_1.05|1|OC_TS=100 build/loopact S108 8 .875 .297 .273 .209 0 0 0 1.05 - cold 200 400 3
+b_1.05|1|OC_TS=100 OC_LOOPS=4 build/loopact S108 8 1.665 .284 .259 .201 -2.259 .228 1.282 1.05 - hot 200 400 3
+bc_1.05|1|OC_TS=100 build/loopact S108 8 1.665 .284 .259 .201 -2.259 .228 1.282 1.05 - cold 200 400 3
+a_1.1|1|OC_TS=100 OC_LOOPS=4 build/loopact S108 8 .875 .297 .273 .209 0 0 0 1.1 - hot 200 400 3
+ac_1.1|1|OC_TS=100 build/loopact S108 8 .875 .297 .273 .209 0 0 0 1.1 - cold 200 400 3
+b_1.1|1|OC_TS=100 OC_LOOPS=4 build/loopact S108 8 1.665 .284 .259 .201 -2.259 .228 1.282 1.1 - hot 200 400 3
+bc_1.1|1|OC_TS=100 build/loopact S108 8 1.665 .284 .259 .201 -2.259 .228 1.282 1.1 - cold 200 400 3
