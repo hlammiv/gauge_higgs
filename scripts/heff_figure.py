@@ -28,7 +28,7 @@ def ext(o): s = np.polyfit(Y(o[-2:, 0]), X(o[-2:, 1]), 1); return np.where(yb <=
 line = lambda y: np.interp(y, ly[::-1], lx[::-1]); L = np.where(yb < Y(3.25), X(7.0), line(yb)); c1, c2 = np.minimum(ext(o1), L), np.minimum(ext(o2), L)
 a.fill_betweenx(yb, c1, c2, color=GR, alpha=.45, lw=0, label="scaling sets in (equivalent SU(3) β 5.7–6.0)"); a.fill_betweenx(yb, c2, L, color=GR, alpha=.22, lw=0, label="scaling regime")
 a.set_title("Discrete group only: leading-order action", loc="left", fontsize=13, pad=10)
-for x, y, s in ((.27, .5, "strong-coupling\nconfined"), (.8, .84, "frozen\nΣ(360×3)"), (.8, .33, "large-β disordered phase\n(artifact of the truncation;\nboundary with the confined\nregion not located)")): a.text(x, y, s, fontsize=12, ha="center", va="center")
+for x, y, s in ((.27, .5, "strong-coupling\nconfined"), (.8, .84, "frozen\nΣ(360×3)"), (.8, .33, "large-β phase\n(artifact of the truncation;\nboundaries preliminary)")): a.text(x, y, s, fontsize=12, ha="center", va="center")
 a.text(X(4.75), Y(2.05), "below κ = 2.5:\nscaling not measured", fontsize=9.5, color=MUT, ha="center", va="top")
 a = ax[1]; P = {}
 for r in csv.DictReader(open("results/betac_all.csv")):
