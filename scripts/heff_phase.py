@@ -6,7 +6,14 @@ import sys, glob, re, numpy as np
 from scipy.interpolate import CubicSpline
 from scipy.optimize import brentq
 sys.path.insert(0, "scripts"); import heff_dis as h
-CR = {"2T": [(6, 20), (4, 18), (2, 12)], "S1080": [(2.76393, 8.98)]}   # a, x of the perfect crystals (heff_ground.py)
+def states(g):   # lower envelope of r a - x over all end states of the crystal search
+    P = set()
+    for f in glob.glob(f"stage25/gs/{g}_L*_r*_s*.out"):
+        t = open(f).read()
+        if "ms/sweep" in t: v = [float(x) for x in next(l for l in t.split("\n") if re.match(r"-?\d", l)).split()]; P.add((v[0], v[3]))
+    return sorted({min(P, key=lambda p: r*p[0]-p[1]) for r in np.linspace(-1, 8, 901)}) if P else [(2.76393, 8.98)]
+CR = {g: states(g) for g in sys.argv[1:2]}
+if "S1080" in CR: CR["S1080"].append((2.763932, 8.98))
 def crystal(g, k, b): N, H, c0, g0 = h.par(g); return 3*np.log(H)+min((b*(1-c0/k)*a-g0*b*b/k*x, i) for i, (a, x) in enumerate(CR[g]))[0]
 def dis(g, L, k):
     P = []
@@ -16,7 +23,8 @@ def dis(g, L, k):
     return np.array(sorted(P))
 if __name__ == "__main__":
     g, L = sys.argv[1:3]; N, H, c0, g0 = h.par(g)
-    for k in h.kaps(g):
+    ks = {re.search(r"_k([\d.]+)_b", f)[1] for f in glob.glob(f"stage25/dis/d_{g}_L{L}_*.done")}; rc = max(x/a for a, x in CR[g] if a > .1); print(g, "crystal/frozen: beta =", f"{1/g0/rc:.3f} (kappa - {c0:.4f})")
+    for k in sorted(ks, key=float):
         P = dis(g, L, k)
         if len(P) < 30: print("kappa", k, "runs:", len(P)); continue
         q = CubicSpline(P[:, 0], P[:, 1]).antiderivative(); B = np.linspace(P[1, 0], P[-1, 0], 2000); kf = float(k)

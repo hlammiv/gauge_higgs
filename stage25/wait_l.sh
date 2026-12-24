@@ -1,0 +1,1 @@
+until [ $(ls stage25/gs/S108_L4_r*_s4?.done 2>/dev/null | wc -l) -ge 15 ] && [ $(cut -d'|' -f1 p25_l6su2.jobs | sed 's#.*#stage25/line/&.done#' | xargs ls 2>/dev/null | wc -l) -ge 918 ]; do sleep 20; done; bash stage25/sync.sh; python3 scripts/heff_ground.py ana S108 | grep -v " r=" | cut -c1-160; python3 stage25/lines_ana.py | grep "^2"
