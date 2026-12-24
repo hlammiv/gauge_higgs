@@ -1,0 +1,1 @@
+S1080 L=4 a_dis=4.2115(0.0100) [first/last tenth 4.203 4.232] a_ord=0.0147 x_dis=2.3165(0.0050) x_ord=0.0285 | beta rescaling 0.5926 + staple^2 term 0.2448(0.0008) = 0.8374  measured 0.812
