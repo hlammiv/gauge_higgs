@@ -1,0 +1,11 @@
+hp8_k1.54_b5.1|1|HE_TS=100 build/heff S1080 8 1.54 5.1 half:stage25/crystal_S1080_L4.cfg:hot 0 2000 9
+hp8_k1.54_b5.2|1|HE_TS=100 build/heff S1080 8 1.54 5.2 half:stage25/crystal_S1080_L4.cfg:hot 0 2000 9
+hp8_k1.54_b5.3|1|HE_TS=100 build/heff S1080 8 1.54 5.3 half:stage25/crystal_S1080_L4.cfg:hot 0 2000 9
+hp8_k1.54_b5.4|1|HE_TS=100 build/heff S1080 8 1.54 5.4 half:stage25/crystal_S1080_L4.cfg:hot 0 2000 9
+hp8_k1.54_b5.5|1|HE_TS=100 build/heff S1080 8 1.54 5.5 half:stage25/crystal_S1080_L4.cfg:hot 0 2000 9
+hp8_k1.54_b5.6|1|HE_TS=100 build/heff S1080 8 1.54 5.6 half:stage25/crystal_S1080_L4.cfg:hot 0 2000 9
+hp8_k2.49_b6.3|1|HE_TS=100 build/heff S1080 8 2.49 6.3 half:stage25/crystal_S1080_L4.cfg:hot 0 2000 9
+hp8_k2.49_b6.5|1|HE_TS=100 build/heff S1080 8 2.49 6.5 half:stage25/crystal_S1080_L4.cfg:hot 0 2000 9
+hp8_k2.49_b6.6|1|HE_TS=100 build/heff S1080 8 2.49 6.6 half:stage25/crystal_S1080_L4.cfg:hot 0 2000 9
+hp8_k2.49_b6.7|1|HE_TS=100 build/heff S1080 8 2.49 6.7 half:stage25/crystal_S1080_L4.cfg:hot 0 2000 9
+hp8_k2.49_b6.9|1|HE_TS=100 build/heff S1080 8 2.49 6.9 half:stage25/crystal_S1080_L4.cfg:hot 0 2000 9

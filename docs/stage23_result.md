@@ -35,3 +35,7 @@ So a state with much larger staple^2 term takes over beyond a sharp onset, betwe
 - F_dis at large beta is not the free energy of the stable state. The stable one is lower, so the frozen region ends at smaller beta than the edge drawn. The 4^4/6^4 agreement of the edge does not test this.
 - The freezing line for beta <= 6.4 and the scaling measurements at beta <= 6.5 do not rest on these runs; the end of the wedge (beta ~ 7.4, kappa ~ 3.2) needs a check.
 Plaquette structure factors at the 16 corner momenta (`HE_STAG`, 4^4) are of order 1, not of order V = 256: no staggered pattern of the plaquette. The structure of the new state is unknown.
+
+**7. The large-beta state is a flux crystal** (stage 25, `HE_RAMP`, `HE_STRUCT`, `scripts/heff_ground.py`, `scripts/heff_phase.py`). Annealed on 4^4, six runs end in the same state: every plaquette in the order-5 class (trace 1.618), a = 2.764, x = 8.98; same a and x from kappa = .8 to 5 at large beta. Ordered, first-order boundary with the disordered phase.
+Disordered -> crystal, 6^4, F_crystal = 3 ln|H| + b1 a - b2 x: beta = 4.40, 4.67, 4.96, 5.31 at kappa = .8, 1.01, 1.24, 1.54. Crystal/frozen from equal energies: beta = 2.77 (kappa - .593).
+Low-kappa scaling (12^4, stage24): at kappa = 1 and 1.25 chi(2,2) and chi(2,3) give different b_eq (5.92 against 6.5 at kappa 1.25, beta 5.25), chi(2,3) even turns negative at kappa = 1: no SU(3) scaling there.
