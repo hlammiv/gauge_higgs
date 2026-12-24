@@ -18,7 +18,7 @@ def run(c, it, start, therm, meas):
 c = c0.copy(); good = c.copy(); start = lambda r: "hot"; eps = .04; margin = 0.; Gd = 0.; Hb = 0; gb = 0; g3b = 0; wb = 0; step = True
 for it in range(nit):
     X = run(c, it, start, 200 if it == 0 else 50, 200); pl = np.array([x[-10:, 0].mean() for x in X]); pf = np.array([x[:10, 0].mean() for x in X]); A = np.concatenate(X); m = A.mean(0)
-    frozen = pl.max() > np.median(pf)+.06 or pl.max() > np.median(pl)+.06
+    frozen = pl.max() > np.median(pf)+.06 or pl.max() > np.median(pl)+.06 or ("LO_BOTH" in os.environ and chi22(m[20:]) < .28)
     J = np.array([[f(np.concatenate(X[:i]+X[i+1:])[:, 20:].mean(0)) for f in (chi22, chi23)] for i in range(nr)]); e = ((nr-1)*((J-J.mean(0))**2).mean(0))**.5
     print("IT %d plaq %.4f (max %.4f) chi22 %.4f(%.4f) chi23 %.4f(%.4f) dist %+.3f eps %.3f %s C %s" % (it, m[0], pl.max(), chi22(m[20:]), e[0], chi23(m[20:]), e[1], Gd, eps, "FROZEN" if frozen else "", ",".join("%.4f" % x for x in c)), flush=True)
     if frozen:
@@ -27,7 +27,7 @@ for it in range(nit):
     else:
         for r in range(nr): os.replace(f"{D}/new{r}.cfg", f"{D}/r{r}.cfg")
         start = lambda r: f"{D}/r{r}.cfg"; good = c.copy(); Gg = Gd
-        if not MARGIN and chi22(m[20:]) < goal: print("GOAL"); break
+        if not MARGIN and "LO_BOTH" not in os.environ and chi22(m[20:]) < goal: print("GOAL"); break
         Z = np.concatenate([x-x.mean(0) for x in X]); N = V*nk; n = len(Z); O = Z[:, :20]*N; w = Z[:, 20:]/m[20:]; dl = w.T @ O/n; gr = -(dl[4]+dl[0]-dl[1]-dl[3]); gr3 = -(dl[5]+dl[1]-dl[2]-dl[4]); H = O.T @ O/n/V; g3b = .7*g3b+.3*gr3
         Hb = .7*Hb+.3*H; gb = .7*gb+.3*gr; wb = .7*wb+.3; eps = min(eps*1.1, .08)
     H = (Hb/wb)[np.ix_(on, on)]; gr = (gb/wb)[on]; a = (nk*(m[:20]-froz))[on]; s = np.sqrt(np.diag(H)); K = H/np.outer(s, s); K += .03*np.eye(len(K)); K = K*np.outer(s, s); hg = np.linalg.solve(K, gr); ha = np.linalg.solve(K, a)
@@ -37,7 +37,7 @@ for it in range(nit):
             if frozen: XD = XG.copy()
             else: XG = XD.copy()
             AX = (nk*(m[:20]-XO))[:, on]; iw = int(np.argmin(XD)); a = AX[iw]; print("   closest competitor %d at %.2f" % (iw, XD[iw]))
-        A = np.array([gr, (g3b/wb)[on], a]); r = np.array([.35*(goal-chi22(m[20:])), .35*(float(os.environ.get("LO_G23", .32))-chi23(m[20:])), float(os.environ["LO_BOTH"])]); X = "LO_X" in os.environ; D = XD.min() if X else float(os.environ.get("LO_D0", 99))+Gd; hold = D < 1; r[2] = 0 if X and D > float(os.environ.get("LO_DMAX", 3)) else r[2]; r = r*np.array([0, 0, 1]) if hold else r; q = float(os.environ.get("LO_STEP", .15))*min(1, eps/.04)
+        A = np.array([gr, (g3b/wb)[on], a]); r = np.array([.5*(goal-chi22(m[20:])), .5*(float(os.environ.get("LO_G23", .32))-chi23(m[20:])), float(os.environ["LO_BOTH"])]); X = "LO_X" in os.environ; DX = XD.min() if X else float(os.environ.get("LO_D0", 99))+Gd; hold = DX < 1 and not X; r[2] = 0 if X and DX > float(os.environ.get("LO_DMAX", 3)) else r[2]; r = r*np.array([0, 0, 1]) if hold else r; q = float(os.environ.get("LO_STEP", .15))*min(1, eps/.04)
         s3 = chi23(m[20:]); sg = 1/max(1, (e[1]/.03)**2) if np.isfinite(s3) and np.isfinite(e[1]) else 0          # chi23 only counts when it is measured well
         W = [0, 2] if sg < .05 else [0, 1, 2]; A = A[W]; r = r[W]; r = r*np.array([1, sg, 1])[W]; Ki = np.linalg.solve(K, A.T); d = Ki @ np.linalg.solve(A @ Ki+1e-9*np.eye(len(W)), r); d *= min(1, q/np.sqrt(d @ K @ d), .3/np.abs(d).max())
         c[on] += d; Gd += a @ d; step = True
