@@ -20,3 +20,17 @@ Reflection positivity of the tuned couplings has not been checked.
 Same terms (loops up to six links), 8^4, hot starts, b from chi(2,2). Matching the full theory's short loops: Sigma(72x3) reaches 5.40 at 1.01 x the kappa 3.5 couplings (1.02 freezes); Sigma(216x3) 5.40 (kappa 4 targets). An early version of `looptune` used 20 sweeps for a 20x20 covariance; fixed (running average).
 `scripts/loop_opt.py` lowers chi(2,2) directly at fixed estimated free-energy distance to the frozen state. Sigma(360x3), chi(2,2) by step: .763 .717 .655 .603 .524 .418 .319 (full theory .37).
 Longer runs: step 6 freezes on 8^4 in all three copies; step 5 steady so far. Cold starts stay frozen at every coupling tested: equilibrium of the unfrozen phase not established. Limits set by the user: no auxiliary variables, no loops beyond six links.
+
+## Sigma(360x3): scaling action with the unfrozen phase preferred over the frozen one
+- Step 5.5 of the direct tuning: b = 5.74, 5.73 (2x2), 5.72, 5.72 (2x3), 8^4, 3000 sweeps, but metastable: free energy (`scripts/loop_fe.py`, 4^4) favours the frozen state by 1.8 per site, and on a lattice started half frozen (6^4) the frozen half takes over.
+- `LO_MARGIN=1` in `loop_opt.py`: raises the free-energy distance at chi22 -> .37. Mostly penalties on loops equal to 1 (delta terms). Log `stage29/opt_mA.log`.
+- Iteration 15 of that run, all couplings times s; b from 8^4 hot starts; last column: 6^4 lattice started half frozen
+
+| s | b from 2x2 | b from 2x3 | half-frozen start |
+|---|---|---|---|
+| .90 | 5.617(3) | 5.621(4) | melts |
+| .93 | 5.667(2) | 5.675(3) | melts |
+| .96 | 5.698(3) | 5.703(5) | melts, same plaquette as hot start |
+| 1.00 | 5.741(6) | 5.747(11) | not run (iteration 6 at 1.00: stuck) |
+
+Open: other ordered states (crystals; delta penalties could favour them), window in b, 12^4, reflection positivity with these penalties, milder penalties.
