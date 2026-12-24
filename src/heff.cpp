@@ -63,14 +63,21 @@ inline float fexp(float x) { x = std::max(x, -87.f); const float t = std::floor(
   const float p = 1.f + r*(1.f + r*(.5f + r*(.166666671f + r*(.0416664853f + r*(.00833336077f + r*.00139304355f)))));
   return p*std::bit_cast<float>((std::int32_t(t) + 127) << 23); }
 
+template <int N> int n_order(const Tables<N>& G) { return G.n; }
 template <int N> int simulate(const char* name, const std::vector<Cmat<N>>& gens, int order, double C2, char** v) {
   using Vec = std::array<double, 8>;
   const Tables<N> G(gens, order); constexpr int dG = N*N-1; const int L = atoi(v[2]), th = atoi(v[6]), ms = atoi(v[7]); const double kap = atof(v[3]), beta = atof(v[4]); Xo R(strtoull(v[8], 0, 10));
   if (L < 3) { std::fprintf(stderr, "L >= 3 needed (each link once per plaquette neighbourhood)\n"); return 1; }
   const double c0 = (N*N-1.)/(2*N)*dG/C2, g0 = dG/(4*C2), eps = 1/kap; const char *e1 = std::getenv("HE_B1"), *e2 = std::getenv("HE_B2");
-  const double b1 = e1 ? atof(e1) : beta*(1-c0*eps), b2 = e2 ? atof(e2) : beta*beta*g0*eps; const bool met = std::getenv("HE_METRO");
+  double b1 = e1 ? atof(e1) : beta*(1-c0*eps), b2 = e2 ? atof(e2) : beta*beta*g0*eps; const double B1 = b1, B2 = b2; const bool met = std::getenv("HE_METRO");
   Lattice<4> lat({L, L, L, L}); const std::int64_t V = lat.vol; std::vector<Id> U(4*V, 0); std::vector<Vec> F(4*V);
-  if (!strcmp(v[5], "hot")) for (auto& u : U) u = G.rnd(R); else if (strcmp(v[5], "cold")) { std::fprintf(stderr, "start: hot or cold\n"); return 1; }
+  // start: hot | cold | <saved file> | half:<A>:<B> with A, B each hot, cold or a file: A for x0 < L/2, B for the rest. A saved lattice whose size divides L is repeated periodically. HE_SAVE=<file> writes the last configuration.
+  auto fill = [&](const std::string& w, int lo, int hi) { std::vector<Id> c; int l = 0;
+    if (w != "hot" && w != "cold") { FILE* f = std::fopen(w.c_str(), "rb"); int hd[2]{}; if (!f || std::fread(hd, sizeof(int), 2, f) != 2 || hd[1] != n_order(G) || hd[0] < 1 || L % hd[0]) { std::fprintf(stderr, "cannot use start %s\n", w.c_str()); if (f) std::fclose(f); return false; }
+      l = hd[0]; c.resize(4ll*l*l*l*l); const bool ok = std::fread(c.data(), sizeof(Id), c.size(), f) == c.size(); std::fclose(f); if (!ok) { std::fprintf(stderr, "short file %s\n", w.c_str()); return false; } }
+    std::array<int, 4> x; for (std::int64_t s = 0; s < V; ++s) { lat.coords(s, x); if (x[0] < lo || x[0] >= hi) continue; std::int64_t y = 0; if (l) for (int i = 3; i >= 0; --i) y = y*l + x[i] % l;
+      for (int m = 0; m < 4; ++m) U[4*s+m] = l ? c[4*y+m] : w == "hot" ? G.rnd(R) : Id(0); } return true; };
+  { const std::string w = v[5]; if (w.rfind("half:", 0) == 0) { const auto k = w.find(':', 5); if (k == std::string::npos || !fill(w.substr(5, k-5), 0, L/2) || !fill(w.substr(k+1), L/2, L)) return 1; } else if (!fill(w, 0, L)) return 1; }
   auto fw = [&](std::int64_t s, int m) { return lat.neighbor_fwd(s, m); };
   // plaquette (s; m, n): P = a b c^-1 d^-1, a = U_m(s), b = U_n(s+m), c = U_m(s+n), d = U_n(s). Force of a: s(P); b: s(a^-1 P a); c: -s(d^-1 P d); d: -s(P)
   struct Pl { std::int64_t l[4]; };
@@ -128,10 +135,22 @@ template <int N> int simulate(const char* name, const std::vector<Cmat<N>>& gens
       for (int f = 0; f < 2; ++f) { double z = 0; for (double y : h[f]) z += y; const double var = q[f]/V - z*z/V/V; for (int k = 0; k < 16; ++k) { double a = 0; for (int b = 0; b < 16; ++b) a += std::popcount(unsigned(b & k)) & 1 ? -h[f][b] : h[f][b]; if (!k) a = 0; a = a*a/V/std::max(var, 1e-12); pm[f][k] += a/6; mx[f][k] = std::max(mx[f][k], a); } } }
     for (int f = 0; f < 2; ++f) for (int k = 0; k < 16; ++k) { sf[f][0][k] += pm[f][k]; sf[f][1][k] += mx[f][k]; } ++nsf; };
   const int nts = std::getenv("HE_TS") ? atoi(std::getenv("HE_TS")) : 0; double a2 = 0, x2 = 0, ta = 0, tx = 0;   // HE_TS=n: history, means of a and x over n sweeps
-  const auto t0 = std::chrono::steady_clock::now(); for (int t = 0; t < th; ++t) { sweep(); if (t % 50 == 49) refresh(); } na = nt = 0;
+  // HE_RAMP=<f0>:<f1>: cooling. Both couplings times a factor that goes geometrically from f0 to f1 during the therm sweeps; the measurement runs at f1.
+  double f0 = 1, f1 = 1; if (const char* r = std::getenv("HE_RAMP")) if (std::sscanf(r, "%lf:%lf", &f0, &f1) != 2 || f0 <= 0 || f1 <= 0) { std::fprintf(stderr, "HE_RAMP=f0:f1\n"); return 1; }
+  const auto t0 = std::chrono::steady_clock::now(); for (int t = 0; t < th; ++t) { const double f = f0*std::pow(f1/f0, (t+1.)/th); b1 = B1*f; b2 = B2*f; sweep(); if (t % 50 == 49) refresh(); } na = nt = 0; b1 = B1*f1; b2 = B2*f1;
   Stats sa, sx, sb, se, sp;
   for (int t = 0; t < ms; ++t) { sweep(); if (t % 50 == 49) refresh(); const double a = A/V, x = X/V; sa.add(a); sx.add(x); a2 += a*a; x2 += x*x; if (ns && t % ns == 0) stag(); if (nts) { ta += a/nts; tx += x/nts; if (t % nts == nts-1) { std::printf("TS %d %.4f %.4f\n", t+1, ta, tx); ta = tx = 0; } } sb.add((1-c0*eps)*a - 2*beta*g0*eps*x); se.add(-beta*c0*a - beta*beta*g0*x); if (t % 5 == 0) sp.add(poly()); if (nl && t % nl == 0) loops(int(10L*t/ms)); }
   const double sec = std::chrono::duration<double>(std::chrono::steady_clock::now()-t0).count();
+  if (std::getenv("HE_STRUCT")) {                                 // last configuration: mean 1 - Re Tr P/N per plane, histogram of Tr P, plane energy per time slice in each direction, |F|^2 per link direction
+    std::vector<std::pair<Complex, long>> hg; double pl[6]{}, fd[4]{}; std::vector<double> sl(4*L); std::array<int, 4> x; int ip = 0;
+    for (int m = 0; m < 4; ++m) for (int n = m+1; n < 4; ++n, ++ip) for (std::int64_t s = 0; s < V; ++s) { const Pl p = links(s, m, n); Id g[4]; for (int i = 0; i < 4; ++i) g[i] = U[p.l[i]]; const Complex c = G.trc[prod(g)]; const double e = 1 - c.real()/N; pl[ip] += e/V;
+      lat.coords(s, x); for (int d = 0; d < 4; ++d) sl[d*L+x[d]] += e*L/(6.*V); auto it = std::find_if(hg.begin(), hg.end(), [&](auto& q) { return std::norm(q.first-c) < 1e-8; }); if (it == hg.end()) hg.push_back({c, 1}); else ++it->second; }
+    for (std::int64_t s = 0; s < V; ++s) for (int m = 0; m < 4; ++m) for (int k = 0; k < dG; ++k) fd[m] += F[4*s+m][k]*F[4*s+m][k]/V;
+    std::printf("PLANES"); for (double e : pl) std::printf(" %.3f", e); std::printf("\nFORCE2"); for (double e : fd) std::printf(" %.3f", e); std::printf("\n");
+    for (int d = 0; d < 4; ++d) { std::printf("SLICES %d", d); for (int t = 0; t < L; ++t) std::printf(" %.3f", sl[d*L+t]); std::printf("\n"); }
+    std::sort(hg.begin(), hg.end(), [](auto& a, auto& b) { return a.second > b.second; }); std::printf("TRACES"); for (auto& q : hg) std::printf(" (%.3f%+.3fi):%.3f", q.first.real(), q.first.imag(), q.second/(6.*V)); std::printf("\n"); }
+  if (const char* sv = std::getenv("HE_SAVE")) { std::vector<Id> c(4*V); std::array<int, 4> x; for (std::int64_t s = 0; s < V; ++s) { lat.coords(s, x); std::int64_t y = 0; for (int i = 3; i >= 0; --i) y = y*L + x[i]; for (int m = 0; m < 4; ++m) c[4*y+m] = U[4*s+m]; }
+    const int hd[2] = {L, G.n}; FILE* f = std::fopen(sv, "wb"); if (!f || std::fwrite(hd, sizeof(int), 2, f) != 2 || std::fwrite(c.data(), sizeof(Id), c.size(), f) != c.size() || std::fclose(f)) { std::fprintf(stderr, "could not write %s\n", sv); return 1; } }
   std::printf("# heff group=%s L=%d kappa=%g beta=%.8g start=%s therm=%d meas=%d seed=%s b1=%.10g b2=%.10g update=%s\n", name, L, kap, beta, v[5], th, ms, v[8], b1, b2, met ? "metropolis" : "heatbath");
   std::printf("# a err tau | x err | dSdbeta err | dSdeps err | poly err | acceptance drift ms/sweep\n");
   std::printf("%.6f %.6f %.1f  %.6f %.6f  %.6f %.6f  %.6f %.6f  %.5f %.5f  %.3f %.1e %.2f\n", sa.mean(), sa.tau_error(), sa.tau_int(), sx.mean(), sx.tau_error(), sb.mean(), sb.tau_error(), se.mean(), se.tau_error(), sp.mean(), sp.tau_error(), double(na)/nt, drift, 1e3*sec/(th+ms));
