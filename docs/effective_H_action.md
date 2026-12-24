@@ -27,3 +27,19 @@ Short checks passed: kappa = inf reproduces a and x of the separate Python code 
 Speed, one core at nice 19 on a busy desktop: about 1.3 ms/sweep on 4^4 for 2T/2I at physical couplings or less, 7-10 ms for Sigma(360x3).
 **Plan for beta_c:** do NOT integrate in beta to a large beta0: the staple^2 coupling grows as beta^2 and ends up beating the Wilson term. Start from the pure group at fixed beta, where the free energies are known, and integrate dS/d(1/kappa) in 1/kappa.
 Not done: beta_c(kappa) with S_eff, finite-size checks, corrected Wilson loops.
+
+## First look at the freezing line of S_eff (2026-12-23, exploratory: 4^4, one seed, coarse grid, no error bars)
+`scripts/heff_look.py`, outputs stage22/look_*.txt. Free-energy difference linked through grid points where both phases survive.
+
+| kappa | 2T: S_eff | 2T: full model | Sigma(360x3): S_eff | full model |
+|---|---|---|---|---|
+| 20 | 2.202 | 2.201 | 4.222 | 4.231 |
+| 12 | 2.237 | 2.236 | 4.355 | 4.388 |
+| 8 | 2.283 | 2.284 | 4.542 | 4.669 |
+| 6 | 2.333 | 2.339 | 4.757 | 5.157 |
+| 5 | 2.377 | 2.396 | 4.957 | 5.769 |
+| 4 | 2.450 | 2.481 | 5.337 | 7.196 |
+| 3.5 | | | 5.811 | 8.536 |
+
+Full-model values between measured kappa (2T: 5) are interpolated in 1/kappa. S_eff is good to 1.3 % for 2T down to kappa = 4; for Sigma(360x3) it is 3 % low at kappa = 8, 14 % at 5, 26 % at 4.
+Whether there is scaling just below the line was NOT tested: that needs Creutz ratios. The plaquette of h is not the plaquette of U and cannot be used for it.
