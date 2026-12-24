@@ -1,0 +1,12 @@
+v_S108_L8_k3_b5.7_full|1|OC_FULL=1 OC_LOOPS=4 build/oneclu2 S108 8 3 0.79225 5.7 hot 80 200 31
+v_S108_L8_k3_b5.7_one|1|OC_LOOPS=4 build/oneclu2 S108 8 3 0.79225 5.7 hot 80 200 31
+v_S108_L8_k4_b4.7_full|1|OC_FULL=1 OC_LOOPS=4 build/oneclu2 S108 8 4 0.83018 4.7 hot 80 200 31
+v_S108_L8_k4_b4.7_one|1|OC_LOOPS=4 build/oneclu2 S108 8 4 0.83018 4.7 hot 80 200 31
+v_S216_L8_k3.5_b5.6_full|1|OC_FULL=1 OC_LOOPS=4 build/oneclu2 S216 8 3.5 0.82722 5.6 hot 80 200 31
+v_S216_L8_k3.5_b5.6_one|1|OC_LOOPS=4 build/oneclu2 S216 8 3.5 0.82722 5.6 hot 80 200 31
+v_S648_L8_k4_b5.7_full|1|OC_FULL=1 OC_LOOPS=4 build/oneclu2 S648 8 4 0.88843 5.7 hot 80 200 31
+v_S648_L8_k4_b5.7_one|1|OC_LOOPS=4 build/oneclu2 S648 8 4 0.88843 5.7 hot 80 200 31
+v_S1080_L8_k5_b5.5_full|1|OC_FULL=1 OC_LOOPS=4 build/oneclu2 S1080 8 5 0.92207 5.5 hot 80 200 31
+v_S1080_L8_k5_b5.5_one|1|OC_LOOPS=4 build/oneclu2 S1080 8 5 0.92207 5.5 hot 80 200 31
+v_S1080_L8_k8_b4.6_full|1|OC_FULL=1 OC_LOOPS=4 build/oneclu2 S1080 8 8 0.97102 4.6 hot 80 200 31
+v_S1080_L8_k8_b4.6_one|1|OC_LOOPS=4 build/oneclu2 S1080 8 8 0.97102 4.6 hot 80 200 31
