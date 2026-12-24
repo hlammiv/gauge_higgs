@@ -43,3 +43,18 @@ Not done: beta_c(kappa) with S_eff, finite-size checks, corrected Wilson loops.
 
 Full-model values between measured kappa (2T: 5) are interpolated in 1/kappa. S_eff is good to 1.3 % for 2T down to kappa = 4; for Sigma(360x3) it is 3 % low at kappa = 8, 14 % at 5, 26 % at 4.
 Whether there is scaling just below the line was NOT tested: that needs Creutz ratios. The plaquette of h is not the plaquette of U and cannot be used for it.
+
+## S_eff for Sigma(360x3) has a scaling regime of its own (2026-12-23, exploratory: 8^4, one seed, 300 sweeps, hot starts)
+Two questions must be kept apart: does S_eff describe the Higgs theory at the same kappa (not below kappa ~ 8, table above), and does S_eff itself reach SU(3) scaling (yes, it seems).
+Its single-plaquette part contains - (b2/9) Re Tr U^2 in the exponent, the same sign as the negative second coupling used to make Sigma(1080) scale in arXiv:1906.11213 (recalled, not re-read). Creutz ratios of the h links against plain SU(3) on 12^4 (`scripts/heff_loops.py`, stage22/look_loops_S1080.txt):
+
+| kappa | beta | freezing line of S_eff (4^4, rough) | b_eq from chi(2,2) | from chi(2,3) |
+|---|---|---|---|---|
+| 5 | 4.85 | 4.96 | 4.92(2) | 4.93(7) |
+| 4 | 5.3 | 5.34 | 5.39(1) | 5.37(2) |
+| 3.5 | 5.75 | 5.81 | 5.95(2) | 5.95(2) |
+| 3 | 5.8 | above 6.4 | 6.06(1) | 6.03(2) |
+| 3 | 6.2 | above 6.4 | 6.46(2) | 6.39(2) |
+
+Scaling (b_eq 5.7-6.0) is reached near kappa = 3.5. **This corrects the statement that beta itself must exceed 5.7: b_eq is larger than beta.**
+Open: finite volume (8^4 against 12^4; plain SU(3) deconfines at N_t = 8 near 6.06), the freezing line on larger lattices, larger loops, a physical ratio.
