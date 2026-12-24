@@ -1,5 +1,6 @@
 // Exact effective action of a fixed configuration h of discrete links (SU(3) groups): U_l = h_l M_l, M_l in the cell of h = 1 (nearest element), weight exp(2 kappa W(M_l)).
 //   F(beta) = -ln < exp(-beta S) >/V = int_0^beta <S>_b db /V, S = sum_p (1 - Re Tr U_p/3); <S>_b by Monte Carlo over M at Gauss-Legendre nodes. Compared with the leading order in 1/kappa.
+// CF_MF=<tau>: mean-field version instead: every link fluctuates in the field of the MEAN matrices <M> of its neighbours (self-consistent, running average over tau sweeps); dF_MF/dbeta = S of the means (stationarity), so the same quadrature gives F_MF >= F.
 //   cell_free <group> <L> <config file | cold | hot> <kappa> <beta> <sweeps per node> <seed> [nodes=6]
 #define main heff_main
 #include "heff.cpp"
@@ -25,10 +26,11 @@ int main(int c, char** v) {
       add(A, U[4*sm+n]*dag(U[4*s+n]*U[4*sn+m])); add(A, dag(U[4*d+m]*U[4*dm+n])*U[4*d+n]); } return A; };
   auto act = [&] { double t = 0; for (std::int64_t s = 0; s < V; ++s) for (int m = 0; m < 4; ++m) t += retr(U[4*s+m], staple(s, m)); return 6 - t/(12.*V); };
   std::vector<double> xg(nn), wg(nn); for (int i = 0; i < nn; ++i) { double z = std::cos(M_PI*(i+.75)/(nn+.5)), p1, dp; for (int it = 0; it < 50; ++it) { double p0 = 1; p1 = z; for (int k = 2; k <= nn; ++k) { const double p2 = ((2*k-1)*z*p1-(k-1)*p0)/k; p0 = p1; p1 = p2; } dp = nn*(z*p1-p0)/(z*z-1); z -= p1/dp; } xg[i] = (1-z)/2; wg[i] = 1/((1-z*z)*dp*dp); }
+  const double tau = std::getenv("CF_MF") ? atof(std::getenv("CF_MF")) : 0; std::vector<M3> mb(4*V, one());
   double wd = 1.2/std::sqrt(kap*C2/4), Fx = 0, er = 0; std::printf("# %s L=%d %s kappa=%g beta=%g a=%.5f x=%.5f nodes(<S>):", v[1], L, v[3], kap, beta, a, x);
   for (int q = 0; q < nn; ++q) { const double b = beta*xg[q]; Stats S; long na = 0, nt = 0;
     for (int t = -sw/5; t < sw; ++t) { for (std::int64_t s = 0; s < V; ++s) for (int m = 0; m < 4; ++m) { const std::int64_t l = 4*s+m; const M3 A = staple(s, m)*hm[l]; double f = b/3*retr(M[l], A);   // Re Tr(h M A) = Re Tr(M (A h))
-          for (int k = 0; k < 3; ++k) { const M3 y = reunit(small(R, wd)*M[l]); const double e1 = O.hop(y), f1 = b/3*retr(y, A), d = 2*kap*(e1-e[l])+f1-f; ++nt; if ((d >= 0 || R() < std::exp(d)) && cell(y)) { M[l] = y; e[l] = e1; f = f1; ++na; } } U[l] = hm[l]*M[l]; }
+          for (int k = 0; k < 3; ++k) { const M3 y = reunit(small(R, wd)*M[l]); const double e1 = O.hop(y), f1 = b/3*retr(y, A), d = 2*kap*(e1-e[l])+f1-f; ++nt; if ((d >= 0 || R() < std::exp(d)) && cell(y)) { M[l] = y; e[l] = e1; f = f1; ++na; } } if (tau > 0) { const double q1 = 1/std::min(tau, 2.+t+sw/5); for (int k = 0; k < 9; ++k) { mb[l].r[k] += q1*(M[l].r[k]-mb[l].r[k]); mb[l].i[k] += q1*(M[l].i[k]-mb[l].i[k]); } } U[l] = hm[l]*(tau > 0 ? mb[l] : M[l]); }
       if (t < 0) { if (t % 10 == 0) { wd *= na > .5*nt ? 1.1 : .9; wd = std::min(wd, 2.); na = nt = 0; } } else S.add(act()); }
     Fx += beta*wg[q]*S.mean(); er += std::pow(beta*wg[q]*S.tau_error(), 2); std::printf(" %.4f", S.mean()); }
   const double LO = beta*(6*c0/kap + (1-c0/kap)*a) - beta*beta*g0/kap*x; std::printf("\nF %s %g %g a %.5f x %.5f exact %.5f %.5f LO %.5f diff*kappa^2 %.4f\n", v[3], kap, beta, a, x, Fx, std::sqrt(er), LO, (Fx-LO)*kap*kap); }

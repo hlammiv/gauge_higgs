@@ -27,3 +27,14 @@ From -log < exp(-S) > over the link fluctuations w (S_n = part of S of order w^n
 ## Plan
 1. Before coding an update: at fixed h configurations (frozen, disordered, crystal) compute the exact free energy of the w integral by Monte Carlo and compare order by order. Shows at which kappa the next order is enough.
 2. Then the action, its update, and the phase diagrams.
+
+## Fixed links: exact against LO and mean-field links (`src/cell_free.cpp`, `scripts/cell_orders.py`, `scripts/cell_mf.py`; 4^4, one or two disordered h per group)
+Error of LO in the gap F(disordered) - F(frozen) grows much faster than 1/kappa^2 below kappa 12 (Sigma(72x3), beta 4: about kappa^-4). Links leave the parabolic region: (1 - r^4)/(c0/kappa) is 1.6-2.4 at kappa 4. A low fixed order in 1/kappa is not expected to work at kappa 3-5. The 1/kappa^2 terms themselves were not derived.
+Mean-field links (each link exact in the self-consistent average field of its neighbours; CF_MF), beta 5.7: +6.6 % / +5.3 % / +2.4 % / +2.0 % at kappa 3 for Sigma(36, 72, 216, 360 x3), LO -28 / +14 / +12 / +22 %. LO is better at Sigma(36x3), kappa 5 (-1.3 against +3.2 %).
+
+## Constraint: the action must lead to a usable Hamiltonian (user, 2026-12-24)
+- Single-plaquette terms (any class function of h_p with positive character coefficients on temporal plaquettes): standard transfer matrix.
+- staple^2 term, already at LO: for a SPATIAL link it multiplies the plaquettes before and after it in time, so it couples three time slices. No simple positive transfer matrix, as for improved actions with 2-step loops. Temporal links and purely spatial products are harmless (the latter diagonal in the group basis).
+- Mean-field links: couple all links weakly, in time too. Good as a benchmark and to compute couplings, not as the final action.
+- The full Higgs theory has nearest-neighbour coupling in time.
+Order of attempts: (A) single-plaquette class function with couplings computed from the exact link fluctuations; (B) plus spatial products of two plaquettes sharing a link; (C) effective Hamiltonian directly: Kogut-Susskind + Higgs projected on the discrete states (Hermitian, local order by order).
