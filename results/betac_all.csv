@@ -1,0 +1,248 @@
+group,kappa,lattice,beta_c,error,method,source
+2T,1.5,6^4,3.946,0.0046,free energy,stage10_low.py
+2T,1.5,8^4,3.944,0.0031,free energy,stage10_low.py
+2T,1.75,6^4,3.5169,0.0036,free energy,stage10_low.py
+2T,1.75,8^4,3.5091,0.0017,free energy,stage10_low.py
+2T,2.0,6^4,3.2268,0.0025,free energy,stage10_low.py
+2T,2.0,8^4,3.2229,0.0012,free energy,stage10_low.py
+2T,2.5,6^4,2.8776,0.0017,free energy,stage10_low.py
+2T,2.5,8^4,2.8734,0.0008,free energy,stage10_low.py
+2T,3.0,12^3x24,2.677,0.029,mixed phase,docs/stage3_blind_result.md
+2T,3.0,6^4,2.6805,0.0012,free energy,stage10_low.py
+2T,3.0,8^3x16,2.639,0.031,mixed phase,docs/stage3_blind_result.md
+2T,3.0,8^4,2.6777,0.0006,free energy,stage10_low.py
+2T,4.0,12^3x24,2.4806,0.0004,mixed phase,docs/stage3_blind_result.md
+2T,4.0,8^3x16,2.481,0.033,mixed phase,docs/stage3_blind_result.md
+2T,6.0,12^3x24,2.339,0.0003,mixed phase,docs/stage3_blind_result.md
+2T,6.0,8^3x16,2.3381,0.0018,mixed phase,docs/stage3_blind_result.md
+2T,8.0,12^3x24,2.2844,0.0003,mixed phase,docs/stage3_blind_result.md
+2T,8.0,6^4,2.28454,0.0004,free energy,global_analyze.py 2T stage10 s10 6
+2T,8.0,8^3x16,2.2829,0.0015,mixed phase,docs/stage3_blind_result.md
+2T,8.0,8^4,2.284,0.00022,free energy,global_analyze.py 2T stage10 s10 6
+2T,10.0,6^4,2.25481,0.00034,free energy,global_analyze.py 2T stage10 s10 6
+2T,10.0,8^4,2.25439,0.00017,free energy,global_analyze.py 2T stage10 s10 6
+2T,12.0,12^3x24,2.2359,0.0002,mixed phase,docs/stage3_blind_result.md
+2T,12.0,6^4,2.23637,0.0003,free energy,global_analyze.py 2T stage10 s10 6
+2T,12.0,8^3x16,2.2361,0.0011,mixed phase,docs/stage3_blind_result.md
+2T,12.0,8^4,2.23584,0.00016,free energy,global_analyze.py 2T stage10 s10 6
+2T,15.0,6^4,2.21803,0.00027,free energy,global_analyze.py 2T stage10 s10 6
+2T,15.0,8^4,2.21827,0.00015,free energy,global_analyze.py 2T stage10 s10 6
+2T,20.0,12^3x24,2.2013,0.0001,mixed phase,docs/stage3_blind_result.md
+2T,20.0,6^4,2.20185,0.00025,free energy,global_analyze.py 2T stage10 s10 6
+2T,20.0,8^3x16,2.2013,0.0009,mixed phase,docs/stage3_blind_result.md
+2T,20.0,8^4,2.20146,0.00013,free energy,global_analyze.py 2T stage10 s10 6
+2T,28.0,6^4,2.18751,0.00023,free energy,global_analyze.py 2T stage10 s10 6
+2T,28.0,8^4,2.18743,0.00013,free energy,global_analyze.py 2T stage10 s10 6
+2T,40.0,12^3x24,2.17743,8e-05,mixed phase,docs/stage3_blind_result.md
+2T,40.0,6^4,2.17713,0.00022,free energy,global_analyze.py 2T stage10 s10 6
+2T,40.0,8^4,2.1774,0.00012,free energy,global_analyze.py 2T stage10 s10 6
+2T,60.0,6^4,2.16951,0.00021,free energy,global_analyze.py 2T stage10 s10 6
+2T,60.0,8^4,2.16987,0.00012,free energy,global_analyze.py 2T stage10 s10 6
+2T,80.0,12^3x24,2.16583,0.00042,mixed phase,docs/stage3_blind_result.md
+2T,80.0,6^4,2.16586,0.0002,free energy,global_analyze.py 2T stage10 s10 6
+2T,80.0,8^4,2.1658,0.00012,free energy,global_analyze.py 2T stage10 s10 6
+2T,120.0,6^4,2.16197,0.00021,free energy,global_analyze.py 2T stage10 s10 6
+2T,120.0,8^4,2.16241,0.00011,free energy,global_analyze.py 2T stage10 s10 6
+2T,160.0,6^4,2.16012,0.00021,free energy,global_analyze.py 2T stage10 s10 6
+2T,160.0,8^4,2.16034,0.00011,free energy,global_analyze.py 2T stage10 s10 6
+2O,1.25,6^4,6.8779,0.0134,free energy,stage16_line.py
+2O,1.25,8^4,6.8535,0.0177,free energy,stage16_line.py
+2O,1.5,6^4,5.7919,0.009,free energy,stage16_line.py
+2O,1.5,8^4,5.7937,0.011,free energy,stage16_line.py
+2O,2.0,6^4,4.7318,0.0042,free energy,stage16_line.py
+2O,2.0,8^4,4.7195,0.0059,free energy,stage16_line.py
+2O,2.5,6^4,4.2238,0.003,free energy,stage16_line.py
+2O,2.5,8^4,4.2164,0.0043,free energy,stage16_line.py
+2O,3.0,6^4,3.942,0.0021,free energy,stage16_line.py
+2O,3.0,8^4,3.9343,0.0034,free energy,stage16_line.py
+2O,4.0,6^4,3.6612,0.0019,free energy,stage16_line.py
+2O,4.0,8^4,3.6579,0.0028,free energy,stage16_line.py
+2O,5.0,6^4,3.5326,0.0015,free energy,stage16_line.py
+2O,5.0,8^4,3.5284,0.0027,free energy,stage16_line.py
+2O,6.0,6^4,3.4562,0.0015,free energy,stage16_line.py
+2O,6.0,8^4,3.4544,0.0023,free energy,stage16_line.py
+2O,8.0,6^4,3.38129,0.00121,free energy,global_analyze.py 2O stage12 s12 8.8
+2O,8.0,8^3x16,3.3756,0.0088,mixed phase,docs/stage16_2O_result.md
+2O,8.0,8^4,3.37592,0.00067,free energy,global_analyze.py 2O stage12 s12 8.8
+2O,10.0,6^4,3.33634,0.00135,free energy,global_analyze.py 2O stage12 s12 8.8
+2O,10.0,8^4,3.33186,0.00061,free energy,global_analyze.py 2O stage12 s12 8.8
+2O,12.0,6^4,3.30895,0.00124,free energy,global_analyze.py 2O stage12 s12 8.8
+2O,12.0,8^4,3.30559,0.00058,free energy,global_analyze.py 2O stage12 s12 8.8
+2O,15.0,6^4,3.28342,0.00107,free energy,global_analyze.py 2O stage12 s12 8.8
+2O,15.0,8^4,3.27974,0.00056,free energy,global_analyze.py 2O stage12 s12 8.8
+2O,20.0,6^4,3.25827,0.00095,free energy,global_analyze.py 2O stage12 s12 8.8
+2O,20.0,8^3x16,3.2542,0.0004,mixed phase,docs/stage16_2O_result.md
+2O,20.0,8^4,3.2552,0.00049,free energy,global_analyze.py 2O stage12 s12 8.8
+2O,28.0,6^4,3.23641,0.00083,free energy,global_analyze.py 2O stage12 s12 8.8
+2O,28.0,8^4,3.23367,0.00048,free energy,global_analyze.py 2O stage12 s12 8.8
+2O,40.0,6^4,3.22235,0.00081,free energy,global_analyze.py 2O stage12 s12 8.8
+2O,40.0,8^3x16,3.2187,0.0006,mixed phase,docs/stage16_2O_result.md
+2O,40.0,8^4,3.21978,0.00043,free energy,global_analyze.py 2O stage12 s12 8.8
+2O,60.0,6^4,3.20979,0.00078,free energy,global_analyze.py 2O stage12 s12 8.8
+2O,60.0,8^4,3.20798,0.0004,free energy,global_analyze.py 2O stage12 s12 8.8
+2O,80.0,6^4,3.20464,0.00083,free energy,global_analyze.py 2O stage12 s12 8.8
+2O,80.0,8^4,3.20268,0.00042,free energy,global_analyze.py 2O stage12 s12 8.8
+2O,120.0,6^4,3.19783,0.00084,free energy,global_analyze.py 2O stage12 s12 8.8
+2O,120.0,8^4,3.19694,0.00042,free energy,global_analyze.py 2O stage12 s12 8.8
+2O,160.0,6^4,3.19657,0.00078,free energy,global_analyze.py 2O stage12 s12 8.8
+2O,160.0,8^4,3.19403,0.00041,free energy,global_analyze.py 2O stage12 s12 8.8
+2I,2.0,12^3x24,8.44892,0.03373,mixed phase,stage6_analyze.py
+2I,2.0,8^3x16,8.57554,0.09327,mixed phase,stage6_analyze.py
+2I,3.0,12^3x24,6.92569,0.00054,mixed phase,stage6_analyze.py
+2I,3.0,8^3x16,6.92635,0.12509,mixed phase,stage6_analyze.py
+2I,4.0,12^3x24,6.43088,0.00116,mixed phase,stage6_analyze.py
+2I,4.0,8^3x16,6.43086,0.0031,mixed phase,stage6_analyze.py
+2I,6.0,12^3x24,6.09713,0.0004,mixed phase,stage6_analyze.py
+2I,6.0,8^3x16,6.09814,0.00131,mixed phase,stage6_analyze.py
+2I,8.0,12^3x24,5.96862,0.00046,mixed phase,stage6_analyze.py
+2I,8.0,8^3x16,5.96865,0.00064,mixed phase,stage6_analyze.py
+2I,12.0,12^3x24,5.85551,0.0005,mixed phase,stage6_analyze.py
+2I,12.0,8^3x16,5.85542,0.00166,mixed phase,stage6_analyze.py
+2I,20.0,12^3x24,5.77315,0.00044,mixed phase,stage6_analyze.py
+2I,20.0,8^3x16,5.77309,0.00117,mixed phase,stage6_analyze.py
+2I,40.0,12^3x24,5.71599,0.0007,mixed phase,stage6_analyze.py
+2I,40.0,8^3x16,5.71505,0.00048,mixed phase,stage6_analyze.py
+2I,80.0,12^3x24,5.68806,0.00032,mixed phase,stage6_analyze.py
+2I,80.0,8^3x16,5.68689,0.0004,mixed phase,stage6_analyze.py
+Sigma(36x3),1.6,8^4,54.086,3.461,"free energy, beta0=100",stage20_analyze.py LL=8
+Sigma(36x3),1.75,8^4,23.072,0.516,"free energy, beta0=100",stage20_analyze.py LL=8
+Sigma(36x3),2.0,6^4,12.8132,0.1136,free energy,stage18_analyze.py LL=6
+Sigma(36x3),2.0,8^4,12.6359,0.083,free energy,stage18_analyze.py LL=8
+Sigma(36x3),2.0,8^4,12.76,0.129,"free energy, beta0=100",stage20_analyze.py LL=8
+Sigma(36x3),2.5,6^4,7.7931,0.0269,free energy,stage18_analyze.py LL=6
+Sigma(36x3),2.5,8^4,7.7934,0.0206,free energy,stage18_analyze.py LL=8
+Sigma(36x3),3.0,6^4,6.0783,0.0126,free energy,stage18_analyze.py LL=6
+Sigma(36x3),3.0,8^4,6.0793,0.009,free energy,stage18_analyze.py LL=8
+Sigma(36x3),3.5,6^4,5.2892,0.0032,free energy,stage18_analyze.py LL=6
+Sigma(36x3),3.5,8^4,5.289,0.0023,free energy,stage18_analyze.py LL=8
+Sigma(36x3),4.0,6^4,4.8164,0.0016,free energy,stage18_analyze.py LL=6
+Sigma(36x3),4.0,8^4,4.8164,0.0009,free energy,stage18_analyze.py LL=8
+Sigma(36x3),5.0,6^4,4.1623,0.0012,free energy,stage18_analyze.py LL=6
+Sigma(36x3),5.0,8^4,4.1623,0.0007,free energy,stage18_analyze.py LL=8
+Sigma(36x3),6.0,6^4,3.7405,0.001,free energy,stage18_analyze.py LL=6
+Sigma(36x3),6.0,8^4,3.7405,0.0006,free energy,stage18_analyze.py LL=8
+Sigma(36x3),8.0,6^4,3.29328,0.00115,free energy,global_analyze.py S108 stage15 S108 6
+Sigma(36x3),8.0,8^4,3.29399,0.00067,free energy,global_analyze.py S108 stage15 S108 6
+Sigma(36x3),10.0,6^4,3.09077,0.00085,free energy,global_analyze.py S108 stage15 S108 6
+Sigma(36x3),10.0,8^4,3.09046,0.00046,free energy,global_analyze.py S108 stage15 S108 6
+Sigma(36x3),12.0,6^4,2.97862,0.0007,free energy,global_analyze.py S108 stage15 S108 6
+Sigma(36x3),12.0,8^4,2.9781,0.00049,free energy,global_analyze.py S108 stage15 S108 6
+Sigma(36x3),15.0,6^4,2.87924,0.00072,free energy,global_analyze.py S108 stage15 S108 6
+Sigma(36x3),15.0,8^4,2.8792,0.00043,free energy,global_analyze.py S108 stage15 S108 6
+Sigma(36x3),20.0,6^4,2.78993,0.00076,free energy,global_analyze.py S108 stage15 S108 6
+Sigma(36x3),20.0,8^4,2.78998,0.00037,free energy,global_analyze.py S108 stage15 S108 6
+Sigma(36x3),28.0,6^4,2.71949,0.00067,free energy,global_analyze.py S108 stage15 S108 6
+Sigma(36x3),28.0,8^4,2.71952,0.00038,free energy,global_analyze.py S108 stage15 S108 6
+Sigma(36x3),40.0,6^4,2.66985,0.00048,free energy,global_analyze.py S108 stage15 S108 6
+Sigma(36x3),40.0,8^4,2.66972,0.00039,free energy,global_analyze.py S108 stage15 S108 6
+Sigma(36x3),60.0,6^4,2.63272,0.00028,free energy,global_analyze.py S108 stage15 S108 6
+Sigma(36x3),60.0,8^4,2.63254,0.0003,free energy,global_analyze.py S108 stage15 S108 6
+Sigma(36x3),80.0,6^4,2.61462,0.00019,free energy,global_analyze.py S108 stage15 S108 6
+Sigma(36x3),80.0,8^4,2.61458,0.00023,free energy,global_analyze.py S108 stage15 S108 6
+Sigma(36x3),120.0,6^4,2.59703,0.00011,free energy,global_analyze.py S108 stage15 S108 6
+Sigma(36x3),120.0,8^4,2.59693,0.00014,free energy,global_analyze.py S108 stage15 S108 6
+Sigma(36x3),160.0,6^4,2.58802,8e-05,free energy,global_analyze.py S108 stage15 S108 6
+Sigma(36x3),160.0,8^4,2.58807,9e-05,free energy,global_analyze.py S108 stage15 S108 6
+Sigma(72x3),1.8,8^4,44.23,1.046,"free energy, beta0=100",stage20_analyze.py LL=8
+Sigma(72x3),2.0,8^4,21.825,0.221,"free energy, beta0=100",stage20_analyze.py LL=8
+Sigma(72x3),2.5,6^4,10.6387,0.0587,free energy,stage18_analyze.py LL=6
+Sigma(72x3),2.5,8^4,10.5636,0.0276,free energy,stage18_analyze.py LL=8
+Sigma(72x3),3.0,6^4,7.5509,0.0252,free energy,stage18_analyze.py LL=6
+Sigma(72x3),3.0,8^4,7.5173,0.0122,free energy,stage18_analyze.py LL=8
+Sigma(72x3),3.5,6^4,6.0802,0.0149,free energy,stage18_analyze.py LL=6
+Sigma(72x3),3.5,8^4,6.0751,0.0068,free energy,stage18_analyze.py LL=8
+Sigma(72x3),4.0,6^4,5.3016,0.002,free energy,stage18_analyze.py LL=6
+Sigma(72x3),4.0,8^4,5.3036,0.0013,free energy,stage18_analyze.py LL=8
+Sigma(72x3),5.0,6^4,4.4763,0.0013,free energy,stage18_analyze.py LL=6
+Sigma(72x3),5.0,8^4,4.478,0.0008,free energy,stage18_analyze.py LL=8
+Sigma(72x3),6.0,6^4,3.9993,0.0012,free energy,stage18_analyze.py LL=6
+Sigma(72x3),6.0,8^4,4.0006,0.0006,free energy,stage18_analyze.py LL=8
+Sigma(72x3),8.0,6^4,3.57105,0.0007,free energy,global_analyze.py S216 stage15 S216 6.5
+Sigma(72x3),8.0,8^4,3.57193,0.0004,free energy,global_analyze.py S216 stage15 S216 6.5
+Sigma(72x3),10.0,6^4,3.40314,0.00056,free energy,global_analyze.py S216 stage15 S216 6.5
+Sigma(72x3),10.0,8^4,3.40373,0.00031,free energy,global_analyze.py S216 stage15 S216 6.5
+Sigma(72x3),12.0,6^4,3.31289,0.0005,free energy,global_analyze.py S216 stage15 S216 6.5
+Sigma(72x3),12.0,8^4,3.31354,0.00028,free energy,global_analyze.py S216 stage15 S216 6.5
+Sigma(72x3),15.0,6^4,3.2329,0.00047,free energy,global_analyze.py S216 stage15 S216 6.5
+Sigma(72x3),15.0,8^4,3.23386,0.00026,free energy,global_analyze.py S216 stage15 S216 6.5
+Sigma(72x3),20.0,6^4,3.16113,0.00043,free energy,global_analyze.py S216 stage15 S216 6.5
+Sigma(72x3),20.0,8^4,3.16181,0.00024,free energy,global_analyze.py S216 stage15 S216 6.5
+Sigma(72x3),28.0,6^4,3.1041,0.00035,free energy,global_analyze.py S216 stage15 S216 6.5
+Sigma(72x3),28.0,8^4,3.10484,0.00019,free energy,global_analyze.py S216 stage15 S216 6.5
+Sigma(72x3),40.0,6^4,3.06405,0.00025,free energy,global_analyze.py S216 stage15 S216 6.5
+Sigma(72x3),40.0,8^4,3.0646,0.00014,free energy,global_analyze.py S216 stage15 S216 6.5
+Sigma(72x3),60.0,6^4,3.03436,0.00016,free energy,global_analyze.py S216 stage15 S216 6.5
+Sigma(72x3),60.0,8^4,3.03456,9e-05,free energy,global_analyze.py S216 stage15 S216 6.5
+Sigma(72x3),80.0,6^4,3.01988,0.00011,free energy,global_analyze.py S216 stage15 S216 6.5
+Sigma(72x3),80.0,8^4,3.02,6e-05,free energy,global_analyze.py S216 stage15 S216 6.5
+Sigma(72x3),120.0,6^4,3.00562,9e-05,free energy,global_analyze.py S216 stage15 S216 6.5
+Sigma(72x3),120.0,8^4,3.00566,5e-05,free energy,global_analyze.py S216 stage15 S216 6.5
+Sigma(72x3),160.0,6^4,2.99861,7e-05,free energy,global_analyze.py S216 stage15 S216 6.5
+Sigma(72x3),160.0,8^4,2.99859,4e-05,free energy,global_analyze.py S216 stage15 S216 6.5
+Sigma(216x3),1.8,8^4,43.92,0.746,"free energy, beta0=100",stage20_analyze.py LL=8
+Sigma(216x3),2.0,8^4,24.165,0.18,"free energy, beta0=100",stage20_analyze.py LL=8
+Sigma(216x3),2.5,6^4,12.4396,0.1172,free energy,stage18_analyze.py LL=6
+Sigma(216x3),2.5,8^4,12.4526,0.0386,free energy,stage18_analyze.py LL=8
+Sigma(216x3),3.0,6^4,8.9444,0.0565,free energy,stage18_analyze.py LL=6
+Sigma(216x3),3.0,8^4,8.9613,0.0164,free energy,stage18_analyze.py LL=8
+Sigma(216x3),3.5,6^4,7.2373,0.0355,free energy,stage18_analyze.py LL=6
+Sigma(216x3),3.5,8^4,7.2468,0.0104,free energy,stage18_analyze.py LL=8
+Sigma(216x3),4.0,6^4,6.2563,0.004,free energy,stage18_analyze.py LL=6
+Sigma(216x3),4.0,8^4,6.2575,0.0025,free energy,stage18_analyze.py LL=8
+Sigma(216x3),5.0,6^4,5.2385,0.0018,free energy,stage18_analyze.py LL=6
+Sigma(216x3),5.0,8^4,5.238,0.001,free energy,stage18_analyze.py LL=8
+Sigma(216x3),6.0,6^4,4.7681,0.0018,free energy,stage18_analyze.py LL=6
+Sigma(216x3),6.0,8^4,4.7672,0.001,free energy,stage18_analyze.py LL=8
+Sigma(216x3),8.0,6^4,4.33107,0.00069,free energy,global_analyze.py S648 stage15 S648 8
+Sigma(216x3),8.0,8^4,4.33126,0.00048,free energy,global_analyze.py S648 stage15 S648 8
+Sigma(216x3),10.0,6^4,4.14885,0.00056,free energy,global_analyze.py S648 stage15 S648 8
+Sigma(216x3),10.0,8^4,4.14877,0.00038,free energy,global_analyze.py S648 stage15 S648 8
+Sigma(216x3),12.0,6^4,4.05056,0.00051,free energy,global_analyze.py S648 stage15 S648 8
+Sigma(216x3),12.0,8^4,4.05034,0.00034,free energy,global_analyze.py S648 stage15 S648 8
+Sigma(216x3),15.0,6^4,3.96445,0.00046,free energy,global_analyze.py S648 stage15 S648 8
+Sigma(216x3),15.0,8^4,3.96417,0.00032,free energy,global_analyze.py S648 stage15 S648 8
+Sigma(216x3),20.0,6^4,3.88717,0.00037,free energy,global_analyze.py S648 stage15 S648 8
+Sigma(216x3),20.0,8^4,3.88667,0.00028,free energy,global_analyze.py S648 stage15 S648 8
+Sigma(216x3),28.0,6^4,3.82591,0.00026,free energy,global_analyze.py S648 stage15 S648 8
+Sigma(216x3),28.0,8^4,3.82558,0.00021,free energy,global_analyze.py S648 stage15 S648 8
+Sigma(216x3),40.0,6^4,3.78273,0.00017,free energy,global_analyze.py S648 stage15 S648 8
+Sigma(216x3),40.0,8^4,3.78234,0.00015,free energy,global_analyze.py S648 stage15 S648 8
+Sigma(216x3),60.0,6^4,3.75017,0.00013,free energy,global_analyze.py S648 stage15 S648 8
+Sigma(216x3),60.0,8^4,3.75009,0.0001,free energy,global_analyze.py S648 stage15 S648 8
+Sigma(216x3),80.0,6^4,3.73431,0.00011,free energy,global_analyze.py S648 stage15 S648 8
+Sigma(216x3),80.0,8^4,3.73432,8e-05,free energy,global_analyze.py S648 stage15 S648 8
+Sigma(216x3),120.0,6^4,3.71879,0.0001,free energy,global_analyze.py S648 stage15 S648 8
+Sigma(216x3),120.0,8^4,3.71882,7e-05,free energy,global_analyze.py S648 stage15 S648 8
+Sigma(216x3),160.0,6^4,3.7113,0.0001,free energy,global_analyze.py S648 stage15 S648 8
+Sigma(216x3),160.0,8^4,3.71116,6e-05,free energy,global_analyze.py S648 stage15 S648 8
+Sigma(360x3),1.8,8^4,73.04,1.941,"free energy, beta0=100",stage20_analyze.py LL=8
+Sigma(360x3),2.0,8^4,33.974,0.335,"free energy, beta0=100",stage20_analyze.py LL=8
+Sigma(360x3),2.5,8^4,15.793,0.058,"free energy, beta0=100",stage20_analyze.py LL=8
+Sigma(360x3),3.0,6^4,10.84,0.05,free energy,docs/stage13_result.md
+Sigma(360x3),3.5,6^4,8.536,0.02,free energy,docs/stage13_result.md
+Sigma(360x3),4.0,8^4,7.196,0.02,free energy,docs/stage13_result.md
+Sigma(360x3),4.5,8^4,6.344,0.005,free energy,docs/stage13_result.md
+Sigma(360x3),5.0,8^4,5.76857,0.0033,free energy,docs/stage7_blind_result.md
+Sigma(360x3),6.0,8^4,5.15729,0.00145,free energy,docs/stage7_blind_result.md
+Sigma(360x3),8.0,6^4,4.66869,0.00062,free energy,stage7b_analyze.py
+Sigma(360x3),8.0,8^4,4.66873,0.00031,free energy,stage7b_analyze.py
+Sigma(360x3),10.0,6^4,4.4843,0.00062,free energy,stage7b_analyze.py
+Sigma(360x3),10.0,8^4,4.48457,0.00042,free energy,stage7b_analyze.py
+Sigma(360x3),12.0,6^4,4.3881,0.00054,free energy,stage7b_analyze.py
+Sigma(360x3),12.0,8^4,4.38854,0.00035,free energy,stage7b_analyze.py
+Sigma(360x3),15.0,6^4,4.30461,0.00047,free energy,stage7b_analyze.py
+Sigma(360x3),15.0,8^4,4.30506,0.00028,free energy,stage7b_analyze.py
+Sigma(360x3),20.0,6^4,4.23,0.00048,free energy,stage7b_analyze.py
+Sigma(360x3),20.0,8^4,4.23059,0.00031,free energy,stage7b_analyze.py
+Sigma(360x3),28.0,6^4,4.17141,0.00051,free energy,stage7b_analyze.py
+Sigma(360x3),28.0,8^4,4.17198,0.00036,free energy,stage7b_analyze.py
+Sigma(360x3),40.0,6^4,4.13012,0.00043,free energy,stage7b_analyze.py
+Sigma(360x3),40.0,8^4,4.13051,0.00032,free energy,stage7b_analyze.py
+Sigma(360x3),60.0,6^4,4.09929,0.0003,free energy,stage7b_analyze.py
+Sigma(360x3),60.0,8^4,4.09957,0.00023,free energy,stage7b_analyze.py
+Sigma(360x3),80.0,6^4,4.08445,0.0002,free energy,stage7b_analyze.py
+Sigma(360x3),80.0,8^4,4.08463,0.00016,free energy,stage7b_analyze.py
+Sigma(360x3),120.0,6^4,4.06991,0.00014,free energy,stage7b_analyze.py
+Sigma(360x3),120.0,8^4,4.07011,0.0001,free energy,stage7b_analyze.py
+Sigma(360x3),160.0,6^4,4.06262,0.00011,free energy,stage7b_analyze.py
+Sigma(360x3),160.0,8^4,4.0627,8e-05,free energy,stage7b_analyze.py

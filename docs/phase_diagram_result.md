@@ -17,3 +17,5 @@ Both have ONE line, from (beta_c(H), kappa = inf) to (beta = inf, kappa_c), firs
   2I: only at beta 2.0, 2.2 and 6.4, 7.0. **Between beta 2.2 and 5.7 confinement of the 2I theory is not tested directly**; it rests on seeing no other transition.
 - All of this is for the Higgs locked to its orbit. 2T at finite potential was checked separately (`stage4_5_result.md`); 2I was not.
 - To sharpen: mixed-phase beta_c at kappa = 1.5-3.
+
+**Update 2026-12-23:** the kappa = 1.5-3 points for 2T are in docs/stage10_result.md, the 2I potential in docs/stage11_result.md, scaling in docs/stage9_result.md. Newest numbers: docs/matching_reference.md.

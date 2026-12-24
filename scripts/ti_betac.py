@@ -18,7 +18,8 @@ def run(a):
     kk, b, st, wev, sd = a; e = dict(os.environ, OM_FREE="1", OM_START=st, OM_WEV=str(wev), OMP_NUM_THREADS="1"); e.pop("OM_PURE", None)
     r = subprocess.run(["nice", "-n", "19", exe, g, L, L, f"{kk:.8f}", "0", f"{b:.8f}", "400", ksw if wev == 2 else sw, str(1000*s0+sd)], env=e, capture_output=True, text=True).stdout.split("\n")[1].split()
     return 6*(1-float(r[8])), 6*float(r[9]), float(r[13]), float(r[14])
-J = [(k, b, "hot", 50, i) for i, b in enumerate(lo[0])] + [(k, b, "cold", 50, i+50) for i, b in enumerate(hi[0])] + [(k, bs, "hot", 50, 98), (k, bs, "cold", 50, 99)] + [(1/v, b0, "cold", 2, 100+i) for i, v in enumerate(u)] + [(1/v, 0, "cold", 2, 120+i) for i, v in enumerate(u)]
+dis = lambda b: "gauge" if g[0] == "S" and b > 8 else "hot"   # SU(3) hot starts trap flux above beta ~ 18
+J = [(k, b, dis(b), 50, i) for i, b in enumerate(lo[0])] + [(k, b, "cold", 50, i+50) for i, b in enumerate(hi[0])] + [(k, bs, dis(bs), 50, 98), (k, bs, "cold", 50, 99)] + [(1/v, b0, "cold", 2, 100+i) for i, v in enumerate(u)] + [(1/v, 0, "cold", 2, 120+i) for i, v in enumerate(u)]
 with ThreadPoolExecutor(nt) as p: R = np.array(list(p.map(run, J)))
 W = np.r_[lo[1], hi[1]]; n = 2*nb; I, sI = W@R[:n, 0], np.sqrt(W**2@R[:n, 1]**2); D = R[n, 0]-R[n+1, 0]; o, z = R[n+2:n+2+nk], R[n+2+nk:]
 t = 3*np.log(H); c = 2*np.sin(np.pi*np.arange(int(L))/int(L)); k2 = (c[:, None, None, None]**2+c[None, :, None, None]**2+c[None, None, :, None]**2+c[None, None, None, :]**2).ravel()

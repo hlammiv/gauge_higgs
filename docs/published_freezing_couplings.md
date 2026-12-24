@@ -8,7 +8,7 @@ Newest table: arXiv:2611.08161 (Sigma(216x3) gates, Tab. I). Figures there and i
 | Sigma(36x3) | 2.52(3) | | 2.56230(2) | -.04 (1.4) |
 | Sigma(72x3) | 3.18(3) | 3.2(1) | 2.97771(2) | +.20 (6.7) |
 | Sigma(216x3) | 3.80(5) | 3.43(2) | 3.68879(3) | +.11 (2.2) |
-| Sigma(360x3) | | 3.935(5) (2^4), 3.58(2) (2^4) | 4.04128(3) | 2^4: ours 3.931(1), preliminary |
+| Sigma(360x3) | | 3.935(5) (2^4), 3.58(2) (2^4) | 4.04128(3) | 2^4: ours 3.9278(1), two methods; 1.4 sigma |
 
 Older SU(2) values: arXiv:1906.11213, "refined the results of" Petcher and Weingarten, PRD 22, 2465 (1980). Older SU(3) values 3.2(1), 3.43(2), 3.58(2): Bhanot and Rebbi, PRD 24, 3319 (1981) (cited for all three in 1906.11213 and 2405.05973).
 Related early work cited in 1906.11213: Jacobs and Rebbi, J. Comput. Phys. 41, 203 (1981); Grosse and Kuhnelt, PLB 101, 77 (1981); Bhanot, PLB 108, 337 (1982); Lisboa and Michael, PLB 113, 303 (1982); Flyvbjerg, NPB 243, 350 (1984).
