@@ -1,0 +1,13 @@
+GRP=2T build/su2_loops_g 1 12 2.1000 hot 300 1000 9501 5 > stage9b/s9_2T_k1_b2.1000_s1.out
+GRP=2T build/su2_loops_g 1 12 2.2000 hot 300 1000 9502 5 > stage9b/s9_2T_k1_b2.2000_s1.out
+GRP=2T build/su2_loops_g 1 12 2.3000 hot 300 1000 9503 5 > stage9b/s9_2T_k1_b2.3000_s1.out
+GRP=2T build/su2_loops_g 2 12 2.1000 hot 300 1000 9504 5 > stage9b/s9_2T_k2_b2.1000_s1.out
+GRP=2T build/su2_loops_g 2 12 2.2000 hot 300 1000 9505 5 > stage9b/s9_2T_k2_b2.2000_s1.out
+GRP=2T build/su2_loops_g 2 12 2.3000 hot 300 1000 9506 5 > stage9b/s9_2T_k2_b2.3000_s1.out
+GRP=2T build/su2_loops_g 3 12 2.1000 hot 300 1000 9507 5 > stage9b/s9_2T_k3_b2.1000_s1.out
+GRP=2T build/su2_loops_g 3 12 2.2000 hot 300 1000 9508 5 > stage9b/s9_2T_k3_b2.2000_s1.out
+GRP=2T build/su2_loops_g 3 12 2.3000 hot 300 1000 9509 5 > stage9b/s9_2T_k3_b2.3000_s1.out
+build/su3_loops S1080 2 12 5.7000 hot 120 200 9510 5 > stage9b/s9_S1080_k2_b5.7000_s1.out
+build/su3_loops S1080 2 12 6.0000 hot 120 200 9511 5 > stage9b/s9_S1080_k2_b6.0000_s1.out
+build/su3_loops S1080 4 12 5.7000 hot 120 200 9512 5 > stage9b/s9_S1080_k4_b5.7000_s1.out
+build/su3_loops S1080 4 12 6.0000 hot 120 200 9513 5 > stage9b/s9_S1080_k4_b6.0000_s1.out

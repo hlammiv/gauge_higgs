@@ -1,0 +1,62 @@
+pi_spin_L6_k0.560_cold|1|GRP=2I build/orbit_spin_g 6 0.560 cold 1000 6000 9501
+pi_spin_L6_k0.560_hot|1|GRP=2I build/orbit_spin_g 6 0.560 hot 1000 6000 9502
+pi_spin_L6_k0.560_slab|1|GRP=2I build/orbit_spin_g 6 0.560 slab 100 6000 9503
+pi_spin_L6_k0.565_cold|1|GRP=2I build/orbit_spin_g 6 0.565 cold 1000 6000 9504
+pi_spin_L6_k0.565_hot|1|GRP=2I build/orbit_spin_g 6 0.565 hot 1000 6000 9505
+pi_spin_L6_k0.565_slab|1|GRP=2I build/orbit_spin_g 6 0.565 slab 100 6000 9506
+pi_spin_L6_k0.570_cold|1|GRP=2I build/orbit_spin_g 6 0.570 cold 1000 6000 9507
+pi_spin_L6_k0.570_hot|1|GRP=2I build/orbit_spin_g 6 0.570 hot 1000 6000 9508
+pi_spin_L6_k0.570_slab|1|GRP=2I build/orbit_spin_g 6 0.570 slab 100 6000 9509
+pi_spin_L6_k0.575_cold|1|GRP=2I build/orbit_spin_g 6 0.575 cold 1000 6000 9510
+pi_spin_L6_k0.575_hot|1|GRP=2I build/orbit_spin_g 6 0.575 hot 1000 6000 9511
+pi_spin_L6_k0.575_slab|1|GRP=2I build/orbit_spin_g 6 0.575 slab 100 6000 9512
+pi_spin_L6_k0.580_cold|1|GRP=2I build/orbit_spin_g 6 0.580 cold 1000 6000 9513
+pi_spin_L6_k0.580_hot|1|GRP=2I build/orbit_spin_g 6 0.580 hot 1000 6000 9514
+pi_spin_L6_k0.580_slab|1|GRP=2I build/orbit_spin_g 6 0.580 slab 100 6000 9515
+pi_spin_L6_k0.585_cold|1|GRP=2I build/orbit_spin_g 6 0.585 cold 1000 6000 9516
+pi_spin_L6_k0.585_hot|1|GRP=2I build/orbit_spin_g 6 0.585 hot 1000 6000 9517
+pi_spin_L6_k0.585_slab|1|GRP=2I build/orbit_spin_g 6 0.585 slab 100 6000 9518
+pi_spin_L6_k0.590_cold|1|GRP=2I build/orbit_spin_g 6 0.590 cold 1000 6000 9519
+pi_spin_L6_k0.590_hot|1|GRP=2I build/orbit_spin_g 6 0.590 hot 1000 6000 9520
+pi_spin_L6_k0.590_slab|1|GRP=2I build/orbit_spin_g 6 0.590 slab 100 6000 9521
+pi_spin_L6_k0.595_cold|1|GRP=2I build/orbit_spin_g 6 0.595 cold 1000 6000 9522
+pi_spin_L6_k0.595_hot|1|GRP=2I build/orbit_spin_g 6 0.595 hot 1000 6000 9523
+pi_spin_L6_k0.595_slab|1|GRP=2I build/orbit_spin_g 6 0.595 slab 100 6000 9524
+pi_spin_L6_k0.600_cold|1|GRP=2I build/orbit_spin_g 6 0.600 cold 1000 6000 9525
+pi_spin_L6_k0.600_hot|1|GRP=2I build/orbit_spin_g 6 0.600 hot 1000 6000 9526
+pi_spin_L6_k0.600_slab|1|GRP=2I build/orbit_spin_g 6 0.600 slab 100 6000 9527
+pi_spin_L8_k0.560_cold|1|GRP=2I build/orbit_spin_g 8 0.560 cold 1000 6000 9528
+pi_spin_L8_k0.560_hot|1|GRP=2I build/orbit_spin_g 8 0.560 hot 1000 6000 9529
+pi_spin_L8_k0.560_slab|1|GRP=2I build/orbit_spin_g 8 0.560 slab 100 6000 9530
+pi_spin_L8_k0.565_cold|1|GRP=2I build/orbit_spin_g 8 0.565 cold 1000 6000 9531
+pi_spin_L8_k0.565_hot|1|GRP=2I build/orbit_spin_g 8 0.565 hot 1000 6000 9532
+pi_spin_L8_k0.565_slab|1|GRP=2I build/orbit_spin_g 8 0.565 slab 100 6000 9533
+pi_spin_L8_k0.570_cold|1|GRP=2I build/orbit_spin_g 8 0.570 cold 1000 6000 9534
+pi_spin_L8_k0.570_hot|1|GRP=2I build/orbit_spin_g 8 0.570 hot 1000 6000 9535
+pi_spin_L8_k0.570_slab|1|GRP=2I build/orbit_spin_g 8 0.570 slab 100 6000 9536
+pi_spin_L8_k0.575_cold|1|GRP=2I build/orbit_spin_g 8 0.575 cold 1000 6000 9537
+pi_spin_L8_k0.575_hot|1|GRP=2I build/orbit_spin_g 8 0.575 hot 1000 6000 9538
+pi_spin_L8_k0.575_slab|1|GRP=2I build/orbit_spin_g 8 0.575 slab 100 6000 9539
+pi_spin_L8_k0.580_cold|1|GRP=2I build/orbit_spin_g 8 0.580 cold 1000 6000 9540
+pi_spin_L8_k0.580_hot|1|GRP=2I build/orbit_spin_g 8 0.580 hot 1000 6000 9541
+pi_spin_L8_k0.580_slab|1|GRP=2I build/orbit_spin_g 8 0.580 slab 100 6000 9542
+pi_spin_L8_k0.585_cold|1|GRP=2I build/orbit_spin_g 8 0.585 cold 1000 6000 9543
+pi_spin_L8_k0.585_hot|1|GRP=2I build/orbit_spin_g 8 0.585 hot 1000 6000 9544
+pi_spin_L8_k0.585_slab|1|GRP=2I build/orbit_spin_g 8 0.585 slab 100 6000 9545
+pi_spin_L8_k0.590_cold|1|GRP=2I build/orbit_spin_g 8 0.590 cold 1000 6000 9546
+pi_spin_L8_k0.590_hot|1|GRP=2I build/orbit_spin_g 8 0.590 hot 1000 6000 9547
+pi_spin_L8_k0.590_slab|1|GRP=2I build/orbit_spin_g 8 0.590 slab 100 6000 9548
+pi_spin_L8_k0.595_cold|1|GRP=2I build/orbit_spin_g 8 0.595 cold 1000 6000 9549
+pi_spin_L8_k0.595_hot|1|GRP=2I build/orbit_spin_g 8 0.595 hot 1000 6000 9550
+pi_spin_L8_k0.595_slab|1|GRP=2I build/orbit_spin_g 8 0.595 slab 100 6000 9551
+pi_spin_L8_k0.600_cold|1|GRP=2I build/orbit_spin_g 8 0.600 cold 1000 6000 9552
+pi_spin_L8_k0.600_hot|1|GRP=2I build/orbit_spin_g 8 0.600 hot 1000 6000 9553
+pi_spin_L8_k0.600_slab|1|GRP=2I build/orbit_spin_g 8 0.600 slab 100 6000 9554
+pi_poly_L8_k8_b2.0|1|build/orbit_scan 2I 8 beta 8 2.0 hot 500 2000 9701
+pi_poly_L8_k8_b2.2|1|build/orbit_scan 2I 8 beta 8 2.2 hot 500 2000 9702
+pi_poly_L8_k8_b6.4|1|build/orbit_scan 2I 8 beta 8 6.4 cold 500 2000 9703
+pi_poly_L8_k8_b7.0|1|build/orbit_scan 2I 8 beta 8 7.0 cold 500 2000 9704
+pi_poly_L8_k20_b2.0|1|build/orbit_scan 2I 8 beta 20 2.0 hot 500 2000 9705
+pi_poly_L8_k20_b2.2|1|build/orbit_scan 2I 8 beta 20 2.2 hot 500 2000 9706
+pi_poly_L8_k20_b6.4|1|build/orbit_scan 2I 8 beta 20 6.4 cold 500 2000 9707
+pi_poly_L8_k20_b7.0|1|build/orbit_scan 2I 8 beta 20 7.0 cold 500 2000 9708

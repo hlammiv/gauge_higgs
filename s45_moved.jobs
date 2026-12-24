@@ -1,0 +1,6 @@
+su2m_L5_kinf_s1|1|build/su2_muca inf 5 300000 1000000 7430 0.0 0.75
+su2m_L5_kinf_s2|1|build/su2_muca inf 5 300000 1000000 7432 0.0 0.75
+su2m_L5_kinf_s3|1|build/su2_muca inf 5 300000 1000000 7434 0.0 0.75
+su2m_L5_kinf_s4|1|build/su2_muca inf 5 300000 1000000 7436 0.0 0.75
+su2m_L5_kinf_s5|1|build/su2_muca inf 5 300000 1000000 7438 0.0 0.75
+su2m_L5_kinf_s6|1|build/su2_muca inf 5 300000 1000000 7440 0.0 0.75

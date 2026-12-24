@@ -1,0 +1,36 @@
+pd_spin_L8_k0.496_cold|1|build/orbit_spin 8 0.496 cold 2000 10000 9001
+pd_spin_L8_k0.496_hot|1|build/orbit_spin 8 0.496 hot 2000 10000 9002
+pd_spin_L8_k0.499_cold|1|build/orbit_spin 8 0.499 cold 2000 10000 9003
+pd_spin_L8_k0.499_hot|1|build/orbit_spin 8 0.499 hot 2000 10000 9004
+pd_spin_L8_k0.502_cold|1|build/orbit_spin 8 0.502 cold 2000 10000 9005
+pd_spin_L8_k0.502_hot|1|build/orbit_spin 8 0.502 hot 2000 10000 9006
+pd_spin_L8_k0.504_cold|1|build/orbit_spin 8 0.504 cold 2000 10000 9007
+pd_spin_L8_k0.504_hot|1|build/orbit_spin 8 0.504 hot 2000 10000 9008
+pd_spin_L8_k0.506_cold|1|build/orbit_spin 8 0.506 cold 2000 10000 9009
+pd_spin_L8_k0.506_hot|1|build/orbit_spin 8 0.506 hot 2000 10000 9010
+pd_spin_L8_k0.508_cold|1|build/orbit_spin 8 0.508 cold 2000 10000 9011
+pd_spin_L8_k0.508_hot|1|build/orbit_spin 8 0.508 hot 2000 10000 9012
+pd_spin_L8_k0.510_cold|1|build/orbit_spin 8 0.510 cold 2000 10000 9013
+pd_spin_L8_k0.510_hot|1|build/orbit_spin 8 0.510 hot 2000 10000 9014
+pd_spin_L8_k0.513_cold|1|build/orbit_spin 8 0.513 cold 2000 10000 9015
+pd_spin_L8_k0.513_hot|1|build/orbit_spin 8 0.513 hot 2000 10000 9016
+pd_spin_L8_k0.517_cold|1|build/orbit_spin 8 0.517 cold 2000 10000 9017
+pd_spin_L8_k0.517_hot|1|build/orbit_spin 8 0.517 hot 2000 10000 9018
+pd_poly_L8_k4_x0.80|1|build/orbit_scan 2T 8 beta 4 1.98448 hot 500 2500 9201
+pd_poly_L8_k4_x0.90|1|build/orbit_scan 2T 8 beta 4 2.23254 hot 500 2500 9202
+pd_poly_L8_k4_x0.97|1|build/orbit_scan 2T 8 beta 4 2.40618 hot 500 2500 9203
+pd_poly_L8_k4_x1.03|1|build/orbit_scan 2T 8 beta 4 2.55502 cold 500 2500 9204
+pd_poly_L8_k4_x1.10|1|build/orbit_scan 2T 8 beta 4 2.72866 cold 500 2500 9205
+pd_poly_L8_k4_x1.30|1|build/orbit_scan 2T 8 beta 4 3.22478 cold 500 2500 9206
+pd_poly_L8_k8_x0.80|1|build/orbit_scan 2T 8 beta 8 1.82752 hot 500 2500 9207
+pd_poly_L8_k8_x0.90|1|build/orbit_scan 2T 8 beta 8 2.05596 hot 500 2500 9208
+pd_poly_L8_k8_x0.97|1|build/orbit_scan 2T 8 beta 8 2.21587 hot 500 2500 9209
+pd_poly_L8_k8_x1.03|1|build/orbit_scan 2T 8 beta 8 2.35293 cold 500 2500 9210
+pd_poly_L8_k8_x1.10|1|build/orbit_scan 2T 8 beta 8 2.51284 cold 500 2500 9211
+pd_poly_L8_k8_x1.30|1|build/orbit_scan 2T 8 beta 8 2.96972 cold 500 2500 9212
+pd_poly_L8_k20_x0.80|1|build/orbit_scan 2T 8 beta 20 1.76104 hot 500 2500 9213
+pd_poly_L8_k20_x0.90|1|build/orbit_scan 2T 8 beta 20 1.98117 hot 500 2500 9214
+pd_poly_L8_k20_x0.97|1|build/orbit_scan 2T 8 beta 20 2.13526 hot 500 2500 9215
+pd_poly_L8_k20_x1.03|1|build/orbit_scan 2T 8 beta 20 2.26734 cold 500 2500 9216
+pd_poly_L8_k20_x1.10|1|build/orbit_scan 2T 8 beta 20 2.42143 cold 500 2500 9217
+pd_poly_L8_k20_x1.30|1|build/orbit_scan 2T 8 beta 20 2.86169 cold 500 2500 9218

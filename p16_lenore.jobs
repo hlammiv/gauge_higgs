@@ -1,0 +1,5 @@
+s3_L16_kinf_e0.20|1|OM_PURE=1 build/orbit_mixed_v 2T 16 32 1 0.20 1.8 3000 10000 6101
+s3_L16_kinf_e0.25|1|OM_PURE=1 build/orbit_mixed_v 2T 16 32 1 0.25 1.8 3000 10000 6102
+s3_L16_kinf_e0.30|1|OM_PURE=1 build/orbit_mixed_v 2T 16 32 1 0.30 1.8 3000 10000 6103
+s3_L16_kinf_e0.15|1|OM_PURE=1 build/orbit_mixed_v 2T 16 32 1 0.15 1.8 3000 10000 6104
+s3_L16_kinf_e0.35|1|OM_PURE=1 build/orbit_mixed_v 2T 16 32 1 0.35 1.8 3000 10000 6105
