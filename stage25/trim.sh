@@ -1,0 +1,3 @@
+# trim.sh <jobs of the running scan queue> <outdir> <parallel>: end the scan queue, run only not-started points with kappa 1.5, 2 below beta 6.3
+m=$(ps -eo pid=,ppid=,args= | awk -v j=$1 '$3=="bash" && $4=="scripts/fill_queue.sh" && $5==j{a[$1]=$2} END{for(p in a) if(!(a[p] in a)) print p}'); echo main $m; [ $(echo $m | wc -w) = 1 ] && kill $m
+awk '$3=="run"{print $4}' $2/queue.log | sort -u > $2/started.txt; awk -F'|' 'NR==FNR{s[$1]=1;next} !($1 in s)' $2/started.txt $1 | grep -E "_k(1.5|2)_b(5|5\.[0-9]*|6)_s" > p24_last.jobs; cut -d'|' -f1 p24_last.jobs; X=$(ls stage25/xrun.sh xrun.sh 2>/dev/null | head -1); (setsid nohup bash $X p24_last.jobs $2 $3 >/dev/null 2>&1 </dev/null &)
