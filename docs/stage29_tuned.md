@@ -51,3 +51,16 @@ Sigma(216x3), same tuning (`opt_S648m.log`): chi22 .35 on 6^4 from iteration 5 o
 
 Sigma(216x3), iteration 5 of `opt_S648m.log`, times s: b(2x2)/b(2x3) on 8^4: .96 5.629(2)/5.606(3), 1.00 5.741(6)/5.715(6), 1.04 5.814(5)/5.784(4). Seven lattices started in cooled ordered states (3^4, 4^4 tiled) melt. Half-frozen 6^4 lattices melt at .98, 1.00, 1.02, 1.04 (3000-6000 sweeps; barely moving in the first 2500). Rectangle linear and positive: reflection positive.
 Sigma(72x3): `opt_S216p.log` reaches chi22 .36 but chi23 .23: the two give different b, not scaling. Sigma(36x3): stuck at chi22 1.3-1.5. Both restarted from matching with the positive rectangle (p29_t25.jobs).
+
+## Sigma(72x3) and Sigma(36x3)
+Two-stage tuning (`LO_BOTH`, `LO_D0`): distance to the frozen state above 1 first, then chi22 -> .37 and chi23 -> .32 together. Couplings `stage29/final_S216.txt` (iteration 20), `stage29/final_S108.txt` (iteration 21); rectangle linear and positive.
+
+| group | s | b 2x2 | b 2x3 |
+|---|---|---|---|
+| Sigma(72x3) 8^4 | .96 / 1 / 1.04 | 5.600(2) / 5.688(3) / 5.763(4) | 5.607(5) / 5.701(5) / 5.781(4) |
+| Sigma(72x3) 12^4 | 1 | 5.688(1) | 5.701(3) |
+| Sigma(36x3) 8^4 | .96 / 1 | 5.494(4) / 5.667(6) | 5.522(5) / 5.700(9) |
+| Sigma(36x3) 12^4 | 1 | 5.663(3) | 5.695(4) |
+
+Sigma(72x3): free energy 16.8 per site better than the frozen state; six lattices started in cooled ordered states melt; half-frozen lattices do not move at s = .85 to 1.04 (pinned; the frozen half stays), so for this group the preference rests on the free energy.
+Sigma(36x3): 13.5 per site better than the frozen state, but NOT passed: ordered states from cooling (rectangle average .50-.57, action within .8 per site of the unfrozen free energy before their entropy) do not melt, and hot starts at s = 1.04 drift into one of them. Next: these states as explicit competitors in the tuning (`LO_X`).
