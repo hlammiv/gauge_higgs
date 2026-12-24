@@ -1,0 +1,11 @@
+s6_L8_k80_e0.036|1|build/orbit_mixed_v 2I 8 16 80 0.036 5.75 4000 20000 8101
+s6_L8_k80_e0.119|1|build/orbit_mixed_v 2I 8 16 80 0.119 5.75 4000 20000 8107
+s6_L8_k40_e0.105|1|build/orbit_mixed_v 2I 8 16 40 0.105 5.75 4000 20000 8113
+s6_L8_k20_e0.091|1|build/orbit_mixed_v 2I 8 16 20 0.091 5.75 4000 20000 8119
+s6_L8_k12_e0.078|1|build/orbit_mixed_v 2I 8 16 12 0.078 6.0 4000 20000 8125
+s6_L8_k8_e0.064|1|build/orbit_mixed_v 2I 8 16 8 0.064 6.0 4000 20000 8131
+s6_L8_k6_e0.050|1|build/orbit_mixed_v 2I 8 16 6 0.050 6.0 4000 20000 8137
+s6_L8_k4_e0.036|1|build/orbit_mixed_v 2I 8 16 4 0.036 6.5 4000 20000 8143
+s6_L8_k4_e0.119|1|build/orbit_mixed_v 2I 8 16 4 0.119 6.5 4000 20000 8149
+s6_L8_k3_e0.105|1|build/orbit_mixed_v 2I 8 16 3 0.105 7.0 4000 20000 8155
+s6_L8_k2_e0.091|1|build/orbit_mixed_v 2I 8 16 2 0.091 8.5 4000 20000 8161

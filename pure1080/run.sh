@@ -1,0 +1,1 @@
+for a in "6 20000" "8 10000"; do set -- $a; (python3 scripts/ti_pure.py S1080 $1 4.0418 9 $2 15 $((70+$1)) > pure1080/L$1.out 2> pure1080/L$1.err && touch pure1080/L$1.done || echo FAIL > pure1080/L$1.fail) & done; wait

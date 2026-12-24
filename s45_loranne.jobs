@@ -1,0 +1,90 @@
+s5_k8_b1.6_s1|1|build/su2_loops 8 8 1.696405 hot 1000 20000 7301 5
+s5_k8_b1.6_s2|1|build/su2_loops 8 8 1.696405 hot 1000 20000 7302 5
+s5_k8_b1.8_s1|1|build/su2_loops 8 8 1.908455 hot 1000 20000 7303 5
+s5_k8_b1.8_s2|1|build/su2_loops 8 8 1.908455 hot 1000 20000 7304 5
+s5_k8_b2.0_s1|1|build/su2_loops 8 8 2.120506 hot 1000 20000 7305 5
+s5_k8_b2.0_s2|1|build/su2_loops 8 8 2.120506 hot 1000 20000 7306 5
+s5_k8_b2.1_s1|1|build/su2_loops 8 8 2.226531 hot 1000 20000 7307 5
+s5_k8_b2.1_s2|1|build/su2_loops 8 8 2.226531 hot 1000 20000 7308 5
+s5_k8_b2.2_s1|1|build/su2_loops 8 8 2.332557 cold 1000 20000 7309 5
+s5_k8_b2.2_s2|1|build/su2_loops 8 8 2.332557 cold 1000 20000 7310 5
+s5_k8_b2.4_s1|1|build/su2_loops 8 8 2.544607 cold 1000 20000 7311 5
+s5_k8_b2.4_s2|1|build/su2_loops 8 8 2.544607 cold 1000 20000 7312 5
+s5_k12_b1.6_s1|1|build/su2_loops 12 8 1.660389 hot 1000 20000 7313 5
+s5_k12_b1.6_s2|1|build/su2_loops 12 8 1.660389 hot 1000 20000 7314 5
+s5_k12_b1.8_s1|1|build/su2_loops 12 8 1.867937 hot 1000 20000 7315 5
+s5_k12_b1.8_s2|1|build/su2_loops 12 8 1.867937 hot 1000 20000 7316 5
+s5_k12_b2.0_s1|1|build/su2_loops 12 8 2.075486 hot 1000 20000 7317 5
+s5_k12_b2.0_s2|1|build/su2_loops 12 8 2.075486 hot 1000 20000 7318 5
+s5_k12_b2.1_s1|1|build/su2_loops 12 8 2.179260 hot 1000 20000 7319 5
+s5_k12_b2.1_s2|1|build/su2_loops 12 8 2.179260 hot 1000 20000 7320 5
+s5_k12_b2.2_s1|1|build/su2_loops 12 8 2.283034 cold 1000 20000 7321 5
+s5_k12_b2.2_s2|1|build/su2_loops 12 8 2.283034 cold 1000 20000 7322 5
+s5_k12_b2.4_s1|1|build/su2_loops 12 8 2.490583 cold 1000 20000 7323 5
+s5_k12_b2.4_s2|1|build/su2_loops 12 8 2.490583 cold 1000 20000 7324 5
+s5_k20_b1.6_s1|1|build/su2_loops 20 8 1.634694 hot 1000 20000 7325 5
+s5_k20_b1.6_s2|1|build/su2_loops 20 8 1.634694 hot 1000 20000 7326 5
+s5_k20_b1.8_s1|1|build/su2_loops 20 8 1.839031 hot 1000 20000 7327 5
+s5_k20_b1.8_s2|1|build/su2_loops 20 8 1.839031 hot 1000 20000 7328 5
+s5_k20_b2.0_s1|1|build/su2_loops 20 8 2.043368 hot 1000 20000 7329 5
+s5_k20_b2.0_s2|1|build/su2_loops 20 8 2.043368 hot 1000 20000 7330 5
+s5_k20_b2.1_s1|1|build/su2_loops 20 8 2.145536 hot 1000 20000 7331 5
+s5_k20_b2.1_s2|1|build/su2_loops 20 8 2.145536 hot 1000 20000 7332 5
+s5_k20_b2.2_s1|1|build/su2_loops 20 8 2.247705 cold 1000 20000 7333 5
+s5_k20_b2.2_s2|1|build/su2_loops 20 8 2.247705 cold 1000 20000 7334 5
+s5_k20_b2.4_s1|1|build/su2_loops 20 8 2.452042 cold 1000 20000 7335 5
+s5_k20_b2.4_s2|1|build/su2_loops 20 8 2.452042 cold 1000 20000 7336 5
+s5_k40_b1.6_s1|1|build/su2_loops 40 8 1.616969 hot 1000 20000 7337 5
+s5_k40_b1.6_s2|1|build/su2_loops 40 8 1.616969 hot 1000 20000 7338 5
+s5_k40_b1.8_s1|1|build/su2_loops 40 8 1.819090 hot 1000 20000 7339 5
+s5_k40_b1.8_s2|1|build/su2_loops 40 8 1.819090 hot 1000 20000 7340 5
+s5_k40_b2.0_s1|1|build/su2_loops 40 8 2.021211 hot 1000 20000 7341 5
+s5_k40_b2.0_s2|1|build/su2_loops 40 8 2.021211 hot 1000 20000 7342 5
+s5_k40_b2.1_s1|1|build/su2_loops 40 8 2.122271 hot 1000 20000 7343 5
+s5_k40_b2.1_s2|1|build/su2_loops 40 8 2.122271 hot 1000 20000 7344 5
+s5_k40_b2.2_s1|1|build/su2_loops 40 8 2.223332 cold 1000 20000 7345 5
+s5_k40_b2.2_s2|1|build/su2_loops 40 8 2.223332 cold 1000 20000 7346 5
+s5_k40_b2.4_s1|1|build/su2_loops 40 8 2.425453 cold 1000 20000 7347 5
+s5_k40_b2.4_s2|1|build/su2_loops 40 8 2.425453 cold 1000 20000 7348 5
+s5_k80_b1.6_s1|1|build/su2_loops 80 8 1.608354 hot 1000 20000 7349 5
+s5_k80_b1.6_s2|1|build/su2_loops 80 8 1.608354 hot 1000 20000 7350 5
+s5_k80_b1.8_s1|1|build/su2_loops 80 8 1.809399 hot 1000 20000 7351 5
+s5_k80_b1.8_s2|1|build/su2_loops 80 8 1.809399 hot 1000 20000 7352 5
+s5_k80_b2.0_s1|1|build/su2_loops 80 8 2.010443 hot 1000 20000 7353 5
+s5_k80_b2.0_s2|1|build/su2_loops 80 8 2.010443 hot 1000 20000 7354 5
+s5_k80_b2.1_s1|1|build/su2_loops 80 8 2.110965 hot 1000 20000 7355 5
+s5_k80_b2.1_s2|1|build/su2_loops 80 8 2.110965 hot 1000 20000 7356 5
+s5_k80_b2.2_s1|1|build/su2_loops 80 8 2.211487 cold 1000 20000 7357 5
+s5_k80_b2.2_s2|1|build/su2_loops 80 8 2.211487 cold 1000 20000 7358 5
+s5_k80_b2.4_s1|1|build/su2_loops 80 8 2.412531 cold 1000 20000 7359 5
+s5_k80_b2.4_s2|1|build/su2_loops 80 8 2.412531 cold 1000 20000 7360 5
+s5_kinf_b1.6_s1|1|build/su2_loops inf 8 1.600000 hot 1000 20000 7361 5
+s5_kinf_b1.6_s2|1|build/su2_loops inf 8 1.600000 hot 1000 20000 7362 5
+s5_kinf_b1.8_s1|1|build/su2_loops inf 8 1.800000 hot 1000 20000 7363 5
+s5_kinf_b1.8_s2|1|build/su2_loops inf 8 1.800000 hot 1000 20000 7364 5
+s5_kinf_b2.0_s1|1|build/su2_loops inf 8 2.000000 hot 1000 20000 7365 5
+s5_kinf_b2.0_s2|1|build/su2_loops inf 8 2.000000 hot 1000 20000 7366 5
+s5_kinf_b2.1_s1|1|build/su2_loops inf 8 2.100000 hot 1000 20000 7367 5
+s5_kinf_b2.1_s2|1|build/su2_loops inf 8 2.100000 hot 1000 20000 7368 5
+s5_kinf_b2.2_s1|1|build/su2_loops inf 8 2.200000 cold 1000 20000 7369 5
+s5_kinf_b2.2_s2|1|build/su2_loops inf 8 2.200000 cold 1000 20000 7370 5
+s5_kinf_b2.4_s1|1|build/su2_loops inf 8 2.400000 cold 1000 20000 7371 5
+s5_kinf_b2.4_s2|1|build/su2_loops inf 8 2.400000 cold 1000 20000 7372 5
+su2m_L4_k8_s1|1|build/su2_muca 8 4 100000 300000 7401 0.04 0.75
+su2m_L4_k8_s2|1|build/su2_muca 8 4 100000 300000 7403 0.04 0.75
+su2m_L4_k8_s3|1|build/su2_muca 8 4 100000 300000 7405 0.04 0.75
+su2m_L4_k8_s4|1|build/su2_muca 8 4 100000 300000 7407 0.04 0.75
+su2m_L4_k8_s5|1|build/su2_muca 8 4 100000 300000 7409 0.04 0.75
+su2m_L4_k8_s6|1|build/su2_muca 8 4 100000 300000 7411 0.04 0.75
+su2m_L4_k20_s1|1|build/su2_muca 20 4 100000 300000 7415 0.02 0.75
+su2m_L4_k20_s2|1|build/su2_muca 20 4 100000 300000 7417 0.02 0.75
+su2m_L4_k20_s3|1|build/su2_muca 20 4 100000 300000 7419 0.02 0.75
+su2m_L4_k20_s4|1|build/su2_muca 20 4 100000 300000 7421 0.02 0.75
+su2m_L4_k20_s5|1|build/su2_muca 20 4 100000 300000 7423 0.02 0.75
+su2m_L4_k20_s6|1|build/su2_muca 20 4 100000 300000 7425 0.02 0.75
+su2m_L4_kinf_s1|1|build/su2_muca inf 4 100000 300000 7429 0.0 0.75
+su2m_L4_kinf_s2|1|build/su2_muca inf 4 100000 300000 7431 0.0 0.75
+su2m_L4_kinf_s3|1|build/su2_muca inf 4 100000 300000 7433 0.0 0.75
+su2m_L4_kinf_s4|1|build/su2_muca inf 4 100000 300000 7435 0.0 0.75
+su2m_L4_kinf_s5|1|build/su2_muca inf 4 100000 300000 7437 0.0 0.75
+su2m_L4_kinf_s6|1|build/su2_muca inf 4 100000 300000 7439 0.0 0.75

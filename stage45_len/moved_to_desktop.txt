@@ -1,0 +1,12 @@
+su2m_L5_k8_s1
+su2m_L5_k8_s2
+su2m_L5_k8_s3
+su2m_L5_k8_s4
+su2m_L5_k8_s5
+su2m_L5_k8_s6
+su2m_L5_k20_s1
+su2m_L5_k20_s2
+su2m_L5_k20_s3
+su2m_L5_k20_s4
+su2m_L5_k20_s5
+su2m_L5_k20_s6
