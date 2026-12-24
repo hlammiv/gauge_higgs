@@ -1,0 +1,3 @@
+# heff group=S1080 L=8 kappa=40 beta=0.072695467 start=hot therm=250 meas=1000 seed=802 b1=0.07161849684 b2=1.467953023e-05 update=heatbath
+# a err tau | x err | dSdbeta err | dSdeps err | poly err | acceptance drift ms/sweep
+5.975526 0.000309 0.5  1.788274 0.000254  5.886277 0.000305  -0.258468 0.000013  0.01292 0.00024  1.000 2.6e-09 394.51

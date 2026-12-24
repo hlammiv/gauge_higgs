@@ -1,0 +1,26 @@
+# Stage 23: phase diagram of the leading-order discrete action, Sigma(360x3) (2026-12-24)
+Figure: phase_diagram_LO_S1080.png (`scripts/heff_figure.py`). Plan: docs/stage23_plan.md. Action: docs/effective_H_action.md.
+**1. Freezing line** (`heff_betac.py`, stage23/line.txt; statistical errors; last column: full Higgs model)
+| kappa | 6^4 | 8^4 | Higgs model |
+|---|---|---|---|
+| 40 | 4.1283(0.0001) | 4.1284(0.0001) | 4.1305 |
+| 20 | 4.2211(0.0001) | 4.2210(0.0001) | 4.2306 |
+| 12 | 4.3549(0.0001) | 4.3547(0.0001) | 4.3885 |
+| 8 | 4.5415(0.0001) | 4.5412(0.0001) | 4.6687 |
+| 6 | 4.7559(0.0001) | 4.7561(0.0001) | 5.1573 |
+| 5 | 4.9555(0.0002) | 4.9556(0.0002) | 5.7686 |
+| 4.5 | 5.1085(0.0003) | 5.1087(0.0003) | 6.344 |
+| 4 | 5.3336(0.0005) | 5.3341(0.0005) | 7.196 |
+| 3.75 | 5.5022(0.0010) | 5.5041(0.0008) |  |
+| 3.5 | 5.7698(0.0027) | 5.7768(0.0023) | 8.536 |
+| 3.35 | 6.0006(0.0053) | 6.0337(0.0085) |  |
+| 3.25 | 6.2694(0.0207) | 6.3810(0.0163) |  |
+
+kappa >= 3.75: 6^4 and 8^4 agree within .002. kappa = 3.35 and 3.25 differ by 3.3 and 4 sigma (.03, .11): larger volume shift near the end of the wedge, where the two free energies are nearly parallel; use |8^4 - 6^4| as error there.
+beta_c is more than .05 from b* at kappa = 3.35 and 3.25 (.07, .12) and .053 at 3.5: by rule 1 these should be rerun at the new b*. Not done.
+**2. Scaling** (12^4, two seeds, stage23/loops.txt): chi(2,2) and chi(2,3) give the same equivalent SU(3) coupling b_eq within about .05. b_eq = 5.7 and 6.0 at beta = 5.55, 5.79 (kappa 3.5), 5.54, 5.78 (3.25), 5.52, 5.76 (3), 5.46, 5.70 (2.5). The line cuts this off for kappa above 3.5 to 3.7.
+b_eq is larger than beta. Values near 7.0 are at the end of the SU(3) table. chi(3,3), named in the plan, was not looked at.
+**3. End of the wedge** (4^4, `heff_wedge.py`): F_ord - F_dis has its minimum at beta ~ 7.2-7.4: +.32 at kappa = 3.1, -.04 at 3.2. The frozen phase ends at kappa ~ 3.2.
+**4. Large-beta edge** (4^4, `heff_wedge2.py`, stage23/edge4.txt): kappa = 3.3, 3.4, 3.8, 4.2, 5.0 at beta = 9, 10, 12, 14, 18.7. Beyond it a third state wins (plaquette disordered, negative action): the staple^2 term grows as beta^2. An artifact of the truncation; the Higgs model freezes there.
+Approximate: time correlations are as long as the runs. The first script gives wrong crossings for kappa >= 3.3 at large beta, because hot starts froze on the way; the second path avoids the frozen phase.
+**Limits:** S_eff describes the Higgs model only at large kappa; at kappa ~ 3 the scaling is a property of this discrete action. Whether the scaling region and the third state are separated by a transition was not studied. One group only.
