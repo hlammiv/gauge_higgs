@@ -24,7 +24,7 @@ No production run of S_eff yet. Wilson loops need their own O(1/kappa) correctio
 Build: `g++ -std=c++20 -O3 -march=native -funroll-loops -fno-trapping-math -fno-math-errno -fopenmp-simd -Isrc src/heff.cpp -o build/heff`. Run: `build/heff 2T 8 12 2.2 hot 400 2000 1` (group, L, kappa or inf, beta, start, warm-up, sweeps, seed). Links are group-element numbers; all products come from tables.
 Update: heatbath of the Wilson term, then accept/reject with the change of the staple^2 term. Prints all run parameters, a, x, dS/dbeta, dS/d(1/kappa), Polyakov loop, and the largest mismatch between the running and the recomputed action.
 Short checks passed: kappa = inf reproduces a and x of the separate Python code (2T, Sigma(36x3), Sigma(360x3)); heatbath and plain Metropolis updates agree at b2 = .5, .6 (acceptance .46, .78), a stronger term than intended use; running action exact to 1e-11.
-Speed, one core at nice 19 on a busy desktop: about 1.3 ms/sweep on 4^4 for 2T/2I at physical couplings or less, 7-10 ms for Sigma(360x3).
+Speed: version 2 (product table reduced by the centre, vectorised heatbath) is 4 times faster; checked against version 1 on six groups. The old table (1080^2) fell out of the L2 cache when all cores were busy.
 **Plan for beta_c:** do NOT integrate in beta to a large beta0: the staple^2 coupling grows as beta^2 and ends up beating the Wilson term. Start from the pure group at fixed beta, where the free energies are known, and integrate dS/d(1/kappa) in 1/kappa.
 Not done: beta_c(kappa) with S_eff, finite-size checks, corrected Wilson loops.
 
