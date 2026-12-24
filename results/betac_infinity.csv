@@ -1,7 +1,8 @@
 group,kind,lattice,beta_c,error,err_fit,err_order,err_volume,slope_c,source
 2T,"Higgs, kappa->infinity",8^4,2.15496,0.00021,0.00019,0.00008,0.00005,0.401,scripts/global_analyze.py
-2T,pure group,6^4,2.15493,0.00016,,,,,"docs/stage7_rules.md, free energy"
-2T,pure group,8^4,2.15463,0.00015,,,,,"docs/stage7_rules.md, free energy"
+2T,pure group,8^4,2.15468,0.00005,,,,,pure2T_fe/L8.out
+2T,pure group,6^4,2.15493,0.00016,,,,,"docs/stage7_rules.md, free energy (raw output not kept)"
+2T,pure group,8^4,2.15463,0.00015,,,,,"docs/stage7_rules.md, free energy (raw output not kept)"
 2T,pure group,12^3x24,2.15458,0.0002,,,,,"docs/stage4_5_result.md, mixed phase"
 2T,pure group,16^3x32,2.15471,0.0001,,,,,"docs/stage4_5_result.md, mixed phase"
 2O,"Higgs, kappa->infinity",8^4,3.18620,0.00274,0.00069,0.00040,0.00262,0.397,scripts/global_analyze.py

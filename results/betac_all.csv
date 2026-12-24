@@ -104,9 +104,12 @@ group,kappa,lattice,beta_c,error,method,source
 2I,40.0,8^3x16,5.71505,0.00048,mixed phase,stage6_analyze.py
 2I,80.0,12^3x24,5.68806,0.00032,mixed phase,stage6_analyze.py
 2I,80.0,8^3x16,5.68689,0.0004,mixed phase,stage6_analyze.py
+Sigma(36x3),1.6,6^4,55.405,2.43,"free energy, beta0=100",stage20_analyze.py LL=6
 Sigma(36x3),1.6,8^4,54.086,3.461,"free energy, beta0=100",stage20_analyze.py LL=8
+Sigma(36x3),1.75,6^4,22.648,0.444,"free energy, beta0=100",stage20_analyze.py LL=6
 Sigma(36x3),1.75,8^4,23.072,0.516,"free energy, beta0=100",stage20_analyze.py LL=8
 Sigma(36x3),2.0,6^4,12.8132,0.1136,free energy,stage18_analyze.py LL=6
+Sigma(36x3),2.0,6^4,12.962,0.089,"free energy, beta0=100",stage20_analyze.py LL=6
 Sigma(36x3),2.0,8^4,12.6359,0.083,free energy,stage18_analyze.py LL=8
 Sigma(36x3),2.0,8^4,12.76,0.129,"free energy, beta0=100",stage20_analyze.py LL=8
 Sigma(36x3),2.5,6^4,7.7931,0.0269,free energy,stage18_analyze.py LL=6
@@ -143,7 +146,9 @@ Sigma(36x3),120.0,6^4,2.59703,0.00011,free energy,global_analyze.py S108 stage15
 Sigma(36x3),120.0,8^4,2.59693,0.00014,free energy,global_analyze.py S108 stage15 S108 6
 Sigma(36x3),160.0,6^4,2.58802,8e-05,free energy,global_analyze.py S108 stage15 S108 6
 Sigma(36x3),160.0,8^4,2.58807,9e-05,free energy,global_analyze.py S108 stage15 S108 6
+Sigma(72x3),1.8,6^4,43.938,0.858,"free energy, beta0=100",stage20_analyze.py LL=6
 Sigma(72x3),1.8,8^4,44.23,1.046,"free energy, beta0=100",stage20_analyze.py LL=8
+Sigma(72x3),2.0,6^4,21.92,0.185,"free energy, beta0=100",stage20_analyze.py LL=6
 Sigma(72x3),2.0,8^4,21.825,0.221,"free energy, beta0=100",stage20_analyze.py LL=8
 Sigma(72x3),2.5,6^4,10.6387,0.0587,free energy,stage18_analyze.py LL=6
 Sigma(72x3),2.5,8^4,10.5636,0.0276,free energy,stage18_analyze.py LL=8
@@ -179,7 +184,9 @@ Sigma(72x3),120.0,6^4,3.00562,9e-05,free energy,global_analyze.py S216 stage15 S
 Sigma(72x3),120.0,8^4,3.00566,5e-05,free energy,global_analyze.py S216 stage15 S216 6.5
 Sigma(72x3),160.0,6^4,2.99861,7e-05,free energy,global_analyze.py S216 stage15 S216 6.5
 Sigma(72x3),160.0,8^4,2.99859,4e-05,free energy,global_analyze.py S216 stage15 S216 6.5
+Sigma(216x3),1.8,6^4,44.085,0.784,"free energy, beta0=100",stage20_analyze.py LL=6
 Sigma(216x3),1.8,8^4,43.92,0.746,"free energy, beta0=100",stage20_analyze.py LL=8
+Sigma(216x3),2.0,6^4,24.481,0.234,"free energy, beta0=100",stage20_analyze.py LL=6
 Sigma(216x3),2.0,8^4,24.165,0.18,"free energy, beta0=100",stage20_analyze.py LL=8
 Sigma(216x3),2.5,6^4,12.4396,0.1172,free energy,stage18_analyze.py LL=6
 Sigma(216x3),2.5,8^4,12.4526,0.0386,free energy,stage18_analyze.py LL=8
@@ -215,8 +222,11 @@ Sigma(216x3),120.0,6^4,3.71879,0.0001,free energy,global_analyze.py S648 stage15
 Sigma(216x3),120.0,8^4,3.71882,7e-05,free energy,global_analyze.py S648 stage15 S648 8
 Sigma(216x3),160.0,6^4,3.7113,0.0001,free energy,global_analyze.py S648 stage15 S648 8
 Sigma(216x3),160.0,8^4,3.71116,6e-05,free energy,global_analyze.py S648 stage15 S648 8
+Sigma(360x3),1.8,6^4,73.395,1.02,"free energy, beta0=100",stage20_analyze.py LL=6
 Sigma(360x3),1.8,8^4,73.04,1.941,"free energy, beta0=100",stage20_analyze.py LL=8
+Sigma(360x3),2.0,6^4,34.043,0.267,"free energy, beta0=100",stage20_analyze.py LL=6
 Sigma(360x3),2.0,8^4,33.974,0.335,"free energy, beta0=100",stage20_analyze.py LL=8
+Sigma(360x3),2.5,6^4,15.783,0.052,"free energy, beta0=100",stage20_analyze.py LL=6
 Sigma(360x3),2.5,8^4,15.793,0.058,"free energy, beta0=100",stage20_analyze.py LL=8
 Sigma(360x3),3.0,6^4,10.84,0.05,free energy,docs/stage13_result.md
 Sigma(360x3),3.5,6^4,8.536,0.02,free energy,docs/stage13_result.md

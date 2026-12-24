@@ -29,12 +29,12 @@ for L, V in (("8", ((3, 2.639, .031), (4, 2.481, .033), (6, 2.3381, .0018), (8, 
     for k, b, s in V: add("2T", k, f"{L}^3x{2*int(L)}", b, s, "mixed phase", "docs/stage3_blind_result.md")
 for k, b, s in ((8, 3.3756, .0088), (20, 3.2542, .0004), (40, 3.2187, .0006)): add("2O", k, "8^3x16", b, s, "mixed phase", "docs/stage16_2O_result.md")
 F.append((N["2I"], "Higgs, kappa->infinity", "12^3x24", "5.65988", "0.00693", "0.00079", "0.00679", "0.00114", "0.395", "stage6_analyze.py (cubic; order term = |cubic-quadratic|)"))
-for g, f in (("2T", None), ("2O", "pure2O"), ("S108", "stage15"), ("S216", "stage15"), ("S648", "stage15"), ("S1080", "pure1080")):
+for g, f in (("2T", "pure2T_fe"), ("2O", "pure2O"), ("S108", "stage15"), ("S216", "stage15"), ("S648", "stage15"), ("S1080", "pure1080")):
     import glob
     fs = [x for x in (sorted(glob.glob(f"{f}/*")) if f else []) if x.endswith(".out") and re.search(rf"^pure {g} L=", open(x).read(), re.M)]
     for x in fs:
         m = re.search(rf"pure {g} L=(\d+).*beta_c="+num, open(x).read()); F.append((N[g], "pure group", f"{m[1]}^4", m[2], m[3], "", "", "", "", x))
-for L, b, s, src in (("6^4", 2.15493, .00016, "docs/stage7_rules.md, free energy"), ("8^4", 2.15463, .00015, "docs/stage7_rules.md, free energy"), ("12^3x24", 2.15458, .00020, "docs/stage4_5_result.md, mixed phase"), ("16^3x32", 2.15471, .00010, "docs/stage4_5_result.md, mixed phase")): F.append((N["2T"], "pure group", L, b, s, "", "", "", "", src))
+for L, b, s, src in (("6^4", 2.15493, .00016, "docs/stage7_rules.md, free energy (raw output not kept)"), ("8^4", 2.15463, .00015, "docs/stage7_rules.md, free energy (raw output not kept)"), ("12^3x24", 2.15458, .00020, "docs/stage4_5_result.md, mixed phase"), ("16^3x32", 2.15471, .00010, "docs/stage4_5_result.md, mixed phase")): F.append((N["2T"], "pure group", L, b, s, "", "", "", "", src))
 for L, b, s in (("8^3x16", 5.66115, .00066), ("12^3x24", 5.66143, .00038)): F.append((N["2I"], "pure group", L, b, s, "", "", "", "", "docs/stage6_result.md, mixed phase"))
 os.makedirs("results", exist_ok=True); I = list(N.values())
 for fn, h, rows in (("betac_all", "group kappa lattice beta_c error method source", sorted(R, key=lambda r: (I.index(r[0]), r[1], r[2]))), ("betac_infinity", "group kind lattice beta_c error err_fit err_order err_volume slope_c source", sorted(F, key=lambda r: (I.index(r[0]), r[1])))):
