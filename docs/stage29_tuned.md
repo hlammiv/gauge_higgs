@@ -48,3 +48,6 @@ Sigma(360x3), `stage29/opt_rpA.log` iteration 3 (couplings `stage29/rpA3.txt`), 
 
 Free energy at s = 1: 14.3 per site better than the frozen state. Slow cooling (3^4, 4^4; 12 runs): ordered states at best 24.94 per site against 27.73 (ln Z/V - ln|H| of the unfrozen state), entropy of the ordered state not counted; two lattices started in these states (6^4 from 3^4, 8^4 from 4^4) melt into the unfrozen state within 300 sweeps.
 Sigma(216x3), same tuning (`opt_S648m.log`): chi22 .35 on 6^4 from iteration 5 on. Sigma(72x3) (`opt_S216m.log`): 1.13 -> .60 after 25 iterations, still falling.
+
+Sigma(216x3), iteration 5 of `opt_S648m.log`, times s: b(2x2)/b(2x3) on 8^4: .96 5.629(2)/5.606(3), 1.00 5.741(6)/5.715(6), 1.04 5.814(5)/5.784(4). Seven lattices started in cooled ordered states (3^4, 4^4 tiled) melt. Half-frozen 6^4 lattices melt at .98, 1.00, 1.02, 1.04 (3000-6000 sweeps; barely moving in the first 2500). Rectangle linear and positive: reflection positive.
+Sigma(72x3): `opt_S216p.log` reaches chi22 .36 but chi23 .23: the two give different b, not scaling. Sigma(36x3): stuck at chi22 1.3-1.5. Both restarted from matching with the positive rectangle (p29_t25.jobs).
