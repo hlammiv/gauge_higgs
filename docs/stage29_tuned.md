@@ -15,3 +15,8 @@ Programs: `scripts/hfit.py` (one-link conditional fit), `src/looptune.cpp` (matc
 Conclusion: matching all loops up to six links does not give scaling. The first loop that is not matched (2x2) is already wrong. The short-range one-link conditional of the exact action (stage 27/28) is not
 captured by a sum of short single loops; larger loops or products are needed, or auxiliary variables. Not tested: loops of eight links, products of loops, the three larger groups.
 Reflection positivity of the tuned couplings has not been checked.
+
+## Larger groups and direct tuning (in progress, 12-24)
+Same terms (loops up to six links), 8^4, hot starts, b from chi(2,2). Matching the full theory's short loops: Sigma(72x3) reaches 5.40 at 1.01 x the kappa 3.5 couplings (1.02 freezes); Sigma(216x3) 5.40 (kappa 4 targets). An early version of `looptune` used 20 sweeps for a 20x20 covariance; fixed (running average).
+`scripts/loop_opt.py` lowers chi(2,2) directly at fixed estimated free-energy distance to the frozen state. Sigma(360x3), chi(2,2) by step: .763 .717 .655 .603 .524 .418 .319 (full theory .37).
+Longer runs: step 6 freezes on 8^4 in all three copies; step 5 steady so far. Cold starts stay frozen at every coupling tested: equilibrium of the unfrozen phase not established. Limits set by the user: no auxiliary variables, no loops beyond six links.

@@ -1,0 +1,12 @@
+g_S216_k2.5_b5.7_s1|1|OC_FULL=1 OC_LOOPS=4 OC_TS=100 OC_SAVE=stage29/S216_k2.5_b5.7_s1.cfg build/fg/heff S216 8 2.5 0.75 5.7 hot 250 400 1
+g_S216_k2.5_b5.7_s2|1|OC_FULL=1 OC_LOOPS=4 OC_TS=100 OC_SAVE=stage29/S216_k2.5_b5.7_s2.cfg build/fg/heff S216 8 2.5 0.75 5.7 hot 250 400 2
+g_S216_k2.5_b5.7_s3|1|OC_FULL=1 OC_LOOPS=4 OC_TS=100 OC_SAVE=stage29/S216_k2.5_b5.7_s3.cfg build/fg/heff S216 8 2.5 0.75 5.7 hot 250 400 3
+g_S216_k2.5_b5.7_s4|1|OC_FULL=1 OC_LOOPS=4 OC_TS=100 OC_SAVE=stage29/S216_k2.5_b5.7_s4.cfg build/fg/heff S216 8 2.5 0.75 5.7 hot 250 400 4
+g_S648_k3_b5.7_s1|1|OC_FULL=1 OC_LOOPS=4 OC_TS=100 OC_SAVE=stage29/S648_k3_b5.7_s1.cfg build/fg/heff S648 8 3 0.75 5.7 hot 250 400 1
+g_S648_k3_b5.7_s2|1|OC_FULL=1 OC_LOOPS=4 OC_TS=100 OC_SAVE=stage29/S648_k3_b5.7_s2.cfg build/fg/heff S648 8 3 0.75 5.7 hot 250 400 2
+g_S648_k3_b5.7_s3|1|OC_FULL=1 OC_LOOPS=4 OC_TS=100 OC_SAVE=stage29/S648_k3_b5.7_s3.cfg build/fg/heff S648 8 3 0.75 5.7 hot 250 400 3
+g_S648_k3_b5.7_s4|1|OC_FULL=1 OC_LOOPS=4 OC_TS=100 OC_SAVE=stage29/S648_k3_b5.7_s4.cfg build/fg/heff S648 8 3 0.75 5.7 hot 250 400 4
+g_S1080_k3.5_b5.7_s1|1|OC_FULL=1 OC_LOOPS=4 OC_TS=100 OC_SAVE=stage29/S1080_k3.5_b5.7_s1.cfg build/fg/heff S1080 8 3.5 0.75 5.7 hot 250 400 1
+g_S1080_k3.5_b5.7_s2|1|OC_FULL=1 OC_LOOPS=4 OC_TS=100 OC_SAVE=stage29/S1080_k3.5_b5.7_s2.cfg build/fg/heff S1080 8 3.5 0.75 5.7 hot 250 400 2
+g_S1080_k3.5_b5.7_s3|1|OC_FULL=1 OC_LOOPS=4 OC_TS=100 OC_SAVE=stage29/S1080_k3.5_b5.7_s3.cfg build/fg/heff S1080 8 3.5 0.75 5.7 hot 250 400 3
+g_S1080_k3.5_b5.7_s4|1|OC_FULL=1 OC_LOOPS=4 OC_TS=100 OC_SAVE=stage29/S1080_k3.5_b5.7_s4.cfg build/fg/heff S1080 8 3.5 0.75 5.7 hot 250 400 4

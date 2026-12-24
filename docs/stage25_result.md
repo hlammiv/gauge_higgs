@@ -58,3 +58,5 @@ F_dis: integral of dS/dbeta from beta = 0, hot starts, 6^4, 30 points (`heff_dis
 2O and 2I: the flux-rich state is confirmed at small kappa (2I .139; 2O .293, .473): sharp jump, hot and crystal starts agree just above it, no period-2 order. Probable at 2I .263, 2O .675 (crystal starts still melting). Open at 2I .375, .65 and 2O 1.0: both starts stay where they are.
 2T: jump of about .35 in a at kappa 1.6 on 8^4 and 12^4 with hysteresis: first order at least down to 1.6. 
 Better crystals (stage26 coolings): r* 2O 6.83, 2I 6.33, Sigma(36x3) 2.667; ends of the frozen phase 2O (1.47, 5.95), Sigma(36x3) (4.3, 4.5), Sigma(72x3) (3.17, 5.19). The figure and stage25/summary.txt include them; the tables above are older.
+
+Coolings on 3^4 and 5^4 (240 runs, Sigma(36x3), 2O, 2I; `p26_cool35.jobs`): no state better than those on 4^4 at any r. Largest x/a on L = 3, 4, 5, 6: Sigma(36x3) 2.03, 2.667, 2.18, 2.35; 2O 6.29, 6.83, 6.44, 6.42; 2I 5.65, 6.33, 5.80, 5.77. The crystal lines and the figure stay as they are. The 5^4 and 6^4 coolings end in defective states, so they bound only what was found, not the true ground state.
