@@ -1,0 +1,3 @@
+# oneclu group=S108 L=8 kappa=3 r=0.792250 beta=5.7 start=hot therm=300 meas=20 seed=1
+# a err tau | dFdbeta err tau | M-acceptance ms/sweep
+4.577582 0.003680 1.6  4.227562 0.003327 1.7  0.495 36.49
