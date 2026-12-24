@@ -2,7 +2,7 @@
 //   weight exp(-a A - (A-A0)^2/(2 s^2) + 2 kappa sum_links W(U)),  A = sum_p (1 - 1/3 Re Tr U_p), A0 = e0 Np, s^2 = 0.05 Np;  b(e0) = a + <A-A0>/s^2
 //   orbit_mixed_su3 <S108|S216|S648|S1080> <L> <T> <kappa> <e0> <a_init> [therm=4000] [meas=20000] [seed=1]
 // OM_PURE=1: links restricted to H (kappa = infinity). NOT to be used for Sigma(1080) before the blind Higgs value is committed.
-// OM_FREE=1: canonical run at beta=a_init. OM_START=cold|hot|slab|haar. OM_NOJUMP=1: no H heatbath (test: averages must not change).
+// OM_FREE=1: canonical run at beta=a_init. OM_START=cold|hot|slab|haar|gauge (gauge: random gauge transform of U = 1, the disordered phase without trapped flux, for beta > 15). OM_NOJUMP=1: no H heatbath (test: averages must not change).
 #include "orbit/orbit_su3.hpp"
 #include "measure/observables.hpp"
 #include <chrono>
@@ -18,6 +18,7 @@ int main(int c, char** v) {
   Lattice<4> lat({L, L, L, T}); const std::int64_t V = lat.vol; const double Np = double(lat.n_plaq()), A0 = e0*Np;
   std::vector<M3> U(4*V, one()); auto rh = [&] { return O.H[std::min(O.H.size()-1, std::size_t(R()*O.H.size()))]; };
   for (std::int64_t s = 0; s < V; ++s) for (int m = 0; m < 4; ++m) { if (!strcmp(st, "haar")) U[4*s+m] = haar(R); else if (!strcmp(st, "hot") || (!strcmp(st, "slab") && s/(V/T) < T/2)) U[4*s+m] = rh(); }
+  if (!strcmp(st, "gauge")) { std::vector<M3> g(V); for (auto& x : g) x = haar(R); for (std::int64_t s = 0; s < V; ++s) for (int m = 0; m < 4; ++m) U[4*s+m] = dag(g[s])*g[lat.neighbor_fwd(s, m)]; }
   auto lk = [&](std::int64_t s, int m) -> M3& { return U[4*s+m]; };
   auto F = [&](std::int64_t s, int m) { return lat.neighbor_fwd(s, m); }; auto B = [&](std::int64_t s, int m) { return lat.neighbor_bwd(s, m); };
   auto plq = [&](std::int64_t s, int m, int n) { return retr(lk(s,m)*lk(F(s,m),n), dag(lk(s,n)*lk(F(s,n),m)))/3; };
