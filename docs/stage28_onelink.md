@@ -26,3 +26,6 @@ Full theory, U = h M: loops of U and loops of the nearest elements h alone have 
 | Sigma(360x3), 8, 4.6 | 1.02 | 1.03 | 1.06 | 1.04 |
 
 So the exact discrete action (all M integrated out) has the scaling physics for all four groups; the one-link truncation loses it. The cluster of the four links of one plaquette is a correction of at most .14 per plaquette and does not help. Missing: the response of neighbouring links in DIFFERENT plaquettes to each other (two-link clusters with their staples).
+
+## Range of the exact discrete action (`src/shells.cpp`, 6^4)
+Full-theory configuration; all h fixed except one link. Exact conditional probability of that link, against the one where only the M within R plaquette shells fluctuate (others replaced by r). First trial, two links: Sigma(36x3), kappa 3, beta 5.7: KL .82 (R = 0), .10 (R = 1), .016 (R = 2), noise .025. Sigma(360x3), 5, 5.5: .15, .020, .015, noise .038. An update that carries U across cell borders is essential (without it repeats disagree by .8). More links: p28_sh.jobs.
