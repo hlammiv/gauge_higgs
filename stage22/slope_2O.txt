@@ -1,0 +1,1 @@
+2O L=6 a_dis=1.3716(0.0047) [first/last tenth 1.373 1.372] a_ord=0.3319 x_dis=3.7702(0.0099) x_ord=1.1611 | beta rescaling 0.1125 + staple^2 term 0.2998(0.0029) = 0.4123  measured 0.397
