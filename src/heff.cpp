@@ -12,6 +12,8 @@
 #include "measure/observables.hpp"
 #include "orbit/xoshiro.hpp"
 #include "rep/finite_subgroups.hpp"
+#include <algorithm>
+#include <bit>
 #include <chrono>
 #include <cstdint>
 #include <cstdio>
@@ -21,33 +23,45 @@
 using namespace gh;
 using Id = std::uint16_t;
 
-template <int N> struct Tables {                                   // group as numbers: products, inverses, traces, force vectors
-  static constexpr int dG = N*N - 1;
-  int n; std::vector<Id> mul, inv; std::vector<double> tr; std::vector<std::array<double, 8>> s;   // tr = Re Tr/N, s_a = Im Tr(T_a h)/N
-  std::vector<std::array<Complex, N*N>> el; std::vector<float> flat;                               // flat: h as 2N^2 blocks of n numbers, for Re Tr(h S)
-  Id operator()(Id a, Id b) const { return mul[std::size_t(a)*n + b]; }
+// Element number = a + 512 z: a runs over one representative per centre coset (|H|/N <= 360 of them), z = 0..N-1 is the centre phase exp(2 pi i z/N).
+// The product table is only (|H|/N)^2 and stays in the L2 cache (1080^2 did not: 6 times slower with all cores busy).
+template <int N> struct Tables {
+  static constexpr int dG = N*N - 1; using M = std::array<Complex, N*N>;
+  int n, n0; std::vector<Id> mul, inv; std::array<Id, 3*N> md; std::vector<double> tr; std::vector<std::array<double, 8>> s;   // tr = Re Tr/N, s_a = Im Tr(T_a h)/N
+  std::vector<std::array<float, 2*N*N>> el; std::vector<Complex> trc; std::vector<float> fr, fi;                         // fr, fi: Re, Im Tr(a S) = sum_k f[k] S[k], k-blocks of n0 (padded to np0)
+  int np0;
+  Id operator()(Id a, Id b) const { const unsigned t = mul[std::size_t(a & 511)*n0 + (b & 511)] + (a & ~511u) + (b & ~511u); return Id((t & 511) | md[t >> 9]); }
+  template <class Rng> Id rnd(Rng& R) const { const int i = std::min(n-1, int(R()*n)); return Id(i % n0 + 512*(i/n0)); }
   explicit Tables(const std::vector<Cmat<N>>& gens, int order) {
-    const auto G = close_group<N>(gens); n = int(G.size()); if (n != order) throw std::runtime_error("group order");
-    for (auto& g : G) { std::array<Complex, N*N> m; for (int i = 0; i < N; ++i) for (int j = 0; j < N; ++j) m[N*i+j] = g(i, j); el.push_back(m); }
-    auto same = [&](const std::array<Complex, N*N>& a, const std::array<Complex, N*N>& b) { double d = 0; for (int k = 0; k < N*N; ++k) d += std::norm(a[k]-b[k]); return d < 1e-6; };
-    for (int i = 0; i < n; ++i) { std::array<Complex, N*N> e{}; for (int k = 0; k < N; ++k) e[(N+1)*k] = 1; if (same(el[i], e)) std::swap(el[0], el[i]); }   // identity = 0
-    // lookup by a random linear hash, checked with same()
-    auto hash = [&](const std::array<Complex, N*N>& m) { double h = 0; for (int k = 0; k < N*N; ++k) h += std::sin(1.3*k+.7)*m[k].real() + std::cos(2.1*k+.4)*m[k].imag(); return h; };
-    std::vector<std::pair<double, int>> hs; for (int i = 0; i < n; ++i) hs.push_back({hash(el[i]), i}); std::sort(hs.begin(), hs.end());
-    auto find = [&](const std::array<Complex, N*N>& m) { const double h = hash(m);
-      for (auto it = std::lower_bound(hs.begin(), hs.end(), std::make_pair(h-1e-6, -1)); it != hs.end() && it->first < h+1e-6; ++it) if (same(el[it->second], m)) return it->second;
-      throw std::runtime_error("product not in group"); };
-    mul.resize(std::size_t(n)*n); inv.resize(n);
-    for (int a = 0; a < n; ++a) for (int b = 0; b < n; ++b) { std::array<Complex, N*N> c{}; for (int i = 0; i < N; ++i) for (int k = 0; k < N; ++k) for (int j = 0; j < N; ++j) c[N*i+j] += el[a][N*i+k]*el[b][N*k+j];
-      const int q = find(c); mul[std::size_t(a)*n+b] = Id(q); if (!q) inv[a] = Id(b); }
-    std::vector<std::array<Complex, N*N>> T;                       // Tr(T_a T_b) = delta/2
-    for (int i = 0; i < N; ++i) for (int j = i+1; j < N; ++j) { std::array<Complex, N*N> t{}; t[N*i+j] = t[N*j+i] = .5; T.push_back(t); t[N*i+j] = Complex(0, -.5); t[N*j+i] = Complex(0, .5); T.push_back(t); }
-    for (int d = 1; d < N; ++d) { std::array<Complex, N*N> t{}; const double z = 1/std::sqrt(2.*d*(d+1)); for (int i = 0; i < d; ++i) t[(N+1)*i] = z; t[(N+1)*d] = -d*z; T.push_back(t); }
-    flat.resize(std::size_t(2*N*N)*n);
-    for (int a = 0; a < n; ++a) { double t = 0; for (int i = 0; i < N; ++i) t += el[a][(N+1)*i].real(); tr.push_back(t/N); std::array<double, 8> v{};
-      for (int q = 0; q < dG; ++q) { Complex z = 0; for (int i = 0; i < N; ++i) for (int j = 0; j < N; ++j) z += T[q][N*i+j]*el[a][N*j+i]; v[q] = z.imag()/N; } s.push_back(v);
-      for (int i = 0; i < N; ++i) for (int j = 0; j < N; ++j) { flat[std::size_t(N*i+j)*n+a] = float(el[a][N*j+i].real()); flat[std::size_t(N*N+N*i+j)*n+a] = float(-el[a][N*j+i].imag()); } } }   // sum = Re Tr(h S)
+    const auto G = close_group<N>(gens); n = int(G.size()); n0 = n/N; if (n != order || n % N || n0 > 512) throw std::runtime_error("group order"); np0 = (n0+15)/16*16;
+    std::vector<M> all; for (auto& g : G) { M m; for (int i = 0; i < N; ++i) for (int j = 0; j < N; ++j) m[N*i+j] = g(i, j); all.push_back(m); }
+    auto same = [&](const M& a, const M& b) { double d = 0; for (int k = 0; k < N*N; ++k) d += std::norm(a[k]-b[k]); return d < 1e-6; };
+    Complex ph[N]; for (int z = 0; z < N; ++z) ph[z] = std::polar(1., 2*M_PI*z/N);
+    auto times = [&](M m, Complex c) { for (auto& x : m) x *= c; return m; };
+    M e{}; for (int k = 0; k < N; ++k) e[(N+1)*k] = 1; std::vector<M> rep{e}; std::vector<char> used(n);
+    auto idx = [&](const M& m) { for (int i = 0; i < n; ++i) if (same(all[i], m)) return i; throw std::runtime_error("centre not in group"); };
+    for (int z = 0; z < N; ++z) used[idx(times(e, ph[z]))] = 1;
+    for (int i = 0; i < n; ++i) if (!used[i]) { rep.push_back(all[i]); for (int z = 0; z < N; ++z) used[idx(times(all[i], ph[z]))] = 1; } if ((int)rep.size() != n0) throw std::runtime_error("cosets");
+    auto hash = [&](const M& m) { double h = 0; for (int k = 0; k < N*N; ++k) h += std::sin(1.3*k+.7)*m[k].real() + std::cos(2.1*k+.4)*m[k].imag(); return h; };
+    std::vector<std::pair<double, int>> hs; for (int a = 0; a < n0; ++a) for (int z = 0; z < N; ++z) hs.push_back({hash(times(rep[a], ph[z])), a+512*z}); std::sort(hs.begin(), hs.end());
+    auto find = [&](const M& m) { const double h = hash(m); for (auto it = std::lower_bound(hs.begin(), hs.end(), std::make_pair(h-1e-6, -1)); it != hs.end() && it->first < h+1e-6; ++it)
+      if (same(times(rep[it->second & 511], ph[it->second >> 9]), m)) return it->second; throw std::runtime_error("product not in group"); };
+    for (int i = 0; i < 3*N; ++i) md[i] = Id(512*(i % N));
+    mul.resize(std::size_t(n0)*n0); inv.resize(512*N);
+    for (int a = 0; a < n0; ++a) for (int b = 0; b < n0; ++b) { M c{}; for (int i = 0; i < N; ++i) for (int k = 0; k < N; ++k) for (int j = 0; j < N; ++j) c[N*i+j] += rep[a][N*i+k]*rep[b][N*k+j];
+      const int q = find(c); mul[std::size_t(a)*n0+b] = Id(q); if (!(q & 511)) for (int z = 0; z < N; ++z) inv[a+512*z] = Id(b + 512*((2*N - z - (q >> 9)) % N)); }
+    std::vector<M> T;                                              // Tr(T_a T_b) = delta/2
+    for (int i = 0; i < N; ++i) for (int j = i+1; j < N; ++j) { M t{}; t[N*i+j] = t[N*j+i] = .5; T.push_back(t); t[N*i+j] = Complex(0, -.5); t[N*j+i] = Complex(0, .5); T.push_back(t); }
+    for (int d = 1; d < N; ++d) { M t{}; const double z = 1/std::sqrt(2.*d*(d+1)); for (int i = 0; i < d; ++i) t[(N+1)*i] = z; t[(N+1)*d] = -d*z; T.push_back(t); }
+    tr.resize(512*N); trc.resize(512*N); s.resize(512*N); el.resize(512*N); fr.assign(std::size_t(2*N*N)*np0, 0.f); fi = fr;
+    for (int a = 0; a < n0; ++a) for (int z = 0; z < N; ++z) { const M m = times(rep[a], ph[z]); const int h = a+512*z; Complex t = 0; for (int i = 0; i < N; ++i) t += m[(N+1)*i]; trc[h] = t; tr[h] = t.real()/N;
+      for (int q = 0; q < dG; ++q) { Complex x = 0; for (int i = 0; i < N; ++i) for (int j = 0; j < N; ++j) x += T[q][N*i+j]*m[N*j+i]; s[h][q] = x.imag()/N; }
+      for (int k = 0; k < N*N; ++k) { el[h][k] = float(m[k].real()); el[h][N*N+k] = float(m[k].imag()); }
+      if (!z) for (int i = 0; i < N; ++i) for (int j = 0; j < N; ++j) { const std::size_t k = N*i+j; const Complex x = m[N*j+i]; fr[k*np0+a] = float(x.real()); fr[(k+N*N)*np0+a] = float(-x.imag()); fi[k*np0+a] = float(x.imag()); fi[(k+N*N)*np0+a] = float(x.real()); } } }
 };
+inline float fexp(float x) { x = std::max(x, -87.f); const float t = std::floor(x*1.44269504f + .5f), r = (x - t*.693359375f) + t*2.12194440e-4f;   // relative error ~ 1e-7
+  const float p = 1.f + r*(1.f + r*(.5f + r*(.166666671f + r*(.0416664853f + r*(.00833336077f + r*.00139304355f)))));
+  return p*std::bit_cast<float>((std::int32_t(t) + 127) << 23); }
 
 template <int N> int simulate(const char* name, const std::vector<Cmat<N>>& gens, int order, double C2, char** v) {
   using Vec = std::array<double, 8>;
@@ -56,7 +70,7 @@ template <int N> int simulate(const char* name, const std::vector<Cmat<N>>& gens
   const double c0 = (N*N-1.)/(2*N)*dG/C2, g0 = dG/(4*C2), eps = 1/kap; const char *e1 = std::getenv("HE_B1"), *e2 = std::getenv("HE_B2");
   const double b1 = e1 ? atof(e1) : beta*(1-c0*eps), b2 = e2 ? atof(e2) : beta*beta*g0*eps; const bool met = std::getenv("HE_METRO");
   Lattice<4> lat({L, L, L, L}); const std::int64_t V = lat.vol; std::vector<Id> U(4*V, 0); std::vector<Vec> F(4*V);
-  if (!strcmp(v[5], "hot")) for (auto& u : U) u = Id(R()*G.n); else if (strcmp(v[5], "cold")) { std::fprintf(stderr, "start: hot or cold\n"); return 1; }
+  if (!strcmp(v[5], "hot")) for (auto& u : U) u = G.rnd(R); else if (strcmp(v[5], "cold")) { std::fprintf(stderr, "start: hot or cold\n"); return 1; }
   auto fw = [&](std::int64_t s, int m) { return lat.neighbor_fwd(s, m); };
   // plaquette (s; m, n): P = a b c^-1 d^-1, a = U_m(s), b = U_n(s+m), c = U_m(s+n), d = U_n(s). Force of a: s(P); b: s(a^-1 P a); c: -s(d^-1 P d); d: -s(P)
   struct Pl { std::int64_t l[4]; };
@@ -68,7 +82,7 @@ template <int N> int simulate(const char* name, const std::vector<Cmat<N>>& gens
     for (std::int64_t s = 0; s < V; ++s) for (int m = 0; m < 4; ++m) for (int n = m+1; n < 4; ++n) { const Pl p = links(s, m, n); Id q[4]; Vec t[4]{}; for (int i = 0; i < 4; ++i) q[i] = U[p.l[i]];
       A += 1 - put(q, 1, t); for (int i = 0; i < 4; ++i) for (int k = 0; k < dG; ++k) f[p.l[i]][k] += t[i][k]; }
     for (auto& q : f) for (int k = 0; k < dG; ++k) X += q[k]*q[k]; };
-  double A, X; full(F, A, X); long na = 0, nt = 0; std::vector<float> w(G.n); std::vector<double> cum(G.n);
+  double A, X; full(F, A, X); long na = 0, nt = 0; const int n0 = G.n0, P0 = G.np0; std::vector<float> re(P0), im(P0), w(N*P0);
   auto sweep = [&] {
     for (std::int64_t s = 0; s < V; ++s) for (int m = 0; m < 4; ++m) {
       const std::int64_t l = 4*s+m; Pl p[6]; int pos[6], np = 0;
@@ -76,15 +90,20 @@ template <int N> int simulate(const char* name, const std::vector<Cmat<N>>& gens
         p[np] = m < n ? links(s, m, n) : links(s, n, m); pos[np++] = m < n ? 0 : 3; p[np] = m < n ? links(d, m, n) : links(d, n, m); pos[np++] = m < n ? 2 : 1; }
       Id q[6][4]; for (int i = 0; i < 6; ++i) for (int j = 0; j < 4; ++j) q[i][j] = U[p[i].l[j]];
       const Id u = U[l]; Id h;
-      if (met) h = Id(R()*G.n);
+      if (met) h = G.rnd(R);
       else {                                                       // Re Tr(h S), S = sum of staples: closed with the link removed
         float S[2*N*N]{}; for (int i = 0; i < 6; ++i) { const Id* a = q[i]; Id t;
           if (pos[i] == 0) t = G(a[1], G.inv[G(a[3], a[2])]); else if (pos[i] == 1) t = G(G.inv[G(a[3], a[2])], a[0]);
           else if (pos[i] == 2) t = G(G.inv[G(a[0], a[1])], a[3]); else t = G(a[2], G.inv[G(a[0], a[1])]);   // c, d: from P^-1 = d c b^-1 a^-1
-          for (int k = 0; k < N*N; ++k) { S[k] += float(G.el[t][k].real()); S[N*N+k] += float(G.el[t][k].imag()); } }
-        std::fill(w.begin(), w.end(), 0.f); for (int k = 0; k < 2*N*N; ++k) { const float z = S[k]*float(b1/N); const float* f = &G.flat[std::size_t(k)*G.n]; for (int i = 0; i < G.n; ++i) w[i] += z*f[i]; }
-        float mx = w[0]; for (int i = 1; i < G.n; ++i) mx = std::max(mx, w[i]); double c = 0; for (int i = 0; i < G.n; ++i) cum[i] = c += std::exp(double(w[i]-mx));
-        h = Id(std::min<std::ptrdiff_t>(G.n-1, std::lower_bound(cum.begin(), cum.end(), R()*c) - cum.begin())); }
+          for (int k = 0; k < 2*N*N; ++k) S[k] += G.el[t][k]; }
+        std::fill(re.begin(), re.end(), 0.f); std::fill(im.begin(), im.end(), 0.f);
+        for (int k = 0; k < 2*N*N; ++k) { const float z = S[k]*float(b1/N); const float *f = &G.fr[std::size_t(k)*P0], *g = &G.fi[std::size_t(k)*P0]; float *x = re.data(), *y = im.data(); for (int i = 0; i < P0; ++i) { x[i] += z*f[i]; y[i] += z*g[i]; } }
+        float mx = -1e30f; for (int z = 0; z < N; ++z) { const float c = float(std::cos(2*M_PI*z/N)), d = float(std::sin(2*M_PI*z/N)); float* q0 = &w[z*P0]; for (int i = 0; i < P0; ++i) q0[i] = c*re[i] - d*im[i];
+          float l[8]; std::fill(l, l+8, -1e30f); for (int i = 0; i < n0/8*8; i += 8) for (int k = 0; k < 8; ++k) l[k] = l[k] > q0[i+k] ? l[k] : q0[i+k]; for (int i = n0/8*8; i < n0; ++i) mx = std::max(mx, q0[i]); for (float t : l) mx = std::max(mx, t); }
+        double bs[3*32], c = 0; const int nb = P0/16; for (int z = 0; z < N; ++z) { float* q0 = &w[z*P0]; for (int i = 0; i < P0; ++i) q0[i] = fexp(q0[i]-mx); for (int i = n0; i < P0; ++i) q0[i] = 0;
+          for (int b = 0; b < nb; ++b) { float l[8]{}; for (int i = 0; i < 16; i += 8) for (int k = 0; k < 8; ++k) l[k] += q0[16*b+i+k]; double t = 0; for (float y : l) t += y; bs[z*nb+b] = t; c += t; } }
+        double r = R()*c; int b = 0; while (b < N*nb-1 && r >= bs[b]) r -= bs[b++]; int i = 0, last = 0; const float* q0 = &w[16*b]; for (; i < 16; ++i) if (q0[i] > 0) { last = i; if (r < q0[i]) break; r -= q0[i]; } if (i == 16) i = last;
+        h = Id((b % nb)*16 + i + 512*(b/nb)); }
       if (h == u) { ++na; ++nt; continue; }
       Vec self{}, df[6][4]{}; double dA = 0, dX = 0;
       for (int i = 0; i < 6; ++i) { Id z[4] = {q[i][0], q[i][1], q[i][2], q[i][3]}; dA += put(z, -1, df[i]); z[pos[i]] = h; dA -= put(z, 1, df[i]); for (int k = 0; k < dG; ++k) self[k] += df[i][pos[i]][k]; }
@@ -95,7 +114,7 @@ template <int N> int simulate(const char* name, const std::vector<Cmat<N>>& gens
       for (int i = 0; i < 6; ++i) for (int j = 0; j < 4; ++j) if (j != pos[i]) for (int k = 0; k < dG; ++k) F[p[i].l[j]][k] += df[i][j][k]; } };
   double drift = 0; auto refresh = [&] { const double a = A, x = X; full(F, A, X); drift = std::max({drift, std::abs(a-A), std::abs(x-X)}); };
   auto poly = [&] { double t = 0; for (int m = 0; m < 4; ++m) { Complex z = 0; for (std::int64_t s = 0; s < V; ++s) { std::int64_t y = s; Id g = 0; for (int i = 0; i < L; ++i) { g = G(g, U[4*y+m]); y = fw(y, m); }
-      for (int i = 0; i < N; ++i) z += G.el[g][(N+1)*i]; } t += std::abs(z)/(4.*N*V); } return t; };
+      z += G.trc[g]; } t += std::abs(z)/(4.*N*V); } return t; };
   // HE_LOOPS=n: Wilson loops W(r,t) of the h links, r,t <= 3, every n sweeps; 10 block means printed. Not the loops of the original U (perimeter factor and O(1/kappa) insertions missing).
   const int nl = std::getenv("HE_LOOPS") ? atoi(std::getenv("HE_LOOPS")) : 0; double wb[10][3][3]{}; int wn[10]{};
   auto loops = [&](int blk) { std::vector<Id> ln[3]; for (int r = 0; r < 3; ++r) { ln[r].resize(4*V); for (std::int64_t s = 0; s < V; ++s) for (int m = 0; m < 4; ++m) { std::int64_t y = s; for (int i = 0; i < r; ++i) y = fw(y, m); ln[r][4*s+m] = r ? G(ln[r-1][4*s+m], U[4*y+m]) : U[4*s+m]; } }
