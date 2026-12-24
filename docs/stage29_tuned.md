@@ -34,3 +34,17 @@ Longer runs: step 6 freezes on 8^4 in all three copies; step 5 steady so far. Co
 | 1.00 | 5.741(6) | 5.747(11) | not run (iteration 6 at 1.00: stuck) |
 
 Open: other ordered states (crystals; delta penalties could favour them), window in b, 12^4, reflection positivity with these penalties, milder penalties.
+
+## Reflection positive version (rectangle: linear term only, positive coupling)
+Plane through sites: only the 1x2 rectangle with its long side in time crosses it (loop = Tr(A B^+), A above, B below, no link of the plane in it). Sufficient condition: the rectangle weight is a positive definite function on the group (`scripts/loop_rp.py`); the tuned rectangle functions above fail by about .2 % of the largest coefficient; exp(c Re Tr/3), c > 0, passes exactly, and all other couplings are free. This gives a positive two-step transfer matrix, not a single-step one.
+
+Sigma(360x3), `stage29/opt_rpA.log` iteration 3 (couplings `stage29/rpA3.txt`), all couplings times s:
+
+| s | b 2x2, 8^4 | b 2x3, 8^4 | 12^4 | half-frozen start, 6^4 |
+|---|---|---|---|---|
+| .96 | 5.633(3) | 5.623(4) | 5.634(1), 5.624(2) | melts |
+| 1.00 | 5.777(4) | 5.763(4) | 5.779(2), 5.771(1) | melts |
+| 1.03 | 5.883(3) | 5.865(4) | | melts |
+
+Free energy at s = 1: 14.3 per site better than the frozen state. Slow cooling (3^4, 4^4; 12 runs): ordered states at best 24.94 per site against 27.73 (ln Z/V - ln|H| of the unfrozen state), entropy of the ordered state not counted; two lattices started in these states (6^4 from 3^4, 8^4 from 4^4) melt into the unfrozen state within 300 sweeps.
+Sigma(216x3), same tuning (`opt_S648m.log`): chi22 .35 on 6^4 from iteration 5 on. Sigma(72x3) (`opt_S216m.log`): 1.13 -> .60 after 25 iterations, still falling.
