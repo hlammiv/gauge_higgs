@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Direct tuning of the discrete-loop action for scaling (docs/stage29_tuned.md): lowers chi(2,2) at fixed free-energy distance to the frozen state.
 loop_opt.py <group> <start couplings with commas> <mask 20 digits> <replicas> <iterations> <goal chi22> <tag>       (run in the campaign folder; uses build/la/heff; LO_L = lattice size, default 8)
-LO_BOTH=<gain>: steers chi22 to the goal and chi23 to LO_G23 (.32) together with the shortest step, the distance to the frozen state changing by <gain> per step; LO_D0 = distance at the start (loop_fe.py): the two ratios are only held until the distance is above 1.
+LO_BOTH=<gain>: steers chi22 to the goal and chi23 to LO_G23 (.32) together with the shortest step, the distance to the frozen state changing by <gain> per step; LO_X = file of competing ordered states (distance at the start, 20 averages of the terms): the gain then refers to the closest of them, frozen state included, and stops at LO_DMAX (3).
+LO_D0 = distance at the start (loop_fe.py): the two ratios are only held until the distance is above 1.
 LO_MARGIN=1: instead raises the distance to the frozen state while chi22 is steered to the goal.
 dchi22/dc from covariances with the terms; d(F_unfrozen - S_frozen)/dc = n_k (<O> - O(frozen)); step = steepest descent in the metric Cov, with the distance to freezing not allowed to shrink."""
 import sys, os, subprocess, numpy as np
@@ -31,10 +32,17 @@ for it in range(nit):
         Hb = .7*Hb+.3*H; gb = .7*gb+.3*gr; wb = .7*wb+.3; eps = min(eps*1.1, .08)
     H = (Hb/wb)[np.ix_(on, on)]; gr = (gb/wb)[on]; a = (nk*(m[:20]-froz))[on]; s = np.sqrt(np.diag(H)); K = H/np.outer(s, s); K += .03*np.eye(len(K)); K = K*np.outer(s, s); hg = np.linalg.solve(K, gr); ha = np.linalg.solve(K, a)
     if "LO_BOTH" in os.environ:
-        A = np.array([gr, (g3b/wb)[on], a]); r = np.array([.35*(goal-chi22(m[20:])), .35*(float(os.environ.get("LO_G23", .32))-chi23(m[20:])), float(os.environ["LO_BOTH"])]); hold = "LO_D0" in os.environ and float(os.environ["LO_D0"])+Gd < 1; r = r*np.array([0, 0, 1]) if hold else r; q = float(os.environ.get("LO_STEP", .15))*min(1, eps/.04)
+        if "LO_X" in os.environ:
+            if it == 0 or 'XC' not in globals(): XC = np.loadtxt(os.environ["LO_X"], ndmin=2); XD = np.append(XC[:, 0], float(os.environ.get("LO_D0", 10))); XO = np.vstack([XC[:, 1:], froz]); XG = XD.copy()
+            if frozen: XD = XG.copy()
+            else: XG = XD.copy()
+            AX = (nk*(m[:20]-XO))[:, on]; iw = int(np.argmin(XD)); a = AX[iw]; print("   closest competitor %d at %.2f" % (iw, XD[iw]))
+        A = np.array([gr, (g3b/wb)[on], a]); r = np.array([.35*(goal-chi22(m[20:])), .35*(float(os.environ.get("LO_G23", .32))-chi23(m[20:])), float(os.environ["LO_BOTH"])]); X = "LO_X" in os.environ; D = XD.min() if X else float(os.environ.get("LO_D0", 99))+Gd; hold = D < 1; r[2] = 0 if X and D > float(os.environ.get("LO_DMAX", 3)) else r[2]; r = r*np.array([0, 0, 1]) if hold else r; q = float(os.environ.get("LO_STEP", .15))*min(1, eps/.04)
         s3 = chi23(m[20:]); sg = 1/max(1, (e[1]/.03)**2) if np.isfinite(s3) and np.isfinite(e[1]) else 0          # chi23 only counts when it is measured well
         W = [0, 2] if sg < .05 else [0, 1, 2]; A = A[W]; r = r[W]; r = r*np.array([1, sg, 1])[W]; Ki = np.linalg.solve(K, A.T); d = Ki @ np.linalg.solve(A @ Ki+1e-9*np.eye(len(W)), r); d *= min(1, q/np.sqrt(d @ K @ d), .3/np.abs(d).max())
-        c[on] += d; Gd += a @ d; step = True; continue
+        c[on] += d; Gd += a @ d; step = True
+        if X: XD = XD+AX @ d
+        continue
     if MARGIN:                                                                          # steepest ascent of the distance at fixed chi22, plus a correction towards the goal; length in the metric <= LO_STEP
         d = ha - (gr @ ha)/(gr @ hg)*hg; q = float(os.environ.get("LO_STEP", .15)) if step else .02; d *= q*min(1, eps/.04)/np.sqrt(d @ K @ d); u = (goal-chi22(m[20:]))*.5/(gr @ hg)*hg; un = np.sqrt(u @ K @ u); d += u*min(1, q/un)
         d *= min(1, .3/np.abs(d).max()); c[on] += d; Gd += a @ d; step = True; continue
