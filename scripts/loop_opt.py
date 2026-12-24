@@ -1,0 +1,32 @@
+#!/usr/bin/env python3
+"""Direct tuning of the discrete-loop action for scaling (docs/stage29_tuned.md): lowers chi(2,2) at fixed free-energy distance to the frozen state.
+loop_opt.py <group> <start couplings with commas> <mask 20 digits> <replicas> <iterations> <goal chi22> <tag>       (run in the campaign folder; uses build/la/heff, L = 8)
+dchi22/dc from covariances with the terms; d(F_unfrozen - S_frozen)/dc = n_k (<O> - O(frozen)); step = steepest descent in the metric Cov, with the distance to freezing not allowed to shrink."""
+import sys, os, subprocess, numpy as np
+g, c0, mask, nr, nit, goal, tag = sys.argv[1], np.array(sys.argv[2].split(","), float), sys.argv[3], int(sys.argv[4]), int(sys.argv[5]), float(sys.argv[6]), sys.argv[7]
+c0 = np.resize(np.append(c0, np.zeros(20)), 20) if len(c0) < 20 else c0; on = np.array([m == "1" for m in mask]); L = 8; V = L**4
+nk = np.repeat([6., 12., 48., 16.], 5); nk[10:15] = 48; nk[15:] = 16; froz = np.tile([1., 1., 0., 1., 1.], 4)     # loops per site: 6 plaquettes, 12 rectangles, 48 chairs, 16 parallelograms
+D = f"opt_{tag}"; os.makedirs(D, exist_ok=True); env = dict(os.environ, LA_OPS="1", OC_LOOPS="4", OMP_NUM_THREADS="1")
+chi22 = lambda w: -np.log(w[..., 4]*w[..., 0]/(w[..., 1]*w[..., 3])); chi23 = lambda w: -np.log(w[..., 5]*w[..., 1]/(w[..., 2]*w[..., 4]))
+def run(c, it, start, therm, meas):
+    P = []; s = ",".join("%.5f" % x for x in c)
+    for r in range(nr): P.append(subprocess.Popen(["nice", "-n", "19", "build/la/heff", g, str(L), s, "1", start(r), str(therm), str(meas), str(1000*it+r+1)], stdout=subprocess.PIPE, text=True, env=dict(env, OC_SAVE=f"{D}/new{r}.cfg")))
+    X = [np.array([l.split()[1:] for l in p.communicate()[0].split("\n") if l.startswith("OPS")], float) for p in P]; assert all(p.returncode == 0 for p in P); return X
+c = c0.copy(); good = c.copy(); start = lambda r: "hot"; eps = .04; margin = 0.; Gd = 0.; Hb = 0; gb = 0; wb = 0; p0 = None
+for it in range(nit):
+    X = run(c, it, start, 200 if it == 0 else 50, 200); pl = np.array([x[-10:, 0].mean() for x in X]); pf = np.array([x[:10, 0].mean() for x in X]); A = np.concatenate(X); m = A.mean(0)
+    frozen = pl.max() > np.median(pf)+.06 or pl.max() > np.median(pl)+.06
+    J = np.array([[f(np.concatenate(X[:i]+X[i+1:])[:, 20:].mean(0)) for f in (chi22, chi23)] for i in range(nr)]); e = ((nr-1)*((J-J.mean(0))**2).mean(0))**.5
+    print("IT %d plaq %.4f (max %.4f) chi22 %.4f(%.4f) chi23 %.4f(%.4f) dist %+.3f eps %.3f %s C %s" % (it, m[0], pl.max(), chi22(m[20:]), e[0], chi23(m[20:]), e[1], Gd, eps, "FROZEN" if frozen else "", ",".join("%.4f" % x for x in c)), flush=True)
+    if frozen:
+        if it == 0: sys.exit("frozen at the start")
+        c = good.copy(); Gd = Gg; eps *= .5; margin += .01; step = None
+    else:
+        for r in range(nr): os.replace(f"{D}/new{r}.cfg", f"{D}/r{r}.cfg")
+        start = lambda r: f"{D}/r{r}.cfg"; good = c.copy(); Gg = Gd
+        if chi22(m[20:]) < goal: print("GOAL"); break
+        Z = np.concatenate([x-x.mean(0) for x in X]); N = V*nk; n = len(Z); O = Z[:, :20]*N; w = Z[:, 20:]/m[20:]; dl = w.T @ O/n; gr = -(dl[4]+dl[0]-dl[1]-dl[3]); H = O.T @ O/n/V
+        Hb = .7*Hb+.3*H; gb = .7*gb+.3*gr; wb = .7*wb+.3; eps = min(eps*1.1, .08)
+    H = (Hb/wb)[np.ix_(on, on)]; gr = (gb/wb)[on]; a = (nk*(m[:20]-froz))[on]; s = np.sqrt(np.diag(H)); K = H/np.outer(s, s); K += .03*np.eye(len(K)); K = K*np.outer(s, s); hg = np.linalg.solve(K, gr); ha = np.linalg.solve(K, a)
+    d = -hg; mu = max(0., (margin-a @ d/max(1e-9, abs(gr @ hg))*eps)/(a @ ha)) if a @ d < 0 else 0.; d = -(hg - (gr @ ha)/(a @ ha)*ha) if a @ d < 0 else d
+    d *= min(eps/max(1e-9, -gr @ d), .25/np.abs(d).max()); d += margin*ha/(a @ ha); c[on] += d; Gd += a @ d
