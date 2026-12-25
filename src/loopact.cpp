@@ -2,14 +2,16 @@
 // functions f (re, re^2, im^2, re^3, delta(loop = 1); re + i im = Tr/3) of c[k][f] f(loop), every loop once. h: heatbath of the linear part, accept step for the rest.
 //   loopact <group> <L> <couplings: up to 20 numbers with commas, shape-major, missing = 0> <scale> <hot|cold|file> <therm> <meas> <seed>
 // Environment as oneclu: OC_TS, OC_SAVE, OC_LOOPS. LA_RAMP=f0:f1 multiplies all couplings by a factor going from f0 to f1 during therm (cooling). LA_OPS=1: with OC_LOOPS=n, prints after every n-th sweep the 20 averages of the terms and the nine loops W(q,p) (for scripts/loop_opt.py).
+// <L> can be LxT (e.g. 16x5): L^3 x T, time = direction 3, hot or cold starts only, no OC_SAVE. OC_POLY=n: every n sweeps a line PL <Re P> <Im P> <E>, P = volume average of the time-like Polyakov loop / N, E = exponent of the weight at scale 1 (for reweighting in the scale; scripts/poly_fss.py).
 #define main heff_main
 #include <cstring>
 #include "heff.cpp"
 #undef main
 template <int N> int run(const std::vector<Cmat<N>>& gens, int ord, char** v) {
-  constexpr int N2 = N*N; const int L = atoi(v[2]), th = atoi(v[6]), ms = atoi(v[7]); Xo R(strtoull(v[8], 0, 10)); constexpr int NF = 5; double C[20]{}; { const char* p = v[3]; for (int i = 0; i < 20 && *p; ++i) { char* e; C[i] = std::strtod(p, &e)*atof(v[4]); if (e == p) return 1; p = *e == ',' ? e+1 : e; } }
+  constexpr int N2 = N*N; const char* xT = std::strchr(v[2], 'x'); const int L = atoi(v[2]), LT = xT ? atoi(xT+1) : L, th = atoi(v[6]), ms = atoi(v[7]); Xo R(strtoull(v[8], 0, 10)); constexpr int NF = 5; double C[20]{}; { const char* p = v[3]; for (int i = 0; i < 20 && *p; ++i) { char* e; C[i] = std::strtod(p, &e)*atof(v[4]); if (e == p) return 1; p = *e == ',' ? e+1 : e; } }
   const Tables<N> G(gens, ord);
-  Lattice<4> lat({L, L, L, L}); const std::int64_t V = lat.vol; std::vector<Id> h(4*V, 0); const std::string w = v[5];
+  if (LT != L && ((std::string(v[5]) != "hot" && std::string(v[5]) != "cold") || std::getenv("OC_SAVE"))) { std::fprintf(stderr, "L x T: hot or cold start, no OC_SAVE\n"); return 1; }
+  Lattice<4> lat({L, L, L, LT}); const std::int64_t V = lat.vol; std::vector<Id> h(4*V, 0); const std::string w = v[5];
   if (w == "hot") for (auto& x : h) x = G.rnd(R); else if (w != "cold") { FILE* f = std::fopen(v[5], "rb"); int hd[2]{}; if (!f || std::fread(hd, 4, 2, f) != 2 || hd[1] != G.n || L % hd[0]) { std::fprintf(stderr, "bad config\n"); return 1; }
     const int l = hd[0]; std::vector<Id> q(4ll*l*l*l*l); if (std::fread(q.data(), sizeof(Id), q.size(), f) != q.size()) return 1; std::fclose(f); std::array<int, 4> x; for (std::int64_t s = 0; s < V; ++s) { lat.coords(s, x); std::int64_t y = 0; for (int i = 3; i >= 0; --i) y = y*l + x[i]%l; for (int m = 0; m < 4; ++m) h[4*s+m] = q[4*y+m]; } }
   std::vector<Id> ids; for (int z = 0; z < N; ++z) for (int i = 0; i < G.n0; ++i) ids.push_back(Id(i+512*z)); const int nh = int(ids.size());
@@ -36,11 +38,16 @@ template <int N> int run(const std::vector<Cmat<N>>& gens, int ord, char** v) {
   const bool ops = std::getenv("LA_OPS"); if (ops && !wk[0].empty() && cnt[1] && std::none_of(wk[0].begin(), wk[0].end(), [](const W& w) { return w.k > 0; })) { std::fprintf(stderr, "LA_OPS needs a six-link coupling\n"); return 1; }
   auto terms = [&] { double o[20]{}; for (std::int64_t s = 0; s < V; ++s) for (int m = 0; m < 4; ++m) { const std::int64_t s1 = fw(s, m); for (const W& w : wk[m]) { std::int64_t y = s1; Id p = 0; for (int i = 1; i < w.n; ++i) { const int a = std::abs(w.s[i])-1; if (w.s[i] > 0) { p = G(p, h[4*y+a]); y = fw(y, a); } else { y = lat.neighbor_bwd(y, a); p = G(p, G.inv[h[4*y+a]]); } } p = G(h[4*s+m], p); const double x = G.trc[p].real()/N, z = G.trc[p].imag()/N; double* q = o+NF*w.k; q[0] += x; q[1] += x*x; q[2] += z*z; q[3] += x*x*x; q[4] += x > .9999; } }
     std::printf("OPS"); for (int i = 0; i < 20; ++i) std::printf(" %.7g", o[i]/(double(V)*cnt[i/NF])); double old[3][3]; std::memcpy(old, wb[0], sizeof old); loops(0); for (int q = 0; q < 3; ++q) for (int p = 0; p < 3; ++p) std::printf(" %.7g", wb[0][q][p]-old[q][p]); std::printf("\n"); };
+  const int npl = std::getenv("OC_POLY") ? atoi(std::getenv("OC_POLY")) : 0; const double sc = atof(v[4]);
+  auto poly = [&] { double pr = 0, pi = 0, e = 0; std::array<int, 4> x; std::int64_t n3 = 0;
+    for (std::int64_t s = 0; s < V; ++s) { lat.coords(s, x); if (x[3]) continue; Id p = 0; std::int64_t y = s; for (int t = 0; t < LT; ++t) { p = G(p, h[4*y+3]); y = fw(y, 3); } pr += G.trc[p].real()/N; pi += G.trc[p].imag()/N; ++n3; }
+    for (std::int64_t s = 0; s < V; ++s) for (int m = 0; m < 4; ++m) { const std::int64_t s1 = fw(s, m); for (const W& w : wk[m]) { std::int64_t y = s1; Id p = 0; for (int i = 1; i < w.n; ++i) { const int a = std::abs(w.s[i])-1; if (w.s[i] > 0) { p = G(p, h[4*y+a]); y = fw(y, a); } else { y = lat.neighbor_bwd(y, a); p = G(p, G.inv[h[4*y+a]]); } } p = G(h[4*s+m], p); e += (C[NF*w.k]*G.trc[p].real()/N + V1[512*N*w.k+p])/w.n; } }
+    std::printf("PL %.6f %.6f %.3f\n", pr/n3, pi/n3, e/sc); };
   const auto t0 = std::chrono::steady_clock::now(); for (int t = 0; t < th; ++t) { f = f0*std::pow(f1/f0, (t+1.)/th); sweep(); } f = f1;
-  Stats sa; double ta = 0; for (int t = 0; t < ms; ++t) { sweep(); const double a = meas(); sa.add(a); ta += a; if (nts && t % nts == nts-1) { std::printf("TS %d %.4f\n", t+1, ta/nts); std::fflush(stdout); ta = 0; } if (nl && t % nl == 0) { if (ops) terms(); else loops(std::min(9, 10*t/ms)); } }
+  Stats sa; double ta = 0; for (int t = 0; t < ms; ++t) { sweep(); const double a = meas(); sa.add(a); ta += a; if (nts && t % nts == nts-1) { std::printf("TS %d %.4f\n", t+1, ta/nts); std::fflush(stdout); ta = 0; } if (npl && t % npl == npl-1) poly(); if (nl && t % nl == 0) { if (ops) terms(); else loops(std::min(9, 10*t/ms)); } }
   const double sec = std::chrono::duration<double>(std::chrono::steady_clock::now()-t0).count();
   if (const char* sv = std::getenv("OC_SAVE")) { std::vector<Id> q(4*V); std::array<int, 4> x; for (std::int64_t s = 0; s < V; ++s) { lat.coords(s, x); std::int64_t y = 0; for (int i = 3; i >= 0; --i) y = y*L + x[i]; for (int m = 0; m < 4; ++m) q[4*y+m] = h[4*s+m]; } const int hd[2] = {L, G.n}; FILE* f = std::fopen(sv, "wb"); if (!f) return 1; std::fwrite(hd, 4, 2, f); std::fwrite(q.data(), sizeof(Id), q.size(), f); std::fclose(f); }
-  std::printf("# loopact group=%s L=%d kappa=0 r=0 beta=%s c=%s start=%s therm=%d meas=%d seed=%s\n# a err tau | acceptance ms/sweep\n%.6f %.6f %.1f  %.3f %.2f\n", v[1], L, v[4], v[3], v[5], th, ms, v[8], sa.mean(), sa.tau_error(), sa.tau_int(), hn ? double(ha)/hn : 1., 1e3*sec/(th+ms));
+  std::printf("# loopact group=%s L=%s kappa=0 r=0 beta=%s c=%s start=%s therm=%d meas=%d seed=%s\n# a err tau | acceptance ms/sweep\n%.6f %.6f %.1f  %.3f %.2f\n", v[1], v[2], v[4], v[3], v[5], th, ms, v[8], sa.mean(), sa.tau_error(), sa.tau_int(), hn ? double(ha)/hn : 1., 1e3*sec/(th+ms));
   if (nl) for (int b = 0; b < 10; ++b) { std::printf("LOOP %d", b); for (int q = 0; q < 3; ++q) for (int p = 0; p < 3; ++p) std::printf(" %.8f", wb[b][q][p]/std::max(1, wn[b])); std::printf("\n"); }
   return 0; }
 int main(int c, char** v) {
