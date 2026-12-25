@@ -64,3 +64,16 @@ Two-stage tuning (`LO_BOTH`, `LO_D0`): distance to the frozen state above 1 firs
 
 Sigma(72x3): free energy 16.8 per site better than the frozen state; six lattices started in cooled ordered states melt; half-frozen lattices do not move at s = .85 to 1.04 (pinned; the frozen half stays), so for this group the preference rests on the free energy.
 Sigma(36x3): 13.5 per site better than the frozen state, but NOT passed: ordered states from cooling (rectangle average .50-.57, action within .8 per site of the unfrozen free energy before their entropy) do not melt, and hot starts at s = 1.04 drift into one of them. Next: these states as explicit competitors in the tuning (`LO_X`).
+
+## Upper end of the windows (12^4, 900 sweeps, hot starts; 8^4 with 2600 sweeps agrees within .04 in b, no freezing)
+
+| group | s | b 2x2 | b 2x3 |
+|---|---|---|---|
+| Sigma(360x3) | 1.06 / 1.10 | 5.973(2) / 6.084(5) | 5.952(4) / 6.051(6) |
+| Sigma(216x3) | 1.08 / 1.14 | 5.925(6) / 6.055(8) | 5.883(5) / 5.981(9) |
+| Sigma(72x3) | 1.08 / 1.14 | 5.833(2) / 5.901(6) | 5.856(3) / 5.927(9) |
+
+The preference for the unfrozen phase (half-frozen starts, crystal melting) was tested at s <= 1.03 (Sigma(360x3)), 1.04 (Sigma(216x3)), 1 (Sigma(72x3), crystals and free energy; 1.04 free energy), not at these larger s.
+
+## Sigma(36x3) with ordered states as competitors
+`stage29/final2_S108.txt` (`opt_S108z.log` iteration 13), rectangle .35 linear, positive. 8^4 s = 1: b 5.655(11), 5.657(12); 12^4 5.646(9), 5.644(10); s = 1.03: 5.80(3), 5.79(3). The plaquette still creeps up from hot starts (.395 to .411 in 1000 sweeps). Free energy: 4.4 per site better than the frozen state; 1.9 to 3.1 better than the six ordered states computed (`scripts/crystal_fe.py`; residual degeneracy of the ordered states not counted). Crystal starts do not melt in 1500 sweeps. Long runs: p29_t30.jobs.
