@@ -1,4 +1,4 @@
-// Discrete-link action with loops up to six links (docs/stage29_tuned.md), SU(3) groups: exponent = sum over loops of shape k (0 plaquette, 1 rectangle, 2 chair, 3 parallelogram) and
+// Discrete-link action with loops up to six links (docs/stage29_tuned.md), all groups (2T, 2O, 2I: Tr/2, im = 0): exponent = sum over loops of shape k (0 plaquette, 1 rectangle, 2 chair, 3 parallelogram) and
 // functions f (re, re^2, im^2, re^3, delta(loop = 1); re + i im = Tr/3) of c[k][f] f(loop), every loop once. h: heatbath of the linear part, accept step for the rest.
 //   loopact <group> <L> <couplings: up to 20 numbers with commas, shape-major, missing = 0> <scale> <hot|cold|file> <therm> <meas> <seed>
 // Environment as oneclu: OC_TS, OC_SAVE, OC_LOOPS. LA_RAMP=f0:f1 multiplies all couplings by a factor going from f0 to f1 during therm (cooling). LA_OPS=1: with OC_LOOPS=n, prints after every n-th sweep the 20 averages of the terms and the nine loops W(q,p) (for scripts/loop_opt.py).
@@ -6,27 +6,25 @@
 #include <cstring>
 #include "heff.cpp"
 #undef main
-struct M3 { double r[9], i[9]; };
-int main(int c, char** v) {
-  if (c < 9) { std::fprintf(stderr, "usage: see the head of src/loopact.cpp\n"); return 1; }
-  const std::string g = v[1]; const int L = atoi(v[2]), th = atoi(v[6]), ms = atoi(v[7]); Xo R(strtoull(v[8], 0, 10)); constexpr int NF = 5; double C[20]{}; { const char* p = v[3]; for (int i = 0; i < 20 && *p; ++i) { char* e; C[i] = std::strtod(p, &e)*atof(v[4]); if (e == p) return 1; p = *e == ',' ? e+1 : e; } }
-  const int ord = g == "S108" ? 108 : g == "S216" ? 216 : g == "S648" ? 648 : 1080; const Tables<3> G(g == "S108" ? gens_Sigma108() : g == "S216" ? gens_Sigma216() : g == "S648" ? gens_Sigma648() : gens_Sigma1080(), ord);
+template <int N> int run(const std::vector<Cmat<N>>& gens, int ord, char** v) {
+  constexpr int N2 = N*N; const int L = atoi(v[2]), th = atoi(v[6]), ms = atoi(v[7]); Xo R(strtoull(v[8], 0, 10)); constexpr int NF = 5; double C[20]{}; { const char* p = v[3]; for (int i = 0; i < 20 && *p; ++i) { char* e; C[i] = std::strtod(p, &e)*atof(v[4]); if (e == p) return 1; p = *e == ',' ? e+1 : e; } }
+  const Tables<N> G(gens, ord);
   Lattice<4> lat({L, L, L, L}); const std::int64_t V = lat.vol; std::vector<Id> h(4*V, 0); const std::string w = v[5];
   if (w == "hot") for (auto& x : h) x = G.rnd(R); else if (w != "cold") { FILE* f = std::fopen(v[5], "rb"); int hd[2]{}; if (!f || std::fread(hd, 4, 2, f) != 2 || hd[1] != G.n || L % hd[0]) { std::fprintf(stderr, "bad config\n"); return 1; }
     const int l = hd[0]; std::vector<Id> q(4ll*l*l*l*l); if (std::fread(q.data(), sizeof(Id), q.size(), f) != q.size()) return 1; std::fclose(f); std::array<int, 4> x; for (std::int64_t s = 0; s < V; ++s) { lat.coords(s, x); std::int64_t y = 0; for (int i = 3; i >= 0; --i) y = y*l + x[i]%l; for (int m = 0; m < 4; ++m) h[4*s+m] = q[4*y+m]; } }
-  std::vector<Id> ids; for (int z = 0; z < 3; ++z) for (int i = 0; i < G.n0; ++i) ids.push_back(Id(i+512*z)); const int nh = int(ids.size());
+  std::vector<Id> ids; for (int z = 0; z < N; ++z) for (int i = 0; i < G.n0; ++i) ids.push_back(Id(i+512*z)); const int nh = int(ids.size());
   struct W { int n, k; int s[6]; }; std::vector<W> wk[4]; int cnt[4]{};                               // closed walks that start with the link +m; k = shape
   for (int m = 0; m < 4; ++m) for (int n : {4, 6}) { int s[6]; s[0] = m+1; int pos[4]{}; pos[m] = 1; auto rec = [&](auto&& self, int d) -> void { int left = 0; for (int x : pos) left += std::abs(x); if (left > n-d) return;
         if (d == n) { if (s[n-1] == -s[0]) return; W w{n, 0, {}}; std::copy(s, s+n, w.s); if (n == 6) { unsigned dm = 0; for (int i = 0; i < 6; ++i) dm |= 1u << std::abs(s[i]); bool par = true; for (int i = 0; i < 3; ++i) par &= s[i+3] == -s[i]; w.k = std::popcount(dm) == 2 ? 1 : par ? 3 : 2; } ++cnt[w.k]; wk[m].push_back(w); return; }
         for (int a = 1; a <= 4; ++a) for (int sg : {1, -1}) if (sg*a != -s[d-1]) { s[d] = sg*a; pos[a-1] += sg; self(self, d+1); pos[a-1] -= sg; } }; rec(rec, 1); }
   if (std::all_of(C+NF, C+20, [](double x) { return x == 0; })) for (auto& x : wk) std::erase_if(x, [](const W& w) { return w.k > 0; });
   std::printf("# walks per link: plaquette %d rectangle %d chair %d parallelogram %d\n", cnt[0]/4, cnt[1]/4, cnt[2]/4, cnt[3]/4);
-  double f = 1; std::vector<float> V1(4*1536); bool has[4]{}; for (int k = 0; k < 4; ++k) { for (Id a : ids) { const double x = G.trc[a].real()/3, y = G.trc[a].imag()/3; V1[1536*k+a] = float(C[NF*k+1]*x*x + C[NF*k+2]*y*y + C[NF*k+3]*x*x*x + (x > .9999 ? C[NF*k+4] : 0)); } for (int q = 1; q < NF; ++q) has[k] |= C[NF*k+q] != 0; } const bool fun = has[0] || has[1] || has[2] || has[3];
-  std::vector<float> E9[18], ew(nh); for (int k = 0; k < 18; ++k) for (Id a : ids) E9[k].push_back(G.el[a][k]); long ha = 0, hn = 0;
+  double f = 1; std::vector<float> V1(4*512*N); bool has[4]{}; for (int k = 0; k < 4; ++k) { for (Id a : ids) { const double x = G.trc[a].real()/N, y = G.trc[a].imag()/N; V1[512*N*k+a] = float(C[NF*k+1]*x*x + C[NF*k+2]*y*y + C[NF*k+3]*x*x*x + (x > .9999 ? C[NF*k+4] : 0)); } for (int q = 1; q < NF; ++q) has[k] |= C[NF*k+q] != 0; } const bool fun = has[0] || has[1] || has[2] || has[3];
+  std::vector<float> E9[2*N2], ew(nh); for (int k = 0; k < 2*N2; ++k) for (Id a : ids) E9[k].push_back(G.el[a][k]); long ha = 0, hn = 0;
   auto fw = [&](std::int64_t s, int m) { return lat.neighbor_fwd(s, m); };
-  auto sweep = [&] { for (std::int64_t s = 0; s < V; ++s) for (int m = 0; m < 4; ++m) { float K[18]{}; Id pl[128]; int pk[128], np = 0; const std::int64_t s1 = fw(s, m);
-      for (const W& w : wk[m]) { std::int64_t y = s1; Id p = 0; for (int i = 1; i < w.n; ++i) { const int a = std::abs(w.s[i])-1; if (w.s[i] > 0) { p = G(p, h[4*y+a]); y = fw(y, a); } else { y = lat.neighbor_bwd(y, a); p = G(p, G.inv[h[4*y+a]]); } } if (has[w.k]) { pk[np] = 1536*w.k; pl[np++] = p; } const float cc = float(f*C[NF*w.k]/3); if (cc != 0) for (int k = 0; k < 18; ++k) K[k] += cc*G.el[p][k]; }
-      std::fill(ew.begin(), ew.end(), 0.f); for (int x = 0; x < 3; ++x) for (int k = 0; k < 3; ++k) { const float br = K[3*k+x], bi = K[9+3*k+x]; const float *p = E9[3*x+k].data(), *q = E9[9+3*x+k].data(); float* o = ew.data(); for (int i = 0; i < nh; ++i) o[i] += p[i]*br - q[i]*bi; }
+  auto sweep = [&] { for (std::int64_t s = 0; s < V; ++s) for (int m = 0; m < 4; ++m) { float K[2*N2]{}; Id pl[128]; int pk[128], np = 0; const std::int64_t s1 = fw(s, m);
+      for (const W& w : wk[m]) { std::int64_t y = s1; Id p = 0; for (int i = 1; i < w.n; ++i) { const int a = std::abs(w.s[i])-1; if (w.s[i] > 0) { p = G(p, h[4*y+a]); y = fw(y, a); } else { y = lat.neighbor_bwd(y, a); p = G(p, G.inv[h[4*y+a]]); } } if (has[w.k]) { pk[np] = 512*N*w.k; pl[np++] = p; } const float cc = float(f*C[NF*w.k]/N); if (cc != 0) for (int k = 0; k < 2*N2; ++k) K[k] += cc*G.el[p][k]; }
+      std::fill(ew.begin(), ew.end(), 0.f); for (int x = 0; x < N; ++x) for (int k = 0; k < N; ++k) { const float br = K[N*k+x], bi = K[N2+N*k+x]; const float *p = E9[N*x+k].data(), *q = E9[N2+N*x+k].data(); float* o = ew.data(); for (int i = 0; i < nh; ++i) o[i] += p[i]*br - q[i]*bi; }
       float mx = -1e30f; for (float x : ew) mx = std::max(mx, x); double tot = 0; for (int i = 0; i < nh; ++i) ew[i] = fexp(ew[i]-mx); for (float x : ew) tot += x; Id& u = h[4*s+m];
       for (int hit = 0; hit < (fun ? 3 : 1); ++hit) { double z = R()*tot; int i = 0; while (i < nh-1 && z >= ew[i]) z -= ew[i++]; const Id n = ids[i]; if (n == u) continue;
         if (fun) { double d = 0; for (int j = 0; j < np; ++j) d += V1[pk[j]+G(n, pl[j])]-V1[pk[j]+G(u, pl[j])]; ++hn; if (d < 0 && R() >= std::exp(f*d)) continue; ++ha; } u = n; } } };
@@ -36,11 +34,23 @@ int main(int c, char** v) {
     for (int q = 0; q < 3; ++q) for (int p = 0; p < 3; ++p) { double t = 0; for (std::int64_t s = 0; s < V; ++s) for (int m = 0; m < 4; ++m) for (int n = 0; n < 4; ++n) if (n != m) { std::int64_t x = s, y = s; for (int i = 0; i <= q; ++i) x = lat.neighbor_fwd(x, m); for (int i = 0; i <= p; ++i) y = lat.neighbor_fwd(y, n); t += G.tr[G(G(ln[q][4*s+m], ln[p][4*x+n]), G.inv[G(ln[p][4*s+n], ln[q][4*y+m])])]; } wb[blk][q][p] += t/(12.*V); } ++wn[blk]; };
   double f0 = 1, f1 = 1; if (const char* q = std::getenv("LA_RAMP")) if (std::sscanf(q, "%lf:%lf", &f0, &f1) != 2) return 1;
   const bool ops = std::getenv("LA_OPS"); if (ops && !wk[0].empty() && cnt[1] && std::none_of(wk[0].begin(), wk[0].end(), [](const W& w) { return w.k > 0; })) { std::fprintf(stderr, "LA_OPS needs a six-link coupling\n"); return 1; }
-  auto terms = [&] { double o[20]{}; for (std::int64_t s = 0; s < V; ++s) for (int m = 0; m < 4; ++m) { const std::int64_t s1 = fw(s, m); for (const W& w : wk[m]) { std::int64_t y = s1; Id p = 0; for (int i = 1; i < w.n; ++i) { const int a = std::abs(w.s[i])-1; if (w.s[i] > 0) { p = G(p, h[4*y+a]); y = fw(y, a); } else { y = lat.neighbor_bwd(y, a); p = G(p, G.inv[h[4*y+a]]); } } p = G(h[4*s+m], p); const double x = G.trc[p].real()/3, z = G.trc[p].imag()/3; double* q = o+NF*w.k; q[0] += x; q[1] += x*x; q[2] += z*z; q[3] += x*x*x; q[4] += x > .9999; } }
+  auto terms = [&] { double o[20]{}; for (std::int64_t s = 0; s < V; ++s) for (int m = 0; m < 4; ++m) { const std::int64_t s1 = fw(s, m); for (const W& w : wk[m]) { std::int64_t y = s1; Id p = 0; for (int i = 1; i < w.n; ++i) { const int a = std::abs(w.s[i])-1; if (w.s[i] > 0) { p = G(p, h[4*y+a]); y = fw(y, a); } else { y = lat.neighbor_bwd(y, a); p = G(p, G.inv[h[4*y+a]]); } } p = G(h[4*s+m], p); const double x = G.trc[p].real()/N, z = G.trc[p].imag()/N; double* q = o+NF*w.k; q[0] += x; q[1] += x*x; q[2] += z*z; q[3] += x*x*x; q[4] += x > .9999; } }
     std::printf("OPS"); for (int i = 0; i < 20; ++i) std::printf(" %.7g", o[i]/(double(V)*cnt[i/NF])); double old[3][3]; std::memcpy(old, wb[0], sizeof old); loops(0); for (int q = 0; q < 3; ++q) for (int p = 0; p < 3; ++p) std::printf(" %.7g", wb[0][q][p]-old[q][p]); std::printf("\n"); };
   const auto t0 = std::chrono::steady_clock::now(); for (int t = 0; t < th; ++t) { f = f0*std::pow(f1/f0, (t+1.)/th); sweep(); } f = f1;
   Stats sa; double ta = 0; for (int t = 0; t < ms; ++t) { sweep(); const double a = meas(); sa.add(a); ta += a; if (nts && t % nts == nts-1) { std::printf("TS %d %.4f\n", t+1, ta/nts); std::fflush(stdout); ta = 0; } if (nl && t % nl == 0) { if (ops) terms(); else loops(std::min(9, 10*t/ms)); } }
   const double sec = std::chrono::duration<double>(std::chrono::steady_clock::now()-t0).count();
   if (const char* sv = std::getenv("OC_SAVE")) { std::vector<Id> q(4*V); std::array<int, 4> x; for (std::int64_t s = 0; s < V; ++s) { lat.coords(s, x); std::int64_t y = 0; for (int i = 3; i >= 0; --i) y = y*L + x[i]; for (int m = 0; m < 4; ++m) q[4*y+m] = h[4*s+m]; } const int hd[2] = {L, G.n}; FILE* f = std::fopen(sv, "wb"); if (!f) return 1; std::fwrite(hd, 4, 2, f); std::fwrite(q.data(), sizeof(Id), q.size(), f); std::fclose(f); }
   std::printf("# loopact group=%s L=%d kappa=0 r=0 beta=%s c=%s start=%s therm=%d meas=%d seed=%s\n# a err tau | acceptance ms/sweep\n%.6f %.6f %.1f  %.3f %.2f\n", v[1], L, v[4], v[3], v[5], th, ms, v[8], sa.mean(), sa.tau_error(), sa.tau_int(), hn ? double(ha)/hn : 1., 1e3*sec/(th+ms));
-  if (nl) for (int b = 0; b < 10; ++b) { std::printf("LOOP %d", b); for (int q = 0; q < 3; ++q) for (int p = 0; p < 3; ++p) std::printf(" %.8f", wb[b][q][p]/std::max(1, wn[b])); std::printf("\n"); } }
+  if (nl) for (int b = 0; b < 10; ++b) { std::printf("LOOP %d", b); for (int q = 0; q < 3; ++q) for (int p = 0; p < 3; ++p) std::printf(" %.8f", wb[b][q][p]/std::max(1, wn[b])); std::printf("\n"); }
+  return 0; }
+int main(int c, char** v) {
+  if (c < 9) { std::fprintf(stderr, "usage: see the head of src/loopact.cpp\n"); return 1; }
+  const std::string g = v[1];
+  if (g == "2T") return run<2>(gens_2T(), 24, v);
+  if (g == "2O") return run<2>(gens_2O(), 48, v);
+  if (g == "2I") return run<2>(gens_2I(), 120, v);
+  if (g == "S108") return run<3>(gens_Sigma108(), 108, v);
+  if (g == "S216") return run<3>(gens_Sigma216(), 216, v);
+  if (g == "S648") return run<3>(gens_Sigma648(), 648, v);
+  if (g == "S1080") return run<3>(gens_Sigma1080(), 1080, v);
+  std::fprintf(stderr, "unknown group %s\n", v[1]); return 1; }
