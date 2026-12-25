@@ -23,3 +23,12 @@ T = 4: Sigma(36x3) deconfined at s >= .94, confined at .90; Sigma(216x3) deconfi
 | Sigma(216x3) | 4 | between 5.69 and 5.74 | 5.692 | |
 | Sigma(36x3) | 4 | between 5.64 and 5.71 | 5.692 | |
 T = 5, 6 for the last two: not equilibrated. Runs from deconfined starts (small lattices repeated) and long hot starts: `p31_d_*.jobs`.
+
+## Reference values, checked 12-25
+Lucini, Teper, Wenger, hep-lat/0307017 (compilation with own results), infinite volume, Wilson action: SU(2) T = 4, 5, 6: 2.2986(6), 2.37136(54), 2.4271(17); SU(3): 5.69236(15), 5.8000(5), 5.8941(12). Also SU(3) T = 6: 5.89410(11) (Francis et al., arXiv:1503.05652), SU(2) T = 6: 2.4265(30) in older tables (e.g. hep-lat/9306011).
+
+## Starts from both sides (`p31_d/f_*.jobs`; b from 2x2, interpolated)
+Sigma(36x3): T = 4 confined at s .92 (b 5.673), deconfined at .93 (5.690) from both starts. T = 5: confined at .97 (5.765), deconfined at 1.02 (5.834) from both; at 1 (5.806) each start keeps its phase for 13500 sweeps.
+Sigma(36x3), T = 6: deconfined starts relax to the confined phase at s = .98 and 1 (5.785, 5.806); at 1.02 (5.834) the deconfined start keeps |P| .045 for 8400 sweeps, hot starts at 1.05, 1.08 rise slowly. Not settled, possibly low against 5.894 (`p31_g_desk.jobs`).
+Sigma(216x3): T = 4 confined at .90 (5.688), deconfined at .94 (5.729). T = 5: confined at 1 (5.780), moves between both at 1.03 (5.802), deconfined at 1.06 (5.824). T = 6: confined at 1.15 (5.876), deconfined at 1.2 (5.902).
+2I, T = 6 with the longer runs: 2.437(3).
