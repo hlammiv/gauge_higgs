@@ -9,3 +9,17 @@
 | Sigma(360x3) | 5 | 5.842 (error not resolved) | 5.80 | +.7 % |
 | Sigma(360x3) | 6 | peak at or above the last point 6.00, not located | 5.894 | |
 Sigma(36x3) and Sigma(216x3): NO transition seen (|P| about .01 at every strength, T = 5 up to b 5.86 / 5.82, T = 6 up to 5.92 / 5.91). The peaks the script prints for them are noise. chi(3,3) agrees with the two smaller ratios up to about b 5.85-5.9 for both. Decisive: T = 4, where they must be deconfined (`p31_c_*.jobs`).
+
+## Second pass (first 40 % of every run dropped, `PF_SKIP=.4`)
+T = 4: Sigma(36x3) deconfined at s >= .94, confined at .90; Sigma(216x3) deconfined at s >= .95, confined at .85-.90. So the first pass missed them only because hot starts need thousands of sweeps to order.
+| group | T | peak at b (2x2) | known | diff |
+|---|---|---|---|---|
+| 2T | 4 / 6 | 2.296(3) / 2.416 | 2.299 / 2.427 | -.1 / -.4 % |
+| 2O (first pass) | 4 / 6 | 2.303(3) / 2.426(3) | | +.2 / 0 % |
+| 2I | 4 / 6 | 2.321(3) / 2.438(3) | | +1.0 / +.5 % |
+| Sigma(72x3) | 4 / 5 | 5.687(5) / 5.807(25) | 5.692 / 5.80 | -.1 / +.1 % |
+| Sigma(360x3) | 4 / 5 | 5.698(8) / 5.804(6) | 5.692 / 5.80 | +.1 / +.1 % |
+| Sigma(360x3) | 6 | |P| jumps between b 5.845 and 5.941 (.008, .039, .071 at 5.845, 5.894, 5.941); peak position not reliable | 5.894 | |
+| Sigma(216x3) | 4 | between 5.69 and 5.74 | 5.692 | |
+| Sigma(36x3) | 4 | between 5.64 and 5.71 | 5.692 | |
+T = 5, 6 for the last two: not equilibrated. Runs from deconfined starts (small lattices repeated) and long hot starts: `p31_d_*.jobs`.
