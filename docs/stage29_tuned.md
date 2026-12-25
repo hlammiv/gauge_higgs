@@ -100,3 +100,8 @@ Sigma(36x3) `final4_S108.txt`: not equilibrated: hot starts .375 and rising afte
 
 Sigma(36x3) `final4_S108.txt`, 24000 sweeps on 8^4 (`p29_s108e.jobs`): starts do NOT agree. Hot .379-.387, coolings .390/.399, tuning configurations .408-.413; ordered starts on 6^4 still at .444-.476 after 60000 sweeps. The two ratios are inconsistent (b 5.63-5.90). Glassy; FAILS.
 Sigma(216x3): `opt_S648x.log` reaches the target (chi22 .350, chi23 .290) with all known ordered states at 3.1 or more on the scale where the new one was set to -.5 at the start; `final3_S648.txt` = iteration 20, but its rectangle coupling is -.051 (not reflection positive), so the checks run on `final3p_S648.txt` = the same with that coupling set to 0 (positive): `p29_s648p.jobs` (desktop), `p29_s648q.jobs` (six more coolings, lenore).
+
+## Sigma(36x3): the action of another group, rescaled
+Actions of the other groups used unchanged for Sigma(36x3), 8^4, hot starts, 900 sweeps, b from 2x2 / 2x3 (`p29_s108f.jobs`, TX_*):
+Sigma(72x3) action (`final_S216.txt`) times s: 1.12 5.599(2)/5.605(5), 1.16 5.656(3)/5.645(4), 1.20 5.711(6)/5.716(7), 1.25 5.757(6)/5.743(9): consistent ratios, rises with s. Sigma(360x3) action: at most about 5.72/5.66 (s = 1.2), falls beyond. Sigma(216x3) action: at most 5.42.
+`final5_S108.txt` = 1.22 x `final_S216.txt` (rectangle linear and positive). Strict checks: `p29_s108g.jobs` (lenore).
