@@ -1,0 +1,14 @@
+# walks per link: plaquette 6 rectangle 18 chair 72 parallelogram 24
+TS 400 1.9636
+TS 800 1.9438
+TS 1200 1.9165
+TS 1600 1.9064
+TS 2000 1.8932
+TS 2400 1.8898
+TS 2800 1.8813
+TS 3200 1.8749
+TS 3600 1.8748
+TS 4000 1.8695
+# loopact group=S648 L=8 kappa=0 r=0 beta=1.08 c=6.0543,-3.2643,1.1013,1.4232,0.3820,0.4619,0.0000,0.0000,0.0000,0.0000,0.0313,0.0408,-0.1687,-0.0049,-0.5305,0.0737,0.1362,0.1657,0.1476,-1.4116 start=stage29/TD_S648_seed.cfg therm=0 meas=4000 seed=2
+# a err tau | acceptance ms/sweep
+1.901382 0.013316 386.7  0.032 85.97
