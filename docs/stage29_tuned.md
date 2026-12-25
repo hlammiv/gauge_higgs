@@ -91,3 +91,5 @@ Running: `opt_S648w.log` (Sigma(216x3) against its ordered state, gap set to -1)
 
 ## New candidates (strict checks running, no result yet)
 `final2_S648.txt` = `opt_S648w.log` iteration 17 (gap 3.35 per site to the ordered state on the scale where that state was set to -1). `final4_S108.txt` = `opt_S108h.log` iteration 20 (gap 2.75; b about 5.77 from 2x2 and 5.73 from 2x3 in the tuning runs, short). Both: rectangle linear and positive. Checks from `scripts/battery2.py`: `p29_s648b.jobs` (desktop), `p29_s108d.jobs` (lenore).
+
+Strong crystal test at the top of the windows (`p29_t36.jobs`, SE_*; one annealed 3^4 and one 4^4 crystal each, doubled lattices): Sigma(360x3) at s = 1.04, 1.08 and Sigma(72x3) at s = 1.07, 1.14: all eight reach a level plaquette within about 600 sweeps (.554, .570; .428, .445).
