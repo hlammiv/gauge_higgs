@@ -37,3 +37,9 @@ Sigma(216x3): T = 4 confined at .90 (5.688), deconfined at .94 (5.729). T = 5: c
 Sigma(360x3), T = 6: |P| .019, .036, .056, .068 at b 5.878, 5.894, 5.910, 5.925: transition about 5.88-5.91 (the susceptibility at s = 1.07 comes from slowly ordering hot starts, not used).
 16^3 x 4: 2I 2.305(3), 2O 2.303(3); 2T between 2.290 and 2.301.
 Sigma(36x3), T = 5: hot start at s .99 (b 5.792) goes to the deconfined phase; at .98 (5.779) both phases persist; .97 confined. Transition about 5.765-5.79, i.e. .2-.6 % below 5.800. With T = 6 possibly at or below 5.83, the deviation may grow. Check first: the b table of this group comes from 12^4 hot starts with 1000 + 800 sweeps; longer runs from two starts: `p31_h_lenore.jobs`.
+
+## CORRECTION: b table of Sigma(36x3) and Sigma(216x3)
+The 12^4 hot runs used so far (500-1000 + 800-1200 sweeps) were too short: b was low by .02-.03 (Sigma(36x3)) and up to .03 (Sigma(216x3), s = 1.2). New runs, 6000 + 7000 and 4000 + 5000 sweeps, Sigma(36x3) from two starts that agree within .01 (.02 at s = 1.06), 2x2/2x3 (hot):
+Sigma(36x3): .93 5.694/5.692, .98 5.793/5.790, .99 5.810/5.802, 1 5.826/5.817, 1.02 5.874/5.868, 1.04 5.920/5.906, 1.06 5.954/5.938; from 3x3: 5.689, 5.792, 5.790, 5.798, 5.861, 5.891, 5.908.
+Sigma(216x3): .92 5.706/5.718, 1.03 5.803/5.818, 1.15 5.893/5.909, 1.2 5.934/5.954.
+With these the brackets are: Sigma(36x3) T = 4 5.68-5.69, T = 5 5.78-5.81, T = 6 5.85-5.90 (runs at s 1.01 relax to confined, 1.02 near the transition, 1.03 deconfined; still running). Sigma(216x3) T = 4 about 5.69-5.73, T = 5 5.78-5.83 (moves between both at 5.803), T = 6 5.89-5.93. No drift away from SU(3). The b values of these two groups in docs/stage29_tuned.md are low by the same amounts.

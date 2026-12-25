@@ -6,7 +6,7 @@ D = sys.argv[1]; REF = {2: {4: 2.2986, 5: 2.37136, 6: 2.4271, 8: 2.5115}, 3: {4:
 T0 = {"2T": "stage30/TT12_{}.out", "2O": "stage30/PW12_2O_{}.out", "2I": "stage30/PW12_2I_{}.out", "S108": "stage29/HN12_k6_{}.out", "S216": None, "S648": None, "S1080": None}
 import subprocess
 def bmap(g):
-    F = {"S216": ["stage29/TW_S216_*_L12.out", "stage31/B_S216_*.out"], "S648": ["stage29/HN12_s648p_*.out", "stage31/B_S648_*.out"], "S1080": ["stage29/TW_S1080_*_L12.out", "stage31/B_S1080_*.out"]}.get(g) or [T0[g].format("*"), f"stage31/B_{g}_*.out"]
+    F = {"S216": ["stage29/TW_S216_*_L12.out", "stage31/B_S216_*.out"], "S648": ["stage31/BL_S648_*.out"], "S108": ["stage31/BL_S108_*.out"], "S1080": ["stage29/TW_S1080_*_L12.out", "stage31/B_S1080_*.out"]}.get(g) or [T0[g].format("*"), f"stage31/B_{g}_*.out"]
     R = []
     for f in sorted(sum(map(glob.glob, F), [])):
         t = open(f).read()
