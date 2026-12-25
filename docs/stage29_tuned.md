@@ -84,3 +84,7 @@ CORRECTION: the crystal free energies above (unfrozen better by 1.9-3.1) are wro
 CORRECTION, Sigma(216x3): the cooled 4^4 state s1, annealed 1500 sweeps at s = 1.14 on 8^4 (plaquette .66), grows at s = 1.00-1.10 (to .69): the unfrozen phase at `final_S648.txt` is metastable against it. The earlier melting tests used poorly ordered starts and are not sufficient; stronger test (states annealed from s = 2 to 1.2, then s = 1) for all groups: p29_t35.jobs.
 
 Sigma(36x3), third version `final3_S108.txt` (`opt_S108w.log` iteration 19; rectangle .226 linear): competitors = spontaneously formed ordered states with gap set to .1, raised to 2.5. All six 6^4 lattices started in ordered states of the previous action melt into the unfrozen state (.370, hot starts .367) within 3000 sweeps.
+
+Stronger crystal test (cooled states annealed from s = 2 to 1.2, then s = 1, 2400 sweeps): Sigma(360x3) `rpA3.txt` and Sigma(72x3) `final_S216.txt`: all eight states melt within 300 sweeps. Sigma(36x3) `final3_S108.txt`: all four melting (.38-.41 at the end, unfrozen .37); fresh coolings of this action (10 states) end in the unfrozen state.
+b of `final3_S108.txt`: 8^4 5.65(1) after 3000 sweeps (slow: 5.60 from the first 1100), 12^4 5.61 (1000 sweeps, still rising). It does not rise with s (1.05, 1.1: 5.65, 5.63): no window from one overall factor.
+Running: `opt_S648w.log` (Sigma(216x3) against its ordered state, gap set to -1), `opt_S108h.log` (Sigma(36x3) towards b = 5.8 at constant gap).
