@@ -2,7 +2,7 @@
 // functions f (re, re^2, im^2, re^3, delta(loop = 1); re + i im = Tr/3) of c[k][f] f(loop), every loop once. h: heatbath of the linear part, accept step for the rest.
 //   loopact <group> <L> <couplings: up to 20 numbers with commas, shape-major, missing = 0> <scale> <hot|cold|file> <therm> <meas> <seed>
 // Environment as oneclu: OC_TS, OC_SAVE, OC_LOOPS. LA_RAMP=f0:f1 multiplies all couplings by a factor going from f0 to f1 during therm (cooling). LA_OPS=1: with OC_LOOPS=n, prints after every n-th sweep the 20 averages of the terms and the nine loops W(q,p) (for scripts/loop_opt.py).
-// <L> can be LxT (e.g. 16x5): L^3 x T, time = direction 3, hot or cold starts only, no OC_SAVE. OC_POLY=n: every n sweeps a line PL <Re P> <Im P> <E>, P = volume average of the time-like Polyakov loop / N, E = exponent of the weight at scale 1 (for reweighting in the scale; scripts/poly_fss.py).
+// <L> can be LxT (e.g. 16x5): L^3 x T, time = direction 3; a saved lattice whose sides divide L and T is repeated periodically. OC_POLY=n: every n sweeps a line PL <Re P> <Im P> <E>, P = volume average of the time-like Polyakov loop / N, E = exponent of the weight at scale 1 (for reweighting in the scale; scripts/poly_fss.py).
 #define main heff_main
 #include <cstring>
 #include "heff.cpp"
@@ -10,10 +10,10 @@
 template <int N> int run(const std::vector<Cmat<N>>& gens, int ord, char** v) {
   constexpr int N2 = N*N; const char* xT = std::strchr(v[2], 'x'); const int L = atoi(v[2]), LT = xT ? atoi(xT+1) : L, th = atoi(v[6]), ms = atoi(v[7]); Xo R(strtoull(v[8], 0, 10)); constexpr int NF = 5; double C[20]{}; { const char* p = v[3]; for (int i = 0; i < 20 && *p; ++i) { char* e; C[i] = std::strtod(p, &e)*atof(v[4]); if (e == p) return 1; p = *e == ',' ? e+1 : e; } }
   const Tables<N> G(gens, ord);
-  if (LT != L && ((std::string(v[5]) != "hot" && std::string(v[5]) != "cold") || std::getenv("OC_SAVE"))) { std::fprintf(stderr, "L x T: hot or cold start, no OC_SAVE\n"); return 1; }
+  const int hL = LT == L ? L : L + 65536*LT;                      // first number of a configuration file
   Lattice<4> lat({L, L, L, LT}); const std::int64_t V = lat.vol; std::vector<Id> h(4*V, 0); const std::string w = v[5];
-  if (w == "hot") for (auto& x : h) x = G.rnd(R); else if (w != "cold") { FILE* f = std::fopen(v[5], "rb"); int hd[2]{}; if (!f || std::fread(hd, 4, 2, f) != 2 || hd[1] != G.n || L % hd[0]) { std::fprintf(stderr, "bad config\n"); return 1; }
-    const int l = hd[0]; std::vector<Id> q(4ll*l*l*l*l); if (std::fread(q.data(), sizeof(Id), q.size(), f) != q.size()) return 1; std::fclose(f); std::array<int, 4> x; for (std::int64_t s = 0; s < V; ++s) { lat.coords(s, x); std::int64_t y = 0; for (int i = 3; i >= 0; --i) y = y*l + x[i]%l; for (int m = 0; m < 4; ++m) h[4*s+m] = q[4*y+m]; } }
+  if (w == "hot") for (auto& x : h) x = G.rnd(R); else if (w != "cold") { FILE* f = std::fopen(v[5], "rb"); int hd[2]{}; if (!f || std::fread(hd, 4, 2, f) != 2 || hd[1] != G.n || L % (hd[0] & 65535) || LT % (hd[0] > 65535 ? hd[0] >> 16 : hd[0])) { std::fprintf(stderr, "bad config\n"); return 1; }
+    const int l = hd[0] & 65535, lt = hd[0] > 65535 ? hd[0] >> 16 : l; std::vector<Id> q(4ll*l*l*l*lt); if (std::fread(q.data(), sizeof(Id), q.size(), f) != q.size()) return 1; std::fclose(f); std::array<int, 4> x; for (std::int64_t s = 0; s < V; ++s) { lat.coords(s, x); std::int64_t y = 0; for (int i = 3; i >= 0; --i) y = i == 3 ? x[3]%lt : y*l + x[i]%l; for (int m = 0; m < 4; ++m) h[4*s+m] = q[4*y+m]; } }
   std::vector<Id> ids; for (int z = 0; z < N; ++z) for (int i = 0; i < G.n0; ++i) ids.push_back(Id(i+512*z)); const int nh = int(ids.size());
   struct W { int n, k; int s[6]; }; std::vector<W> wk[4]; int cnt[4]{};                               // closed walks that start with the link +m; k = shape
   for (int m = 0; m < 4; ++m) for (int n : {4, 6}) { int s[6]; s[0] = m+1; int pos[4]{}; pos[m] = 1; auto rec = [&](auto&& self, int d) -> void { int left = 0; for (int x : pos) left += std::abs(x); if (left > n-d) return;
@@ -46,7 +46,7 @@ template <int N> int run(const std::vector<Cmat<N>>& gens, int ord, char** v) {
   const auto t0 = std::chrono::steady_clock::now(); for (int t = 0; t < th; ++t) { f = f0*std::pow(f1/f0, (t+1.)/th); sweep(); } f = f1;
   Stats sa; double ta = 0; for (int t = 0; t < ms; ++t) { sweep(); const double a = meas(); sa.add(a); ta += a; if (nts && t % nts == nts-1) { std::printf("TS %d %.4f\n", t+1, ta/nts); std::fflush(stdout); ta = 0; } if (npl && t % npl == npl-1) poly(); if (nl && t % nl == 0) { if (ops) terms(); else loops(std::min(9, 10*t/ms)); } }
   const double sec = std::chrono::duration<double>(std::chrono::steady_clock::now()-t0).count();
-  if (const char* sv = std::getenv("OC_SAVE")) { std::vector<Id> q(4*V); std::array<int, 4> x; for (std::int64_t s = 0; s < V; ++s) { lat.coords(s, x); std::int64_t y = 0; for (int i = 3; i >= 0; --i) y = y*L + x[i]; for (int m = 0; m < 4; ++m) q[4*y+m] = h[4*s+m]; } const int hd[2] = {L, G.n}; FILE* f = std::fopen(sv, "wb"); if (!f) return 1; std::fwrite(hd, 4, 2, f); std::fwrite(q.data(), sizeof(Id), q.size(), f); std::fclose(f); }
+  if (const char* sv = std::getenv("OC_SAVE")) { std::vector<Id> q(4*V); std::array<int, 4> x; for (std::int64_t s = 0; s < V; ++s) { lat.coords(s, x); std::int64_t y = 0; for (int i = 3; i >= 0; --i) y = i == 3 ? x[3] : y*L + x[i]; for (int m = 0; m < 4; ++m) q[4*y+m] = h[4*s+m]; } const int hd[2] = {hL, G.n}; FILE* f = std::fopen(sv, "wb"); if (!f) return 1; std::fwrite(hd, 4, 2, f); std::fwrite(q.data(), sizeof(Id), q.size(), f); std::fclose(f); }
   std::printf("# loopact group=%s L=%s kappa=0 r=0 beta=%s c=%s start=%s therm=%d meas=%d seed=%s\n# a err tau | acceptance ms/sweep\n%.6f %.6f %.1f  %.3f %.2f\n", v[1], v[2], v[4], v[3], v[5], th, ms, v[8], sa.mean(), sa.tau_error(), sa.tau_int(), hn ? double(ha)/hn : 1., 1e3*sec/(th+ms));
   if (nl) for (int b = 0; b < 10; ++b) { std::printf("LOOP %d", b); for (int q = 0; q < 3; ++q) for (int p = 0; p < 3; ++p) std::printf(" %.8f", wb[b][q][p]/std::max(1, wn[b])); std::printf("\n"); }
   return 0; }
