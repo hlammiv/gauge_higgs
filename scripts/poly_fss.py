@@ -2,7 +2,7 @@
 """Deconfinement from loopact OC_POLY runs: susceptibility chi = V3(<|P|^2>-<|P|>^2), all strengths of one lattice combined (multi-histogram, weights exp(s E)), jackknife over 12 blocks; peak s_c -> b (12^4 table at T = 0) against the known SU(N) transition.
 poly_fss.py [stage dir] <group> ... ; files D_<group>_<Ls>x<Nt>_<s>[_<c|r><seed>].out, c = started from a deconfined lattice. PF_SKIP=.4 drops that part of every run."""
 import sys, glob, re, os, numpy as np
-D = sys.argv[1]; REF = {2: {4: 2.2986, 5: 2.3726, 6: 2.4265, 8: 2.5115}, 3: {4: 5.6925, 5: 5.8000, 6: 5.8941, 8: 6.0609}}   # literature, infinite spatial volume (to be checked against the papers before quoting)
+D = sys.argv[1]; REF = {2: {4: 2.2986, 5: 2.37136, 6: 2.4271, 8: 2.5115}, 3: {4: 5.69236, 5: 5.8000, 6: 5.8941, 8: 6.0625}}   # infinite volume, Lucini-Teper-Wenger hep-lat/0307017 (checked 12-25, except SU(2) T = 8: from memory)
 T0 = {"2T": "stage30/TT12_{}.out", "2O": "stage30/PW12_2O_{}.out", "2I": "stage30/PW12_2I_{}.out", "S108": "stage29/HN12_k6_{}.out", "S216": None, "S648": None, "S1080": None}
 import subprocess
 def bmap(g):
