@@ -3,10 +3,22 @@
 //   loopact <group> <L> <couplings: up to 20 numbers with commas, shape-major, missing = 0> <scale> <hot|cold|file> <therm> <meas> <seed>
 // Environment as oneclu: OC_TS, OC_SAVE, OC_LOOPS. LA_RAMP=f0:f1 multiplies all couplings by a factor going from f0 to f1 during therm (cooling). LA_OPS=1: with OC_LOOPS=n, prints after every n-th sweep the 20 averages of the terms and the nine loops W(q,p) (for scripts/loop_opt.py).
 // <L> can be LxT (e.g. 16x5): L^3 x T, time = direction 3; a saved lattice whose sides divide L and T is repeated periodically. OC_POLY=n: every n sweeps a line PL <Re P> <Im P> <E>, P = volume average of the time-like Polyakov loop / N, E = exponent of the weight at scale 1 (for reweighting in the scale; scripts/poly_fss.py).
+// OC_TOR=n: every n sweeps correlators in direction 3 of spatially winding Polyakov loops at zero momentum, links smeared in SU(N) (APE, spatial staples, weight .5, OC_TORN=a,b,c steps, default 3,8,18);
+//   lines TOR <block 0-19> <t> and the 3 x 3 matrix between smearing levels, block averages (scripts/torelon.py: string tension).
 #define main heff_main
+#include <complex>
 #include <cstring>
 #include "heff.cpp"
 #undef main
+template <int N> struct Mt { std::complex<float> a[N*N]; };
+template <int N> inline Mt<N> mm(const Mt<N>& x, const Mt<N>& y) { Mt<N> z; for (int i = 0; i < N; ++i) for (int j = 0; j < N; ++j) { float re = 0, im = 0; for (int k = 0; k < N; ++k) { const auto p = x.a[N*i+k], q = y.a[N*k+j]; re += p.real()*q.real()-p.imag()*q.imag(); im += p.real()*q.imag()+p.imag()*q.real(); } z.a[N*i+j] = {re, im}; } return z; }
+template <int N> inline Mt<N> dag(const Mt<N>& x) { Mt<N> z; for (int i = 0; i < N; ++i) for (int j = 0; j < N; ++j) z.a[N*i+j] = std::conj(x.a[N*j+i]); return z; }
+// closest unitary matrix (Newton iteration of the polar decomposition), then determinant 1: covariant under gauge transformations
+template <int N> inline Mt<N> proj(const Mt<N>& s) { using D = std::complex<double>; D x[N*N], c[N*N], d; for (int i = 0; i < N*N; ++i) x[i] = D(s.a[i]);
+  auto cof = [&] { if constexpr (N == 2) { c[0] = x[3]; c[1] = -x[2]; c[2] = -x[1]; c[3] = x[0]; d = x[0]*x[3]-x[1]*x[2]; } else { for (int i = 0; i < 3; ++i) for (int j = 0; j < 3; ++j) { const int a = (i+1)%3, b = (i+2)%3, e = (j+1)%3, f = (j+2)%3; c[3*i+j] = x[3*a+e]*x[3*b+f]-x[3*a+f]*x[3*b+e]; } d = x[0]*c[0]+x[1]*c[1]+x[2]*c[2]; } };
+  { double n = 0; for (auto& z : x) n += std::norm(z); n = std::sqrt(N/n); for (auto& z : x) z *= n; }
+  for (int it = 0; it < 12; ++it) { cof(); double e = 0; for (int i = 0; i < N*N; ++i) { const D y = .5*(x[i]+std::conj(c[i]/d)); e += std::norm(y-x[i]); x[i] = y; } if (e < 1e-9) break; }
+  cof(); const D ph = std::polar(1., -std::arg(d)/N); Mt<N> z; for (int i = 0; i < N*N; ++i) z.a[i] = std::complex<float>(x[i]*ph); return z; }
 template <int N> int run(const std::vector<Cmat<N>>& gens, int ord, char** v) {
   constexpr int N2 = N*N; const char* xT = std::strchr(v[2], 'x'); const int L = atoi(v[2]), LT = xT ? atoi(xT+1) : L, th = atoi(v[6]), ms = atoi(v[7]); Xo R(strtoull(v[8], 0, 10)); constexpr int NF = 5; double C[20]{}; { const char* p = v[3]; for (int i = 0; i < 20 && *p; ++i) { char* e; C[i] = std::strtod(p, &e)*atof(v[4]); if (e == p) return 1; p = *e == ',' ? e+1 : e; } }
   const Tables<N> G(gens, ord);
@@ -43,11 +55,19 @@ template <int N> int run(const std::vector<Cmat<N>>& gens, int ord, char** v) {
     for (std::int64_t s = 0; s < V; ++s) { lat.coords(s, x); if (x[3]) continue; Id p = 0; std::int64_t y = s; for (int t = 0; t < LT; ++t) { p = G(p, h[4*y+3]); y = fw(y, 3); } pr += G.trc[p].real()/N; pi += G.trc[p].imag()/N; ++n3; }
     for (std::int64_t s = 0; s < V; ++s) for (int m = 0; m < 4; ++m) { const std::int64_t s1 = fw(s, m); for (const W& w : wk[m]) { std::int64_t y = s1; Id p = 0; for (int i = 1; i < w.n; ++i) { const int a = std::abs(w.s[i])-1; if (w.s[i] > 0) { p = G(p, h[4*y+a]); y = fw(y, a); } else { y = lat.neighbor_bwd(y, a); p = G(p, G.inv[h[4*y+a]]); } } p = G(h[4*s+m], p); e += (C[NF*w.k]*G.trc[p].real()/N + V1[512*N*w.k+p])/w.n; } }
     std::printf("PL %.6f %.6f %.3f\n", pr/n3, pi/n3, e/sc); };
+  const int nto = std::getenv("OC_TOR") ? atoi(std::getenv("OC_TOR")) : 0; int lev[3] = {3, 8, 18}; if (const char* q = std::getenv("OC_TORN")) std::sscanf(q, "%d,%d,%d", lev, lev+1, lev+2); std::vector<double> tc(20*LT*9); int tn[20]{};
+  auto torel = [&](int blk) { std::vector<Mt<N>> A(3*V), B(3*V); for (std::int64_t s = 0; s < V; ++s) for (int m = 0; m < 3; ++m) for (int k = 0; k < N2; ++k) A[3*s+m].a[k] = {G.el[h[4*s+m]][k], G.el[h[4*s+m]][N2+k]};
+    std::vector<std::complex<double>> O(3*3*LT); std::array<int, 4> x; int st = 0;
+    for (int l = 0; l < 3; ++l) { for (; st < lev[l]; ++st) { for (std::int64_t s = 0; s < V; ++s) for (int m = 0; m < 3; ++m) { Mt<N> S = A[3*s+m]; const std::int64_t sm = fw(s, m); for (int n = 0; n < 3; ++n) if (n != m) { const std::int64_t sn = fw(s, n), b = lat.neighbor_bwd(s, n), bm = fw(b, m); const Mt<N> p = mm(mm(A[3*s+n], A[3*sn+m]), dag(A[3*sm+n])), q = mm(mm(dag(A[3*b+n]), A[3*b+m]), A[3*bm+n]); for (int k = 0; k < N2; ++k) S.a[k] += .5f*(p.a[k]+q.a[k]); } B[3*s+m] = proj(S); } A.swap(B); }
+      for (std::int64_t s = 0; s < V; ++s) { lat.coords(s, x); for (int m = 0; m < 3; ++m) if (!x[m]) { Mt<N> p = A[3*s+m]; std::int64_t y = fw(s, m); for (int i = 1; i < L; ++i) { p = mm(p, A[3*y+m]); y = fw(y, m); } std::complex<double> t = 0; for (int i = 0; i < N; ++i) t += std::complex<double>(p.a[(N+1)*i]); O[(3*l+m)*LT+x[3]] += t/double(N*L); } } }
+    for (int d = 0; d < LT; ++d) for (int i = 0; i < 3; ++i) for (int j = 0; j < 3; ++j) { double c = 0; for (int m = 0; m < 3; ++m) for (int t = 0; t < LT; ++t) c += (O[(3*i+m)*LT+(t+d)%LT]*std::conj(O[(3*j+m)*LT+t])).real(); tc[9*(LT*blk+d)+3*i+j] += c/(3*LT); } ++tn[blk]; };
   const auto t0 = std::chrono::steady_clock::now(); for (int t = 0; t < th; ++t) { f = f0*std::pow(f1/f0, (t+1.)/th); sweep(); } f = f1;
-  Stats sa; double ta = 0; for (int t = 0; t < ms; ++t) { sweep(); const double a = meas(); sa.add(a); ta += a; if (nts && t % nts == nts-1) { std::printf("TS %d %.4f\n", t+1, ta/nts); std::fflush(stdout); ta = 0; } if (npl && t % npl == npl-1) poly(); if (nl && t % nl == 0) { if (ops) terms(); else loops(std::min(9, 10*t/ms)); } }
+  if (std::getenv("OC_GT")) { std::vector<Id> g(V); for (auto& x : g) x = G.rnd(R); for (std::int64_t s = 0; s < V; ++s) for (int m = 0; m < 4; ++m) h[4*s+m] = G(G(g[s], h[4*s+m]), G.inv[g[fw(s, m)]]); if (nto) torel(0); }   // test: random gauge transformation, then one measurement
+  Stats sa; double ta = 0; for (int t = 0; t < ms; ++t) { sweep(); const double a = meas(); sa.add(a); ta += a; if (nts && t % nts == nts-1) { std::printf("TS %d %.4f\n", t+1, ta/nts); std::fflush(stdout); ta = 0; } if (npl && t % npl == npl-1) poly(); if (nto && t % nto == nto-1) torel(std::min(19, int(20ll*t/ms))); if (nl && t % nl == 0) { if (ops) terms(); else loops(std::min(9, 10*t/ms)); } }
   const double sec = std::chrono::duration<double>(std::chrono::steady_clock::now()-t0).count();
   if (const char* sv = std::getenv("OC_SAVE")) { std::vector<Id> q(4*V); std::array<int, 4> x; for (std::int64_t s = 0; s < V; ++s) { lat.coords(s, x); std::int64_t y = 0; for (int i = 3; i >= 0; --i) y = i == 3 ? x[3] : y*L + x[i]; for (int m = 0; m < 4; ++m) q[4*y+m] = h[4*s+m]; } const int hd[2] = {hL, G.n}; FILE* f = std::fopen(sv, "wb"); if (!f) return 1; std::fwrite(hd, 4, 2, f); std::fwrite(q.data(), sizeof(Id), q.size(), f); std::fclose(f); }
   std::printf("# loopact group=%s L=%s kappa=0 r=0 beta=%s c=%s start=%s therm=%d meas=%d seed=%s\n# a err tau | acceptance ms/sweep\n%.6f %.6f %.1f  %.3f %.2f\n", v[1], v[2], v[4], v[3], v[5], th, ms, v[8], sa.mean(), sa.tau_error(), sa.tau_int(), hn ? double(ha)/hn : 1., 1e3*sec/(th+ms));
+  if (nto) for (int b = 0; b < 20; ++b) for (int d = 0; d <= LT/2; ++d) { std::printf("TOR %d %d", b, d); for (int k = 0; k < 9; ++k) std::printf(" %.8g", tc[9*(LT*b+d)+k]/std::max(1, tn[b])); std::printf("\n"); }
   if (nl) for (int b = 0; b < 10; ++b) { std::printf("LOOP %d", b); for (int q = 0; q < 3; ++q) for (int p = 0; p < 3; ++p) std::printf(" %.8f", wb[b][q][p]/std::max(1, wn[b])); std::printf("\n"); }
   return 0; }
 int main(int c, char** v) {
