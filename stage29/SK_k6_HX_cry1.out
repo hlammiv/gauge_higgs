@@ -1,0 +1,49 @@
+# walks per link: plaquette 6 rectangle 18 chair 72 parallelogram 24
+# loopact group=S108 L=8 kappa=0 r=0 beta=1.5 c=2.6418,-3.2643,0.4326,1.2210,0.5758,0.2886,0.0000,0.0000,0.0000,0.0000,0.6894,-0.6047,-0.2013,0.2696,-0.4646,0.6546,-1.3930,0.0813,-0.0951,0.9043 start=stage29/HX_cry1.cfg therm=0 meas=1000 seed=4
+# a err tau | acceptance ms/sweep
+2.937153 0.002505 98.5  0.004 83.58
+BACK 1
+# walks per link: plaquette 6 rectangle 18 chair 72 parallelogram 24
+TS 300 2.9166
+TS 600 2.8968
+TS 900 2.8883
+TS 1200 2.9165
+TS 1500 2.9584
+TS 1800 3.0180
+TS 2100 3.0551
+TS 2400 3.0986
+TS 2700 3.1044
+TS 3000 3.1030
+# loopact group=S108 L=8 kappa=0 r=0 beta=1 c=2.6418,-3.2643,0.4326,1.2210,0.5758,0.2886,0.0000,0.0000,0.0000,0.0000,0.6894,-0.6047,-0.2013,0.2696,-0.4646,0.6546,-1.3930,0.0813,-0.0951,0.9043 start=stage29/SK_k6_HX_cry1.cfg therm=0 meas=3000 seed=4
+# a err tau | acceptance ms/sweep
+2.995569 0.037037 276.0  0.066 80.64
+BACK 1.04
+# walks per link: plaquette 6 rectangle 18 chair 72 parallelogram 24
+TS 300 2.9225
+TS 600 2.8954
+TS 900 2.8824
+TS 1200 2.8645
+TS 1500 2.8450
+TS 1800 2.8496
+TS 2100 2.8538
+TS 2400 2.8658
+TS 2700 2.8867
+TS 3000 2.9057
+# loopact group=S108 L=8 kappa=0 r=0 beta=1.04 c=2.6418,-3.2643,0.4326,1.2210,0.5758,0.2886,0.0000,0.0000,0.0000,0.0000,0.6894,-0.6047,-0.2013,0.2696,-0.4646,0.6546,-1.3930,0.0813,-0.0951,0.9043 start=stage29/SK_k6_HX_cry1.cfg therm=0 meas=3000 seed=4
+# a err tau | acceptance ms/sweep
+2.877136 0.008994 189.7  0.035 73.84
+BACK 1.08
+# walks per link: plaquette 6 rectangle 18 chair 72 parallelogram 24
+TS 300 2.9129
+TS 600 2.8968
+TS 900 2.8724
+TS 1200 2.8594
+TS 1500 2.8477
+TS 1800 2.8426
+TS 2100 2.8294
+TS 2400 2.8151
+TS 2700 2.8127
+TS 3000 2.8064
+# loopact group=S108 L=8 kappa=0 r=0 beta=1.08 c=2.6418,-3.2643,0.4326,1.2210,0.5758,0.2886,0.0000,0.0000,0.0000,0.0000,0.6894,-0.6047,-0.2013,0.2696,-0.4646,0.6546,-1.3930,0.0813,-0.0951,0.9043 start=stage29/SK_k6_HX_cry1.cfg therm=0 meas=3000 seed=4
+# a err tau | acceptance ms/sweep
+2.849527 0.015471 297.4  0.020 61.71

@@ -1,0 +1,53 @@
+# walks per link: plaquette 6 rectangle 18 chair 72 parallelogram 24
+# loopact group=S108 L=3 kappa=0 r=0 beta=1 c=3.0239,-3.2239,0.7629,1.0879,0.3780,0.1188,0.0000,0.0000,0.0000,0.0000,0.7035,-0.6092,-0.5544,0.2901,-0.4370,0.5867,-1.5452,0.6387,-0.0260,1.0420 start=hot therm=15000 meas=10 seed=21
+# a err tau | acceptance ms/sweep
+2.598765 0.000000 0.5  0.049 1.61
+# walks per link: plaquette 6 rectangle 18 chair 72 parallelogram 24
+# loopact group=S108 L=6 kappa=0 r=0 beta=1 c=3.0239,-3.2239,0.7629,1.0879,0.3780,0.1188,0.0000,0.0000,0.0000,0.0000,0.7035,-0.6092,-0.5544,0.2901,-0.4370,0.5867,-1.5452,0.6387,-0.0260,1.0420 start=stage29/SK_k9_L3_s21.c.cfg therm=1200 meas=20 seed=4
+# a err tau | acceptance ms/sweep
+2.609574 0.000777 1.4  0.016 25.15
+BACK 1
+# walks per link: plaquette 6 rectangle 18 chair 72 parallelogram 24
+TS 300 2.8574
+TS 600 3.0142
+TS 900 3.0409
+TS 1200 3.0773
+TS 1500 3.0932
+TS 1800 3.0860
+TS 2100 3.0791
+TS 2400 3.0893
+TS 2700 3.1178
+TS 3000 3.1173
+# loopact group=S108 L=6 kappa=0 r=0 beta=1 c=3.0239,-3.2239,0.7629,1.0879,0.3780,0.1188,0.0000,0.0000,0.0000,0.0000,0.7035,-0.6092,-0.5544,0.2901,-0.4370,0.5867,-1.5452,0.6387,-0.0260,1.0420 start=stage29/SK_k9_L3_s21.cfg therm=0 meas=3000 seed=4
+# a err tau | acceptance ms/sweep
+3.057240 0.031046 228.6  0.097 23.59
+BACK 1.04
+# walks per link: plaquette 6 rectangle 18 chair 72 parallelogram 24
+TS 300 2.7967
+TS 600 2.9192
+TS 900 2.9514
+TS 1200 2.9712
+TS 1500 3.0422
+TS 1800 3.0388
+TS 2100 3.0079
+TS 2400 3.0033
+TS 2700 2.9990
+TS 3000 3.0307
+# loopact group=S108 L=6 kappa=0 r=0 beta=1.04 c=3.0239,-3.2239,0.7629,1.0879,0.3780,0.1188,0.0000,0.0000,0.0000,0.0000,0.7035,-0.6092,-0.5544,0.2901,-0.4370,0.5867,-1.5452,0.6387,-0.0260,1.0420 start=stage29/SK_k9_L3_s21.cfg therm=0 meas=3000 seed=4
+# a err tau | acceptance ms/sweep
+2.976038 0.028953 226.6  0.085 26.18
+BACK 1.08
+# walks per link: plaquette 6 rectangle 18 chair 72 parallelogram 24
+TS 300 2.7583
+TS 600 2.8548
+TS 900 2.8798
+TS 1200 2.9137
+TS 1500 2.9059
+TS 1800 2.9373
+TS 2100 2.9591
+TS 2400 2.9574
+TS 2700 2.9916
+TS 3000 2.9886
+# loopact group=S108 L=6 kappa=0 r=0 beta=1.08 c=3.0239,-3.2239,0.7629,1.0879,0.3780,0.1188,0.0000,0.0000,0.0000,0.0000,0.7035,-0.6092,-0.5544,0.2901,-0.4370,0.5867,-1.5452,0.6387,-0.0260,1.0420 start=stage29/SK_k9_L3_s21.cfg therm=0 meas=3000 seed=4
+# a err tau | acceptance ms/sweep
+2.914665 0.031061 289.4  0.075 23.50

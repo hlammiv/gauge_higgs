@@ -1,0 +1,49 @@
+# walks per link: plaquette 6 rectangle 18 chair 72 parallelogram 24
+# loopact group=S108 L=8 kappa=0 r=0 beta=1.5 c=2.6418,-3.2643,0.4326,1.2210,0.5758,0.2886,0.0000,0.0000,0.0000,0.0000,0.6894,-0.6047,-0.2013,0.2696,-0.4646,0.6546,-1.3930,0.0813,-0.0951,0.9043 start=stage29/SA_s108g_L4_s2.cfg therm=0 meas=1000 seed=4
+# a err tau | acceptance ms/sweep
+2.778065 0.004620 96.1  0.011 77.42
+BACK 1
+# walks per link: plaquette 6 rectangle 18 chair 72 parallelogram 24
+TS 300 2.8912
+TS 600 3.0162
+TS 900 3.0828
+TS 1200 3.1138
+TS 1500 3.1145
+TS 1800 3.1092
+TS 2100 3.1030
+TS 2400 3.1094
+TS 2700 3.1220
+TS 3000 3.1362
+# loopact group=S108 L=8 kappa=0 r=0 beta=1 c=2.6418,-3.2643,0.4326,1.2210,0.5758,0.2886,0.0000,0.0000,0.0000,0.0000,0.6894,-0.6047,-0.2013,0.2696,-0.4646,0.6546,-1.3930,0.0813,-0.0951,0.9043 start=stage29/SK_k6_SA_s108g_L4_s2.cfg therm=0 meas=3000 seed=4
+# a err tau | acceptance ms/sweep
+3.079834 0.027891 216.2  0.091 80.12
+BACK 1.04
+# walks per link: plaquette 6 rectangle 18 chair 72 parallelogram 24
+TS 300 2.8521
+TS 600 2.9658
+TS 900 3.0048
+TS 1200 3.0102
+TS 1500 3.0316
+TS 1800 3.0443
+TS 2100 3.0521
+TS 2400 3.0544
+TS 2700 3.0537
+TS 3000 3.0556
+# loopact group=S108 L=8 kappa=0 r=0 beta=1.04 c=2.6418,-3.2643,0.4326,1.2210,0.5758,0.2886,0.0000,0.0000,0.0000,0.0000,0.6894,-0.6047,-0.2013,0.2696,-0.4646,0.6546,-1.3930,0.0813,-0.0951,0.9043 start=stage29/SK_k6_SA_s108g_L4_s2.cfg therm=0 meas=3000 seed=4
+# a err tau | acceptance ms/sweep
+3.012449 0.026102 263.6  0.079 72.55
+BACK 1.08
+# walks per link: plaquette 6 rectangle 18 chair 72 parallelogram 24
+TS 300 2.8269
+TS 600 2.8891
+TS 900 2.9255
+TS 1200 2.9462
+TS 1500 2.9412
+TS 1800 2.9597
+TS 2100 2.9645
+TS 2400 2.9581
+TS 2700 2.9793
+TS 3000 2.9885
+# loopact group=S108 L=8 kappa=0 r=0 beta=1.08 c=2.6418,-3.2643,0.4326,1.2210,0.5758,0.2886,0.0000,0.0000,0.0000,0.0000,0.6894,-0.6047,-0.2013,0.2696,-0.4646,0.6546,-1.3930,0.0813,-0.0951,0.9043 start=stage29/SK_k6_SA_s108g_L4_s2.cfg therm=0 meas=3000 seed=4
+# a err tau | acceptance ms/sweep
+2.937916 0.020196 279.7  0.066 60.35
