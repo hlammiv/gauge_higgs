@@ -115,3 +115,14 @@ Sigma(216x3) `final3p_S648.txt`, last checks (`p29_s648r.jobs`): PASS.
 - Free energy: unfrozen better than the frozen state by 28 per site at s = 1, 30 at s = 1.1 (frozen side without excitations).
 - Half-frozen 6^4 lattices do not move (.687-.694, 6000 sweeps, s = 1 to 1.1): pinned as for Sigma(72x3); preference over the frozen state rests on the free energy.
 - Hot starts 8^4, b(2x2)/b(2x3): s = 1.1 5.852(4)/5.859(6), 1.15 5.891(4)/5.903(9), 1.2 5.922(7)/5.926(12), level. Crystal tests done at s <= 1.1, so the window tested against crystals is b = 5.78 to 5.85.
+
+Sigma(36x3), tuning against the ordered states of the rescaled Sigma(72x3) action (`opt_S108k.log`; frozen state entered with a guessed distance 10, calculated value at iteration 25 is 6.7). Points along the path, negative rectangle couplings set to 0 (`p29_s108n.jobs`, `k<iteration>_S108.txt`; hot 8^4, three ordered seeds, one fresh cooling):
+| iteration | hot plaquette | seeds / cooling at the end | b 2x2 / 2x3 |
+|---|---|---|---|
+| 6 | .479 | .477-.480 / .480 | 5.835(6) / 5.829(10) |
+| 9 | .481 | .477-.482 / .480 | 5.731(5) / 5.744(7) |
+| 13 | .479 | .477-.480 / .477 | 5.735(4) / 5.744(5) |
+| 17 | .470 | .469-.473 / .466 | 5.711(5) / 5.711(5) |
+| 21 | .457, rising | .454-.459 / .454 | 5.742(10) / 5.760(10) |
+| 25 | .463, rising | .470-.484 / .484 | fails (starts disagree) |
+Iterations 6 to 21 melt everything and all starts agree. `final6_S108.txt` = iteration 13 (rectangle .081, linear). Strict checks: `p29_s108q.jobs` (lenore), `p29_s108r.jobs` (desktop).
