@@ -32,3 +32,8 @@ Sigma(36x3): T = 4 confined at s .92 (b 5.673), deconfined at .93 (5.690) from b
 Sigma(36x3), T = 6: deconfined starts relax to the confined phase at s = .98 and 1 (5.785, 5.806); at 1.02 (5.834) the deconfined start keeps |P| .045 for 8400 sweeps, hot starts at 1.05, 1.08 rise slowly. Not settled, possibly low against 5.894 (`p31_g_desk.jobs`).
 Sigma(216x3): T = 4 confined at .90 (5.688), deconfined at .94 (5.729). T = 5: confined at 1 (5.780), moves between both at 1.03 (5.802), deconfined at 1.06 (5.824). T = 6: confined at 1.15 (5.876), deconfined at 1.2 (5.902).
 2I, T = 6 with the longer runs: 2.437(3).
+
+## Update 12-25 afternoon
+Sigma(360x3), T = 6: |P| .019, .036, .056, .068 at b 5.878, 5.894, 5.910, 5.925: transition about 5.88-5.91 (the susceptibility at s = 1.07 comes from slowly ordering hot starts, not used).
+16^3 x 4: 2I 2.305(3), 2O 2.303(3); 2T between 2.290 and 2.301.
+Sigma(36x3), T = 5: hot start at s .99 (b 5.792) goes to the deconfined phase; at .98 (5.779) both phases persist; .97 confined. Transition about 5.765-5.79, i.e. .2-.6 % below 5.800. With T = 6 possibly at or below 5.83, the deviation may grow. Check first: the b table of this group comes from 12^4 hot starts with 1000 + 800 sweeps; longer runs from two starts: `p31_h_lenore.jobs`.
