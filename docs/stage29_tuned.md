@@ -132,3 +132,16 @@ That state (and QX_b36_L3_s2) carried into the larger groups with `src/embed.cpp
 
 Side-by-side test for Sigma(72x3) repeated with four genuine half lattices per strength (HZ_*): all four melt at s = 1, 1.07 and 1.10 within 300-600 sweeps; at 1.14 three of four stay ordered (.467-.476, unfrozen .445). Window of `final_S216.txt` therefore s = 1 to 1.10, b = 5.69 to about 5.86 (interpolated between 1.08 and 1.14). The earlier top 1.14 is withdrawn.
 Sigma(36x3) iteration 13, 6000 sweeps: at s = 1 two of four half lattices melt, two shrink slowly; at 1.04 the ordered part grows slowly: changeover just above s = 1; iteration 13 dropped.
+
+## RESULT: all four SU(3) groups have a six-link action with a scaling regime (12-24, late)
+Loops of at most six links, no auxiliary variables, rectangle linear with coupling >= 0 (site-reflection positive). Couplings `stage29/FINAL_<group>.txt`, all multiplied by s.
+
+| group | source | window in s | b (2x2, 2x3) | ordered states melt |
+|---|---|---|---|---|
+| Sigma(36x3) | opt_S108k iteration 6 | .96-1.08 | 5.75/5.74 to 5.92/5.88 (12^4) | six at 1 and 1.04; at 1.08 slow but melting; 9 of 9 half lattices with the 4^4 state at 1, 1.04, 1.08 |
+| Sigma(72x3) | final_S216 | 1-1.10 | 5.69/5.70 to about 5.86 | 12 of 12 half lattices up to 1.10; 1 of 4 at 1.14 |
+| Sigma(216x3) | final3p_S648 | 1-1.20 | 5.78/5.79 to 5.92/5.93 (8^4 at 1.2) | all, incl. the 4^4 state at 1.1, 1.2 |
+| Sigma(360x3) | rpA3 | 1-1.08 | 5.78 to 6.03/6.00 | all, incl. the 4^4 state at 1.04, 1.08 |
+
+Iteration 9 of the Sigma(36x3) path (`k9_S108.txt`) passes the same tests (b 5.68 to 5.79 on 12^4). Data: `p29_k69.jobs`, `p29_hk.jobs`, `p29_top.jobs`.
+Limits: "scaling" = both Creutz ratios give the same b, in the range where SU(3) itself scales (5.7-6.0); only two small ratios, 8^4 and 12^4. Ordered states: only those found by cooling on 3^4 and 4^4. Preference over the frozen state for Sigma(36x3), Sigma(72x3), Sigma(216x3) rests on the free energy (8.3, 16.8, 28 per site at s = 1). At s = .96 of Sigma(36x3) no ordered start was run with this action.
