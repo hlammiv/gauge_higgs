@@ -1,0 +1,10 @@
+# walks per link: plaquette 6 rectangle 18 chair 72 parallelogram 24
+TS 500 2.0536
+TS 1000 2.0734
+TS 1500 2.0752
+TS 2000 2.0747
+TS 2500 2.0742
+TS 3000 2.0740
+# loopact group=2T L=8 kappa=0 r=0 beta=1.24 c=2.1932,0.3359,0.0000,0.0336,0.0329,0.0227,0.0000,0.0000,0.0000,0.0000,0.0457,-0.0059,0.0000,-0.0517,-0.1425,0.1523,0.0886,0.0000,-0.0081,-0.2533 start=stage30/TC_b12_L4_s1.cfg therm=0 meas=3000 seed=5
+# a err tau | acceptance ms/sweep
+2.070850 0.003602 13.3  0.393 63.76
