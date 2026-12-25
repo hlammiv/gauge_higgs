@@ -97,3 +97,6 @@ Strong crystal test at the top of the windows (`p29_t36.jobs`, SE_*; one anneale
 Strict checks of the new candidates: BOTH FAIL.
 Sigma(216x3) `final2_S648.txt`: at s = 1 the unfrozen state holds from hot starts (b 5.733(4)/5.745(5) on 8^4, 5.737(1)/5.746(3) on 12^4) and the earlier ordered states melt within 600 sweeps, but six fresh coolings, annealed, end in another ordered state (plaquette .545-.551, still growing at s = 1), and hot starts at s = 1.06, 1.12 order. Next: that state as competitor (`comp2_S648.txt`, gap -.5; `opt_S648x.log`).
 Sigma(36x3) `final4_S108.txt`: not equilibrated: hot starts .375 and rising after 5000 sweeps, fresh coolings .38-.40, older ordered starts .50-.55 and slowly falling. No b can be quoted. Long runs: `p29_s108e.jobs`.
+
+Sigma(36x3) `final4_S108.txt`, 24000 sweeps on 8^4 (`p29_s108e.jobs`): starts do NOT agree. Hot .379-.387, coolings .390/.399, tuning configurations .408-.413; ordered starts on 6^4 still at .444-.476 after 60000 sweeps. The two ratios are inconsistent (b 5.63-5.90). Glassy; FAILS.
+Sigma(216x3): `opt_S648x.log` reaches the target (chi22 .350, chi23 .290) with all known ordered states at 3.1 or more on the scale where the new one was set to -.5 at the start; `final3_S648.txt` = iteration 20. Strict checks: `p29_s648c.jobs` (desktop), `p29_s648d.jobs` (six more coolings, lenore).
