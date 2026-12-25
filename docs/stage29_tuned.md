@@ -88,3 +88,6 @@ Sigma(36x3), third version `final3_S108.txt` (`opt_S108w.log` iteration 19; rect
 Stronger crystal test (cooled states annealed from s = 2 to 1.2, then s = 1, 2400 sweeps): Sigma(360x3) `rpA3.txt` and Sigma(72x3) `final_S216.txt`: all eight states melt within 300 sweeps. Sigma(36x3) `final3_S108.txt`: all four melting (.38-.41 at the end, unfrozen .37); fresh coolings of this action (10 states) end in the unfrozen state.
 b of `final3_S108.txt`: 8^4 5.65(1) after 3000 sweeps (slow: 5.60 from the first 1100), 12^4 5.61 (1000 sweeps, still rising). It does not rise with s (1.05, 1.1: 5.65, 5.63): no window from one overall factor.
 Running: `opt_S648w.log` (Sigma(216x3) against its ordered state, gap set to -1), `opt_S108h.log` (Sigma(36x3) towards b = 5.8 at constant gap).
+
+## New candidates (strict checks running, no result yet)
+`final2_S648.txt` = `opt_S648w.log` iteration 17 (gap 3.35 per site to the ordered state on the scale where that state was set to -1). `final4_S108.txt` = `opt_S108h.log` iteration 20 (gap 2.75; b about 5.77 from 2x2 and 5.73 from 2x3 in the tuning runs, short). Both: rectangle linear and positive. Checks from `scripts/battery2.py`: `p29_s648b.jobs` (desktop), `p29_s108d.jobs` (lenore).
