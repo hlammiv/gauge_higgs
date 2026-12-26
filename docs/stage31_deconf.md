@@ -43,3 +43,8 @@ The 12^4 hot runs used so far (500-1000 + 800-1200 sweeps) were too short: b was
 Sigma(36x3): .93 5.694/5.692, .98 5.793/5.790, .99 5.810/5.802, 1 5.826/5.817, 1.02 5.874/5.868, 1.04 5.920/5.906, 1.06 5.954/5.938; from 3x3: 5.689, 5.792, 5.790, 5.798, 5.861, 5.891, 5.908.
 Sigma(216x3): .92 5.706/5.718, 1.03 5.803/5.818, 1.15 5.893/5.909, 1.2 5.934/5.954.
 With these the brackets are: Sigma(36x3) T = 4 5.68-5.69, T = 5 5.78-5.81, T = 6 5.85-5.90 (runs at s 1.01 relax to confined, 1.02 near the transition, 1.03 deconfined; still running). Sigma(216x3) T = 4 about 5.69-5.73, T = 5 5.78-5.83 (moves between both at 5.803), T = 6 5.89-5.93. No drift away from SU(3). The b values of these two groups in docs/stage29_tuned.md are low by the same amounts.
+
+## T = 6, long runs from two starts (`p31_g_desk.jobs`, 17000 sweeps; corrected b table)
+Sigma(36x3): confined at s 1.01 (b 5.849) from both starts, |P| stays .03-.04 at 1.02 (5.874) and .05-.06 at 1.03 (5.897), 1.04: transition 5.85-5.87, .4-.8 % below 5.894.
+Sigma(216x3): deconfined starts relax to the confined phase at 1.16, 1.18 (5.918); at 1.2 (5.934) the deconfined start falls (.038 -> .014) and the hot one rises (.012 -> .036): transition near 5.93, about .6 % above 5.894. (Supersedes the bracket 5.89-5.93.)
+More at 1.2-1.25 and the string tension at 1.2: `p32_b_desk.jobs`.
