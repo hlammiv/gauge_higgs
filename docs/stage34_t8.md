@@ -5,3 +5,4 @@ Windows extended (12^4, b from 2x2 / 2x3; crystals of the 4^4 and 3^3 kind, two 
 Sigma(216x3): s = 1.4 6.024(5)/6.031(8), 1.45 6.018(7)/6.009(10): b SATURATES at about 6.02, below the 6.06 needed. Finest test for this group: T = 6.
 Sigma(360x3): s = 1.10 6.098(2)/6.074(3), 1.12 6.155(1)/6.130(2), 1.14 6.198(1)/6.171(3): window 1-1.14; exponent per site 19.1 s (6^4, s = 1.12) against 13.4 s frozen, so the advantage of the unfrozen state (14.3 at s = 1) grows with s. The two ratios differ by .025.
 Runs: SU(2) groups `p34_a_lenore/loranne.jobs` (24^3 x 8, 20^4), Sigma(360x3) `p34_b_desk.jobs` (24^3 x 8, 18^4 at s = 1.087).
+2O, T = 8 (final): peak s_c = 2.4970(27) (b 2.514(3), published 2.5090(6)), sqrt(sigma) at s = 2.5 .1770(21) (t = 2), .1768(13) (t = 1), 20^4. T_c/sqrt(sigma) = .699(10) (t = 2), .699(9) (t = 1) against .7008(34): -.3 +- 1.6 %. (T = 4 +5.0 +- 3 %, T = 6 -.7 +- 2 %.)
