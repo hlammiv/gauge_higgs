@@ -1,4 +1,6 @@
-# Stage 33 (12-26, in progress)
+# Stage 33 (12-26/27): from the Higgs theory to the tuned discrete actions
+RESULT: for all seven groups the discrete action with a scaling window is connected to the Higgs theory at finite kappa (2T 5, 36x3 2.5, 72x3 3, 216x3 3.5, 360x3 4) by a path of actions inside the scaling region without a transition (2O, 2I: plain action = kappa infinite). Short-distance differences are large for the SU(3) groups: relative entropy 1.7-2.7 per link (upper bound, constant-beta paths), .14 for 2T.
+Limits: 8^4, three or four points on 12^4; one path per group; the absence of a transition = no metastability, equal results from both starts, fluctuation of D per volume not growing. Sigma(36x3) at kappa 2.5 has a long-lived ordered state for t = .25-.5 (section D). The path itself is a tool (it contains the continuous links), not a discrete action.
 ## A. Window of the Sigma(216x3) action above s = 1.2 (`p33_a_lenore.jobs`)
 s = 1.25, 1.3, 1.35: the 4^4 and 3^3 crystals carried over from Sigma(36x3) melt in all 12 runs (within 600 sweeps). Half-frozen 6^4 lattices do not move in 8000 sweeps (pinned wall, as at s = 1-1.1): no information.
 Frozen state: its exponent per site is -2.63 s, that of the unfrozen state +17.1 s at s = 1.2 (18^3 x 6 runs), and at s = 1 the unfrozen state is better by 28 per site; since d(difference)/ds = <S>_unfrozen + 2.63 > 0, its advantage GROWS with s. Freezing does not limit the window from above. b on 12^4 (2x2 / 2x3, 4000 + 5000 sweeps): s = 1.25 5.964(2)/5.981(3), 1.3 5.987(2)/6.000(3), 1.35 6.011(4)/6.022(6). RESULT: window extended from 1-1.20 to 1-1.35, b 5.78-6.02; the T = 6 transition (s 1.2-1.25) lies inside.
@@ -81,7 +83,7 @@ Constant b for this group: `p33_f_desk.jobs`.
 ## C. Path at constant coupling (12-27): beta and s both multiplied by x(t), b = 5.75-5.8 (`scripts/bridge_q.py <tag> <group>`)
 Tags: Q, R = scans in x; H = hot starts at the chosen x(t); C = frozen (cold) starts; V = 12^4.
 Sigma(72x3), Sigma(216x3), Sigma(360x3): at all 11 steps hot and frozen starts give the same plaquette, b and D (33 of 33 frozen starts melt), 12^4 at t = .3, .5, .7 agrees with 8^4, fluctuation of D per volume does not grow. So: Higgs theory at finite kappa and tuned action are connected inside the scaling region without a transition. Creutz ratios differ by up to .04 for 72x3 at t = .1-.2, otherwise by .02 or less.
-Sigma(36x3): hot starts scale at every t (x = 1.09-1.11 in the middle; freezes at x about 1.145 for t = .3-.4), 12^4 agrees at t = .3-.6; frozen starts melt at t <= .2 and >= .6 but at t = .25-.5 stay in a partly ordered state (h plaquette .52-.54). Which state is preferred is open: half/half lattices and other routes (weaker coupling, kappa 2): `p33_i_*.jobs`.
+Sigma(36x3): hot starts scale at every t (x = 1.09-1.11 in the middle; freezes at x about 1.145 for t = .3-.4), 12^4 agrees at t = .3-.6; frozen starts melt at t <= .2 and >= .6 but at t = .25-.5 stay in a partly ordered state (h plaquette .52-.54). Half/half lattices show it is only metastable, see section D.
 ```
 H: S108   t 0.00 1.000 h plaq 0.2151  b 5.812(0.009)  5.790(0.012)  D/site  -18.105(0.005) var*V   23.5  halves -18.105 -18.104  M 0.7750
 H: S108   t 0.10 1.055 h plaq 0.2706  b 5.809(0.006)  5.850(0.011)  D/site  -17.481(0.004) var*V   23.7  halves -17.480 -17.481  M 0.7832
@@ -197,3 +199,58 @@ V: S1080  t 0.30 1.062 h plaq 0.4632  b 5.780(0.002)  5.782(0.001)  D/site   -3.
 V: S1080  t 0.50 1.076 h plaq 0.5068  b 5.782(0.001)  5.778(0.001)  D/site   -0.780(0.001) var*V   13.5  halves -0.778 -0.782  M 0.9088
 V: S1080  t 0.70 1.060 h plaq 0.5247  b 5.757(0.002)  5.747(0.002)  D/site    2.043(0.001) var*V   13.8  halves 2.042 2.045  M 0.9062
 ```
+
+## D. Sigma(36x3): the ordered state is only metastable (12-27)
+Half/half lattices (HH_*, 8^4, lower half from a frozen start after 1500 sweeps, upper half from a hot start, `scripts/half.py`), kappa 2.5, t = .25, .3, .35, .4, .45, .5 at x(t) of section C, three runs each, 6000 sweeps: all 18 go to the scaling state within 250-1000 sweeps and stay there. So the partly ordered state of the frozen starts is not the equilibrium state.
+Weaker coupling, kappa 2.5 (K_*, frozen starts, 3500 sweeps): x = 1.07, 1.08 still partly ordered at some t (b 5.63-5.73 where melted).
+kappa = 2 (Lh hot, Lc frozen starts): at t = .2-.6, x = 1.05, 1.08, 1.11 all 15 frozen starts melt and agree with hot starts; b = 5.67-5.79 at x = 1.11. A route without any ordered state.
+```
+K_S108_t0.25_x1.070    plaq 0.338 0.337 0.344 0.342 0.343 0.339 |  chi22 0.397(0.004) b 5.669(0.005) chi23 0.331(0.006) b 5.689(0.007)
+K_S108_t0.25_x1.080    plaq 0.356 0.356 0.353 0.354 0.354 0.357 |  chi22 0.358(0.002) b 5.729(0.004) chi23 0.288(0.003) b 5.763(0.005)
+K_S108_t0.30_x1.070    plaq 0.362 0.359 0.352 0.355 0.356 0.352 |  chi22 0.429(0.006) b 5.628(0.008) chi23 0.370(0.007) b 5.645(0.008)
+K_S108_t0.30_x1.080    plaq 0.515 0.515 0.516 0.513 0.519 0.521 |  chi22 0.077(0.001) b 10.000(0.000) chi23 0.044(0.001) b 10.000(0.000)
+K_S108_t0.40_x1.070    plaq 0.514 0.514 0.514 0.516 0.515 0.516 |  chi22 0.096(0.002) b 9.335(0.096) chi23 0.057(0.001) b 10.000(0.000)
+K_S108_t0.40_x1.080    plaq 0.526 0.526 0.524 0.526 0.527 0.523 |  chi22 0.083(0.001) b 10.000(0.000) chi23 0.049(0.001) b 10.000(0.000)
+K_S108_t0.50_x1.070    plaq 0.421 0.423 0.421 0.422 0.419 0.424 |  chi22 0.436(0.003) b 5.619(0.004) chi23 0.387(0.005) b 5.625(0.005)
+K_S108_t0.50_x1.080    plaq 0.510 0.510 0.497 0.478 0.454 0.439 |  chi22 0.199(0.026) b 6.523(0.308) chi23 0.125(0.020) b 6.969(0.431)
+Lc_S108_t0.20_x1.110   plaq 0.310 0.309 0.309 0.310 0.309 0.311 0.310 0.310 |  chi22 0.331(0.002) b 5.782(0.004) chi23 0.245(0.004) b 5.868(0.012)
+Lc_S108_t0.30_x1.110   plaq 0.358 0.359 0.360 0.360 0.359 0.359 0.360 0.357 |  chi22 0.375(0.003) b 5.697(0.004) chi23 0.302(0.002) b 5.737(0.004)
+Lc_S108_t0.40_x1.110   plaq 0.405 0.400 0.402 0.404 0.400 0.401 0.399 0.402 |  chi22 0.384(0.003) b 5.686(0.004) chi23 0.323(0.003) b 5.699(0.004)
+Lc_S108_t0.50_x1.110   plaq 0.435 0.431 0.431 0.432 0.430 0.436 0.434 0.432 |  chi22 0.390(0.003) b 5.678(0.004) chi23 0.335(0.003) b 5.686(0.003)
+Lc_S108_t0.60_x1.110   plaq 0.459 0.454 0.456 0.457 0.458 0.461 0.458 0.455 |  chi22 0.369(0.003) b 5.708(0.005) chi23 0.315(0.003) b 5.713(0.006)
+Lh_S108_t0.20_x1.110   plaq 0.311 0.312 0.311 0.309 0.309 0.309 0.310 0.311 |  chi22 0.329(0.001) b 5.785(0.002) chi23 0.248(0.005) b 5.858(0.016)
+Lh_S108_t0.30_x1.110   plaq 0.362 0.362 0.363 0.359 0.360 0.359 0.356 0.357 |  chi22 0.370(0.003) b 5.705(0.007) chi23 0.298(0.004) b 5.745(0.007)
+Lh_S108_t0.40_x1.110   plaq 0.400 0.401 0.404 0.404 0.404 0.403 0.403 0.402 |  chi22 0.383(0.002) b 5.687(0.003) chi23 0.319(0.004) b 5.705(0.007)
+Lh_S108_t0.50_x1.110   plaq 0.435 0.434 0.431 0.432 0.429 0.432 0.433 0.431 |  chi22 0.393(0.003) b 5.674(0.003) chi23 0.339(0.004) b 5.680(0.004)
+Lh_S108_t0.60_x1.110   plaq 0.458 0.457 0.457 0.458 0.459 0.460 0.460 0.457 |  chi22 0.367(0.002) b 5.711(0.004) chi23 0.318(0.002) b 5.708(0.005)
+```
+
+## E. 2T with frozen starts and 12^4 (kappa 5, beta 2.23, x = 1)
+```
+C 2T     t 0.00 1.000 h plaq 0.5776  b 2.288(0.003)  2.291(0.003)  D/site    0.554(0.001) var*V    1.2  halves 0.554 0.554  M 0.9886
+C 2T     t 0.10 1.000 h plaq 0.5798  b 2.288(0.002)  2.287(0.003)  D/site    0.656(0.001) var*V    1.0  halves 0.658 0.655  M 0.9887
+C 2T     t 0.20 1.000 h plaq 0.5824  b 2.288(0.002)  2.289(0.003)  D/site    0.758(0.001) var*V    0.9  halves 0.756 0.760  M 0.9887
+C 2T     t 0.30 1.000 h plaq 0.5858  b 2.287(0.003)  2.290(0.003)  D/site    0.857(0.001) var*V    1.0  halves 0.857 0.857  M 0.9888
+C 2T     t 0.40 1.000 h plaq 0.5887  b 2.291(0.002)  2.294(0.002)  D/site    0.953(0.001) var*V    0.9  halves 0.953 0.952  M 0.9888
+C 2T     t 0.50 1.000 h plaq 0.5920  b 2.297(0.002)  2.294(0.003)  D/site    1.051(0.001) var*V    1.1  halves 1.050 1.053  M 0.9888
+C 2T     t 0.60 1.000 h plaq 0.5949  b 2.305(0.003)  2.299(0.003)  D/site    1.148(0.001) var*V    1.0  halves 1.147 1.150  M 0.9888
+C 2T     t 0.70 1.000 h plaq 0.5982  b 2.318(0.003)  2.316(0.004)  D/site    1.246(0.001) var*V    0.8  halves 1.246 1.246  M 0.9887
+C 2T     t 0.80 1.000 h plaq 0.6010  b 2.331(0.003)  2.336(0.004)  D/site    1.342(0.001) var*V    0.9  halves 1.344 1.341  M 0.9887
+C 2T     t 0.90 1.000 h plaq 0.6035  b 2.345(0.003)  2.349(0.003)  D/site    1.443(0.001) var*V    1.2  halves 1.443 1.443  M 0.9886
+C 2T     t 1.00 1.000 h plaq 0.6063  b 2.356(0.003)  2.364(0.003)  D/site    1.539(0.002) var*V    1.1  halves 1.539 1.540  M 0.9885
+H 2T     t 0.00 1.000 h plaq 0.5771  b 2.288(0.004)  2.288(0.005)  D/site    0.551(0.001) var*V    1.0  halves 0.551 0.551  M 0.9886
+H 2T     t 0.10 1.000 h plaq 0.5795  b 2.285(0.003)  2.282(0.004)  D/site    0.654(0.001) var*V    1.0  halves 0.654 0.654  M 0.9887
+H 2T     t 0.20 1.000 h plaq 0.5820  b 2.285(0.004)  2.284(0.004)  D/site    0.757(0.001) var*V    0.9  halves 0.757 0.757  M 0.9887
+H 2T     t 0.30 1.000 h plaq 0.5854  b 2.288(0.003)  2.292(0.004)  D/site    0.857(0.001) var*V    1.0  halves 0.856 0.858  M 0.9888
+H 2T     t 0.40 1.000 h plaq 0.5886  b 2.297(0.002)  2.296(0.003)  D/site    0.953(0.001) var*V    1.1  halves 0.952 0.955  M 0.9888
+H 2T     t 0.50 1.000 h plaq 0.5919  b 2.298(0.002)  2.300(0.004)  D/site    1.053(0.002) var*V    0.9  halves 1.055 1.051  M 0.9888
+H 2T     t 0.60 1.000 h plaq 0.5954  b 2.307(0.003)  2.307(0.005)  D/site    1.147(0.001) var*V    0.9  halves 1.146 1.148  M 0.9888
+H 2T     t 0.70 1.000 h plaq 0.5974  b 2.318(0.003)  2.316(0.003)  D/site    1.245(0.001) var*V    1.1  halves 1.244 1.245  M 0.9887
+H 2T     t 0.80 1.000 h plaq 0.6003  b 2.324(0.003)  2.326(0.005)  D/site    1.345(0.002) var*V    1.0  halves 1.342 1.347  M 0.9887
+H 2T     t 0.90 1.000 h plaq 0.6032  b 2.340(0.003)  2.338(0.003)  D/site    1.441(0.001) var*V    1.0  halves 1.441 1.442  M 0.9886
+H 2T     t 1.00 1.000 h plaq 0.6056  b 2.349(0.002)  2.350(0.004)  D/site    1.541(0.002) var*V    1.1  halves 1.540 1.541  M 0.9885
+V 2T     t 0.30 1.000 h plaq 0.5853  b 2.287(0.001)  2.287(0.001)  D/site    0.855(0.001) var*V    1.1  halves 0.856 0.855  M 0.9888
+V 2T     t 0.50 1.000 h plaq 0.5917  b 2.297(0.001)  2.297(0.002)  D/site    1.051(0.000) var*V    0.8  halves 1.050 1.051  M 0.9888
+V 2T     t 0.70 1.000 h plaq 0.5977  b 2.315(0.001)  2.318(0.002)  D/site    1.245(0.001) var*V    1.1  halves 1.245 1.246  M 0.9887
+```
+All 11 frozen starts melt; 12^4 agrees with 8^4; b 2.29-2.35.
