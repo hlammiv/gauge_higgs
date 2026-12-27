@@ -60,3 +60,20 @@ S1080  t 1.00 hot   h plaq 0.5371  b 5.803(0.003)  5.793(0.002)  D/site    5.941
 ```
 No jump in D and no peak in its fluctuation; both Creutz ratios agree throughout. But b dips in the middle (5.05 for 36x3, 72x3; 5.39 for 360x3), i.e. leaves the scaling region: repeated at constant b with beta and s multiplied by x(t) (`p33_e_*.jobs`, Q_*).
 Relative entropies are those of (h, M) jointly: upper bounds for h alone.
+
+Sigma(216x3), same scan (b never below 5.68):
+```
+S648   t 0.00 hot   h plaq 0.3340  b 5.811(0.005)  5.811(0.008)  D/site   -9.859(0.002) var*V   22.3  halves -9.854 -9.864  Re Tr M/N 0.8740
+S648   t 0.10 hot   h plaq 0.3708  b 5.767(0.002)  5.774(0.005)  D/site   -7.749(0.002) var*V   21.9  halves -7.746 -7.751  Re Tr M/N 0.8793
+S648   t 0.20 hot   h plaq 0.3995  b 5.733(0.003)  5.741(0.003)  D/site   -5.876(0.002) var*V   17.7  halves -5.879 -5.874  Re Tr M/N 0.8830
+S648   t 0.30 hot   h plaq 0.4210  b 5.703(0.003)  5.712(0.004)  D/site   -4.171(0.003) var*V   16.9  halves -4.175 -4.168  Re Tr M/N 0.8853
+S648   t 0.40 hot   h plaq 0.4369  b 5.685(0.002)  5.692(0.002)  D/site   -2.563(0.002) var*V   15.8  halves -2.558 -2.568  Re Tr M/N 0.8865
+S648   t 0.50 hot   h plaq 0.4489  b 5.676(0.002)  5.682(0.003)  D/site   -0.995(0.002) var*V   15.3  halves -0.998 -0.993  Re Tr M/N 0.8865
+S648   t 0.60 hot   h plaq 0.4584  b 5.679(0.002)  5.689(0.002)  D/site    0.567(0.002) var*V   15.4  halves 0.567 0.567  Re Tr M/N 0.8856
+S648   t 0.70 hot   h plaq 0.4661  b 5.689(0.002)  5.698(0.002)  D/site    2.150(0.002) var*V   15.2  halves 2.150 2.151  Re Tr M/N 0.8837
+S648   t 0.80 hot   h plaq 0.4722  b 5.720(0.002)  5.730(0.003)  D/site    3.766(0.002) var*V   16.9  halves 3.764 3.768  Re Tr M/N 0.8810
+S648   t 0.90 hot   h plaq 0.4771  b 5.759(0.002)  5.770(0.003)  D/site    5.403(0.002) var*V   16.4  halves 5.399 5.406  Re Tr M/N 0.8777
+S648   t 1.00 hot   h plaq 0.4808  b 5.816(0.003)  5.836(0.005)  D/site    7.063(0.003) var*V   16.4  halves 7.067 7.059  Re Tr M/N 0.8738
+   S648: relative entropy per link, Higgs->tuned 2.193, tuned->Higgs 2.037
+```
+Constant b for this group: `p33_f_desk.jobs`.
