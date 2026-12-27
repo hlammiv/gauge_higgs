@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Path Higgs theory (t = 0) -> tuned discrete action (t = 1): stage33/P_<g>_t<t>_<start>.out. b of the h loops, plaquette, D = S(h) - beta P (d ln Z / dt), its fluctuation, drift; at the end the relative entropies per link of the two end points."""
 import sys, glob, re, subprocess, numpy as np
-for g in sys.argv[1:]:
+TAG = sys.argv[1]
+for g in sys.argv[2:]:
     R = []
-    for f in sorted(glob.glob(f"stage33/Q_{g}_t*.out")):
+    for f in sorted(glob.glob(f"stage33/{TAG}_{g}_t*.out")):
         s = open(f).read()
         if "ms/sweep" not in s: continue
         t = float(re.search(r"_t([\d.]+)_", f)[1]); st = f.split("_x")[-1][:-4]; V = int(re.search(r" L=(\d+)", s)[1])**4
