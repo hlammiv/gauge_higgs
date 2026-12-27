@@ -58,5 +58,5 @@ S1080  t 0.90 hot   h plaq 0.5164  b 5.689(0.001)  5.682(0.002)  D/site    4.483
 S1080  t 1.00 hot   h plaq 0.5371  b 5.803(0.003)  5.793(0.002)  D/site    5.941(0.002) var*V   13.9  halves 5.945 5.936  Re Tr M/N 0.8963
    S1080: relative entropy per link, Higgs->tuned 1.667, tuned->Higgs 1.648
 ```
-No jump in D and no peak in its fluctuation; both Creutz ratios agree throughout. But b dips in the middle (5.05 for 36x3, 72x3; 5.39 for 360x3), i.e. leaves the scaling region: repeated at constant b with beta and s multiplied by x(t) (`p33_d_*.jobs`, Q_*).
+No jump in D and no peak in its fluctuation; both Creutz ratios agree throughout. But b dips in the middle (5.05 for 36x3, 72x3; 5.39 for 360x3), i.e. leaves the scaling region: repeated at constant b with beta and s multiplied by x(t) (`p33_e_*.jobs`, Q_*).
 Relative entropies are those of (h, M) jointly: upper bounds for h alone.
