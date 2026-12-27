@@ -1,0 +1,12 @@
+D_2O_24x8_2.47_r1|1|OC_POLY=4 build/la/heff 2O 24x8 1 2.47 hot 1500 20000 1
+D_2O_24x8_2.485_r1|1|OC_POLY=4 build/la/heff 2O 24x8 1 2.485 hot 1500 20000 1
+D_2O_24x8_2.5_r1|1|OC_POLY=4 build/la/heff 2O 24x8 1 2.5 hot 1500 20000 1
+D_2O_24x8_2.515_r1|1|OC_POLY=4 build/la/heff 2O 24x8 1 2.515 hot 1500 20000 1
+D_2O_24x8_2.47_r2|1|OC_POLY=4 build/la/heff 2O 24x8 1 2.47 hot 1500 20000 2
+D_2O_24x8_2.485_r2|1|OC_POLY=4 build/la/heff 2O 24x8 1 2.485 hot 1500 20000 2
+D_2O_24x8_2.5_r2|1|OC_POLY=4 build/la/heff 2O 24x8 1 2.5 hot 1500 20000 2
+D_2O_24x8_2.515_r2|1|OC_POLY=4 build/la/heff 2O 24x8 1 2.515 hot 1500 20000 2
+T_2O_20_2.5_r1|1|OC_TOR=8 OC_TORN=5,14,30 build/la/heff 2O 20 1 2.5 hot 1000 12000 1
+T_2O_20_2.5_r2|1|OC_TOR=8 OC_TORN=5,14,30 build/la/heff 2O 20 1 2.5 hot 1000 12000 2
+T_2O_20_2.5_r3|1|OC_TOR=8 OC_TORN=5,14,30 build/la/heff 2O 20 1 2.5 hot 1000 12000 3
+T_2O_20_2.5_r4|1|OC_TOR=8 OC_TORN=5,14,30 build/la/heff 2O 20 1 2.5 hot 1000 12000 4
