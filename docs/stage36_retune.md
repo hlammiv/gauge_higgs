@@ -15,3 +15,8 @@ Sigma(36x3): `opt_S108A.log` lowers chi22 to .28-.29, chi23 to .20-.22, but with
 - Known 4^4 state, whole 8^4 lattice: melts at 1, 1.08, 1.16, 1.2 (after about 1800 sweeps), stays at 1.25, 1.3. Half this state, half unfrozen: 18 of 18 melt within 300 sweeps, s = 1 to 1.25 (slab only 4 thick).
 - Free energy: unfrozen above frozen by 10.9 (s = 1), 11.8 (1.2) per site, frozen side without excitations. Half-frozen 6^4 lattices do not move (6000 sweeps), as before.
 ## Sigma(36x3): iterations 13-29 of opt_S108A with the rectangle set to 0: ALL FAIL (known ordered states stay; b falls with s; hot starts still drifting after 5500 sweeps).
+## Sigma(36x3), rectangle held at 0 (reflection positive)
+- `opt_S108B.log`: steps 11-35 melt everything. Step 11 (`b11_S108.txt`): ratios agree (.9 5.675/5.672, 1 5.780/5.770, 1.08 5.833/5.835), settles within a few hundred sweeps, but b has its maximum there (5.82/5.80 at 1.15, falling beyond). Later steps: ratios disagree by .05-.15.
+- `opt_S108C.log`, continued from step 11 at fixed gap: steps 3-9 checked (`p36_g_*.jobs`, 8^4, 2000 + 5000 sweeps), known ordered states melt in all, s = 1 and 1.08. b 2x2/2x3: step 3: .92 5.793/5.766, 1 5.848/5.809, 1.08 5.935(23)/5.871(16); step 5: 1 6.006(17)/5.906(19); step 7: .92 5.989(12)/5.875(13), 1 6.197(20)/6.028(22), 1.08 6.150/5.935; step 9: 1.08 6.195(28)/5.984(19).
+  Steps 5-9 reach finer spacing but the two short-distance ratios differ by .1-.2: short-distance artefact or no scaling, to be decided by a long-distance ratio (T_c/sqrt(sigma)).
+- Remaining checks of steps 3 and 7: `p36_h_lenore.jobs`.
