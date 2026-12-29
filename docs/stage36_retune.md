@@ -8,3 +8,10 @@ Then the strict checks as before.
 ## First results (12-29, 3 am)
 Sigma(72x3): the Sigma(36x3) action `stage29/FINAL_S108.txt` used UNCHANGED, 8^4, b from 2x2 / 2x3: s = .9 5.798(4)/5.799(7), .95 5.872(5)/5.874(6), 1 5.944(8)/5.949(13), 1.04 6.004(8)/6.011(15), 1.08 6.045(7)/6.044(11), 1.12 6.107(10)/6.123(12), 1.16 6.135(8)/6.146(12). The known 4^4 ordered state melts at 1, 1.08, 1.16. No ordered state found for the old action at s = 1.10 x 1.04 either (6 coolings). Strict checks running: `p36_b_desk.jobs`.
 Sigma(36x3): `opt_S108A.log` lowers chi22 to .28-.29, chi23 to .20-.22, but with a NEGATIVE rectangle (-.3 to -.64, not reflection positive). Checks of iterations 13-29 with that coupling set to 0: `p36_b_lenore.jobs`. Second tuning with the rectangle off: `stage36/run2.sh`.
+
+## Sigma(72x3): PASS with the Sigma(36x3) action (`stage36/FINAL_S216.txt` = `stage29/FINAL_S108.txt`; the old one stays in stage29), window s = .9 to 1.2, b 5.79 to 6.15
+- 12^4, b 2x2 / 2x3: .9 5.790(1)/5.796(2), 1 5.947(4)/5.954(4), 1.08 6.066(4)/6.073(7), 1.16 6.124(5)/6.113(8), 1.2 6.162(5)/6.144(7). 8^4: 1.2 6.168/6.163, 1.25 6.261/6.270, 1.3 6.247/6.218 (no longer rising).
+- Eight fresh coolings (3^4, 4^4) melt at 1, 1.16, 1.25. Known 3^4 state melts at 1, 1.16, 1.25.
+- Known 4^4 state, whole 8^4 lattice: melts at 1, 1.08, 1.16, 1.2 (after about 1800 sweeps), stays at 1.25, 1.3. Half this state, half unfrozen: 18 of 18 melt within 300 sweeps, s = 1 to 1.25 (slab only 4 thick).
+- Free energy: unfrozen above frozen by 10.9 (s = 1), 11.8 (1.2) per site, frozen side without excitations. Half-frozen 6^4 lattices do not move (6000 sweeps), as before.
+## Sigma(36x3): iterations 13-29 of opt_S108A with the rectangle set to 0: ALL FAIL (known ordered states stay; b falls with s; hot starts still drifting after 5500 sweeps).

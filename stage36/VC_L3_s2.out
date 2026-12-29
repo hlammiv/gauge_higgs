@@ -1,0 +1,47 @@
+# walks per link: plaquette 6 rectangle 18 chair 72 parallelogram 24
+# loopact group=S216 L=3 kappa=0 r=0 beta=1 c=2.6418,-3.2643,0.4326,1.2210,0.5758,0.2886,0.0000,0.0000,0.0000,0.0000,0.6894,-0.6047,-0.2013,0.2696,-0.4646,0.6546,-1.3930,0.0813,-0.0951,0.9043 start=hot therm=20000 meas=10 seed=2
+# a err tau | acceptance ms/sweep
+2.733128 0.000586 0.5  0.069 2.11
+# walks per link: plaquette 6 rectangle 18 chair 72 parallelogram 24
+# loopact group=S216 L=6 kappa=0 r=0 beta=1 c=2.6418,-3.2643,0.4326,1.2210,0.5758,0.2886,0.0000,0.0000,0.0000,0.0000,0.6894,-0.6047,-0.2013,0.2696,-0.4646,0.6546,-1.3930,0.0813,-0.0951,0.9043 start=stage36/VC_L3_s2.c.cfg therm=1500 meas=20 seed=4
+# a err tau | acceptance ms/sweep
+2.810976 0.000751 0.5  0.015 35.13
+BACK 1.16
+# walks per link: plaquette 6 rectangle 18 chair 72 parallelogram 24
+TS 300 2.9854
+TS 600 3.1001
+TS 900 3.1084
+TS 1200 3.1084
+TS 1500 3.1044
+TS 1800 3.0769
+TS 2100 3.1049
+TS 2400 3.0984
+# loopact group=S216 L=6 kappa=0 r=0 beta=1.16 c=2.6418,-3.2643,0.4326,1.2210,0.5758,0.2886,0.0000,0.0000,0.0000,0.0000,0.6894,-0.6047,-0.2013,0.2696,-0.4646,0.6546,-1.3930,0.0813,-0.0951,0.9043 start=stage36/VC_L3_s2.cfg therm=0 meas=2400 seed=4
+# a err tau | acceptance ms/sweep
+3.085849 0.013858 86.4  0.106 35.76
+BACK 1
+# walks per link: plaquette 6 rectangle 18 chair 72 parallelogram 24
+TS 300 3.1887
+TS 600 3.2593
+TS 900 3.2655
+TS 1200 3.2689
+TS 1500 3.2663
+TS 1800 3.2594
+TS 2100 3.2655
+TS 2400 3.2654
+# loopact group=S216 L=6 kappa=0 r=0 beta=1 c=2.6418,-3.2643,0.4326,1.2210,0.5758,0.2886,0.0000,0.0000,0.0000,0.0000,0.6894,-0.6047,-0.2013,0.2696,-0.4646,0.6546,-1.3930,0.0813,-0.0951,0.9043 start=stage36/VC_L3_s2.cfg therm=0 meas=2400 seed=4
+# a err tau | acceptance ms/sweep
+3.254895 0.009712 56.4  0.158 36.11
+BACK 1.25
+# walks per link: plaquette 6 rectangle 18 chair 72 parallelogram 24
+TS 300 2.9252
+TS 600 3.0230
+TS 900 3.0148
+TS 1200 3.0422
+TS 1500 3.0150
+TS 1800 3.0158
+TS 2100 3.0429
+TS 2400 3.0330
+# loopact group=S216 L=6 kappa=0 r=0 beta=1.25 c=2.6418,-3.2643,0.4326,1.2210,0.5758,0.2886,0.0000,0.0000,0.0000,0.0000,0.6894,-0.6047,-0.2013,0.2696,-0.4646,0.6546,-1.3930,0.0813,-0.0951,0.9043 start=stage36/VC_L3_s2.cfg therm=0 meas=2400 seed=4
+# a err tau | acceptance ms/sweep
+3.013986 0.013059 110.8  0.086 35.58
