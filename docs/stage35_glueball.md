@@ -1,0 +1,6 @@
+# Stage 35: glueball masses 0++ and 2++ for all seven groups (12-28, prepared, runs not started)
+Why: a second observable besides T_c/sqrt(sigma). Reference: hep-lat/0404008, tables for SU(2), SU(3) with a sqrt(sigma), a m(0++), a m(2++) at the couplings of T = 4, 5, 6, 8 (read from the source); continuum m/sqrt(sigma): SU(2) 3.78(7), 5.45(11); SU(3) 3.55(7), 4.78(9). Compare at EQUAL a sqrt(sigma), not with the continuum: 0++ of the Wilson action is strongly lowered on coarse SU(3) lattices (2.4 at beta 5.69). Such lattice effects depend on the action, so a deviation of 0++ on coarse lattices alone is not a sign of different physics; it must shrink on finer ones. 2++ is less sensitive.
+Code: `loopact` OC_GLB=1 together with OC_TOR (same smeared links), `scripts/glueball.py` (9 operators, combination from C(0)^-1 C(1), 0++ with average subtracted; main result distance 2).
+Tests: string tension output unchanged; gauge transformed lattice gives the same numbers to 3e-9; unsmeared averages .633, .428, .228 (one lattice) against loops .636, .432, .229; no NaN for Sigma(36x3), Sigma(360x3).
+Short run 2O, 12^4, s = 2.4 (10 x 1200 sweeps, distance 2): sqrt(sigma) .256(6), 0++ 1.09(6), 2++ 1.35(7); SU(2) at beta 2.40 (hep-lat/0103027): .2634(14), .953(19), 1.50(5).
+Runs prepared: `p35_a_*.jobs`, each group at 12^4 and 14^4, 10 x 5000 sweeps.
