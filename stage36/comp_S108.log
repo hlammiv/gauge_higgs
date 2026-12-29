@@ -1,0 +1,13 @@
+A_S108_L3_s1 plaq 0.535 ordered hot 0.496
+A_S108_L3_s2 plaq 0.522 melted hot 0.496
+A_S108_L3_s3 plaq 0.527 ordered hot 0.496
+A_S108_L4_s1 plaq 0.521 melted hot 0.496
+A_S108_L4_s2 plaq 0.515 melted hot 0.496
+A_S108_L4_s3 plaq 0.526 ordered hot 0.496
+K_S108_QX_b36_L3_s2_1.04 plaq 0.547 ordered hot 0.496
+K_S108_QX_b36_L3_s2_1.09 plaq 0.559 ordered hot 0.496
+K_S108_QX_b36_L3_s2_1 plaq 0.538 ordered hot 0.496
+K_S108_QX_b36_L4_s6_1.04 plaq 0.524 melted hot 0.496
+K_S108_QX_b36_L4_s6_1.09 plaq 0.521 melted hot 0.496
+K_S108_QX_b36_L4_s6_1 plaq 0.528 ordered hot 0.496
+S108 5 competitors: A_S108_L3_s1 A_S108_L3_s3 A_S108_L4_s3 K_S108_QX_b36_L3_s2 K_S108_QX_b36_L4_s6
