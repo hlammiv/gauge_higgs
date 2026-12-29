@@ -6,12 +6,12 @@ import sys, numpy as np, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import torelon as T
 from scipy.optimize import brentq
-CUT = 1e-3
+CUT = 1e-3; SKIP = int(os.environ.get("GB_SKIP", 0))   # blocks (of 20 per run) dropped at the start: slow groups still drift after a hot start
 def load(fs):
     B, O = [], []
     for f in fs.split("+"):
         g = [l.split()[1:] for l in open(f) if l.startswith("GLB")]; o = [l.split()[2:] for l in open(f) if l.startswith("GLO")]
-        a = np.array(g, float); n = int(a[:, 0].max())+1; B.append(a[:, 3:].reshape(n, -1, 2, 9, 9)); O.append(np.array(o, float))
+        a = np.array(g, float); n = int(a[:, 0].max())+1; B.append(a[:, 3:].reshape(n, -1, 2, 9, 9)[SKIP:]); O.append(np.array(o, float)[SKIP:])
     return np.concatenate(B), np.concatenate(O)
 def corr(B, O, c):   # block-averaged correlators -> connected 9 x 9 matrices
     C = B[:, c]; C = (C+C.transpose(0, 2, 1))/2
@@ -27,7 +27,7 @@ def eff(C, v, LT, tm=4):
         except ValueError: o.append(np.nan)
     return np.array(o)
 def analyse(f):
-    g, L, LT, s, c, tb = T.load(f); B, O = load(f); n = len(B); out = {}
+    g, L, LT, s, c, tb = T.load(f); B, O = load(f); tb = tb.reshape(-1, 20, *tb.shape[1:])[:, SKIP:].reshape(-1, *tb.shape[1:]) if SKIP and len(tb) % 20 == 0 else tb; n = len(B); out = {}
     jk = lambda x: (x.sum(0)-x)/(n-1); jB, jO = jk(B), jk(O)
     ok = len(tb) == n
     m, v = T.mass(tb.mean(0), LT); sg = np.sqrt(np.abs(T.sig(m[2], L))); nt = len(tb)

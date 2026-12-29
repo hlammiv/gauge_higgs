@@ -19,3 +19,5 @@ Sigma(360x3), T = 8 (final): too slow for a susceptibility peak, so s_c is brack
 | Sigma(360x3) | 1.090(6) | .629(12) | -2.0 +- 2.0 % |
 
 chi2 = 2.6 for 4 groups. Sigma(36x3), Sigma(72x3), Sigma(216x3) cannot reach T = 8 with the present tunings (windows end at b 5.90, 5.86, 6.02; 6.06 needed).
+
+CORRECTION (12-29) for Sigma(360x3): the 18^4 tension runs had only 700 sweeps before measuring and still drift. Without the first 6 of 20 blocks: sqrt(sigma) s = 1.087 .1969(31) (t = 2), .1996(17) (t = 1); s = 1.105 .1868(47), .1861(28). T_c/sqrt(sigma) = .641(15) (t = 2), .634(16) (t = 1): -.2 +- 2.5 %, -1.3 +- 2.5 % (was -2.0 +- 2.0 %). 2T, 2O, 2I: no change beyond errors.
