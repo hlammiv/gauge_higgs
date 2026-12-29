@@ -24,3 +24,15 @@ P4 unchanged on the other groups, 8^4 (volume too small for b above about 6):
 - Sigma(360x3): .9 5.96/5.97, 1 6.25/6.24, 1.1 6.53/6.53, 1.2 6.75/6.77, 1.3 6.93/6.94; known 4^4 state melts at 1, 1.2.
 - Sigma(36x3): .9 5.53/5.54, 1 5.76/5.75, 1.08 5.87/5.83, 1.16 5.90/5.84; ordered start melts slowly at 1, stays at 1.16. No finer than its present action.
 12^4 and strict checks of S648, S1080: `scripts/battery39c.py`, `p39_c_desk.jobs`, running.
+
+## 4-term action on Sigma(216x3) and Sigma(360x3): 12^4, one seed, 800 + 1700 sweeps (12-29, 3 pm; checks partly on LQ)
+| s | S648 b (chi22 / chi23) | chi33 | | s | S1080 b | chi33 |
+|---|---|---|---|---|---|---|
+| .85 | 5.755(2)/5.758(1) | .2196(19) | | .8 | 5.410(2)/5.427(6) | .536(22) |
+| .95 | 6.053(2)/6.059(3) | .1351(20) | | .9 | 5.950(2)/5.955(4) | .1535(18) |
+| 1.03 | 6.248(4)/6.254(4) | .1099(11) | | 1.0 | 6.252(3)/6.254(6) | .1113(9) |
+| 1.1 | 6.370(3)/6.357(2) | .1068(8) | | 1.1 | 6.513(5)/6.511(8) | .0957(10) |
+| 1.17 | 6.512(5)/6.486(7) | .0973(9) | | | | |
+S648: from s = 1.1 the two b differ by .013-.026 (3-4 sigma) and chi33 falls more slowly than between .95 and 1.03; safe window .85-1.03 (b 5.75-6.25).
+Ordered states: fresh crystals held at s = 1, 1.17, 1.3 (S648) and 1, 1.2, 1.4 (S1080), no ramp: every completed hold melts (S648 6 crystals; S1080 6, s = 1.4 so far 3). Known 3^4 state (1.17; 1.2) and 4^4 state (1.3; 1.4) melt.
+Free energy S648: unfrozen above frozen by 14.1 (.9), 14.6 (1), 15.1 (1.1), 15.7 (1.2) per site. S1080: running on LQ.
