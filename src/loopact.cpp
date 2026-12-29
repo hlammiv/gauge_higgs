@@ -12,6 +12,7 @@
 #define main heff_main
 #include <complex>
 #include <cstring>
+#include <memory>
 #include "heff.cpp"
 #undef main
 #include "orbit/orbit_su2.hpp"
