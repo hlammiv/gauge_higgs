@@ -14,3 +14,13 @@ P4: S = s sum [ .7311 x_plaq + .2890 x_rect + 1.0335 x_chair - 1.0786 x_chair^2 
 Caveat: the fit only sees the unfrozen phase and the states listed; other ordered states can appear.
 Tests (`scripts/battery39.py`, 54 jobs, `p39_a_desk.jobs`): 12^4 ratios at s = .9-1.16, known ordered states, half ordered lattices, six fresh coolings per action. Compare with the full action, docs/stage36_retune.md.
 Short trials (6^4, s = 1, 150 measurements, no errors computed), plaquette / chi22 / chi23: P4 .4526/.289/.229, P6 .4544/.270/.211, T10 .4562/.273/.219, full action .4563/.281/.227.
+
+## Results (12-29, desktop; b from chi22 / chi23)
+Sigma(72x3), 12^4: P4 .9 5.723/5.734, 1 5.890/5.903, 1.08 6.009/6.032, 1.16 6.102/6.108; P6 5.753/5.756, 5.940/5.954, 6.061/6.072, 6.160/6.164; T10 5.777/5.784, 5.942/5.956, 6.062/6.078, 6.153/6.153.
+Known 4^4 state: melts at 1-1.16 for all; at 1.2 melts for P4, stays for P6 and T10. Known 3^4 state (1, 1.16) and half ordered lattices (1.08, 1.2) melt. Coolings: already melted on the ramp back (s = 2 to 1.2). P4 crystals held at 1.08 and 1.2 without a ramp: 12 of 12 melt.
+Free energy, P4: unfrozen above frozen by 10.9 (s = 1), 11.8 (1.2) per site, same as the full action. P4 PASSES, window .9-1.16 at least.
+P4 unchanged on the other groups, 8^4 (volume too small for b above about 6):
+- Sigma(216x3): .9 5.91/5.92, 1 6.19/6.20, 1.1 6.39/6.38, 1.2 6.45/6.37, 1.3 6.64/6.56; known 4^4 state melts at 1, 1.2. Its own 16-term action saturated at 6.02.
+- Sigma(360x3): .9 5.96/5.97, 1 6.25/6.24, 1.1 6.53/6.53, 1.2 6.75/6.77, 1.3 6.93/6.94; known 4^4 state melts at 1, 1.2.
+- Sigma(36x3): .9 5.53/5.54, 1 5.76/5.75, 1.08 5.87/5.83, 1.16 5.90/5.84; ordered start melts slowly at 1, stays at 1.16. No finer than its present action.
+12^4 and strict checks of S648, S1080: `scripts/battery39c.py`, `p39_c_desk.jobs`, running.

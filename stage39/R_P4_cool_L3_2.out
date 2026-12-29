@@ -1,0 +1,23 @@
+# walks per link: plaquette 6 rectangle 18 chair 72 parallelogram 24
+# loopact group=S216 L=3 kappa=0 r=0 beta=1 c=0.7311,0.0000,0.0000,0.0000,0.0000,0.2890,0.0000,0.0000,0.0000,0.0000,1.0335,-1.0786,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000 start=hot therm=20000 meas=10 seed=2
+# a err tau | acceptance ms/sweep
+2.596296 0.000260 0.5  0.078 1.91
+# walks per link: plaquette 6 rectangle 18 chair 72 parallelogram 24
+# loopact group=S216 L=6 kappa=0 r=0 beta=1 c=0.7311,0.0000,0.0000,0.0000,0.0000,0.2890,0.0000,0.0000,0.0000,0.0000,1.0335,-1.0786,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000 start=stage39/C_P4_L3_2.c.cfg therm=1500 meas=20 seed=4
+# a err tau | acceptance ms/sweep
+3.027193 0.002256 1.1  0.023 28.60
+BACK
+# walks per link: plaquette 6 rectangle 18 chair 72 parallelogram 24
+TS 500 3.2712
+TS 1000 3.2808
+TS 1500 3.2797
+TS 2000 3.2767
+TS 2500 3.2759
+TS 3000 3.2822
+TS 3500 3.2826
+TS 4000 3.2680
+TS 4500 3.2790
+TS 5000 3.2731
+# loopact group=S216 L=6 kappa=0 r=0 beta=1 c=0.7311,0.0000,0.0000,0.0000,0.0000,0.2890,0.0000,0.0000,0.0000,0.0000,1.0335,-1.0786,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000 start=stage39/C_P4_L3_2.cfg therm=0 meas=5000 seed=4
+# a err tau | acceptance ms/sweep
+3.276939 0.001931 21.3  0.176 30.17

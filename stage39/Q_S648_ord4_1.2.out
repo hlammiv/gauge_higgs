@@ -1,0 +1,14 @@
+# walks per link: plaquette 6 rectangle 18 chair 72 parallelogram 24
+TS 250 2.8624
+TS 500 2.8515
+TS 750 2.8455
+TS 1000 2.8494
+TS 1250 2.8543
+TS 1500 2.8535
+TS 1750 2.8571
+TS 2000 2.8522
+TS 2250 2.8553
+TS 2500 2.8568
+# loopact group=S648 L=8 kappa=0 r=0 beta=1.2 c=0.7311,0.0000,0.0000,0.0000,0.0000,0.2890,0.0000,0.0000,0.0000,0.0000,1.0335,-1.0786,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000 start=stage29/EM_S648_QX_b36_L4_s6.h.cfg therm=0 meas=2500 seed=6
+# a err tau | acceptance ms/sweep
+2.853789 0.001416 24.5  0.177 199.91

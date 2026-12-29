@@ -1,0 +1,14 @@
+# walks per link: plaquette 6 rectangle 18 chair 72 parallelogram 24
+TS 250 3.0163
+TS 500 3.0638
+TS 750 3.0607
+TS 1000 3.0600
+TS 1250 3.0616
+TS 1500 3.0564
+TS 1750 3.0580
+TS 2000 3.0608
+TS 2250 3.0625
+TS 2500 3.0601
+# loopact group=S1080 L=8 kappa=0 r=0 beta=1 c=0.7311,0.0000,0.0000,0.0000,0.0000,0.2890,0.0000,0.0000,0.0000,0.0000,1.0335,-1.0786,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000 start=stage29/EM_S1080_QX_b36_L4_s6.h.cfg therm=0 meas=2500 seed=6
+# a err tau | acceptance ms/sweep
+3.056007 0.004357 10.5  0.280 237.05
