@@ -3,6 +3,7 @@
 loop_opt.py <group> <start couplings with commas> <mask 20 digits> <replicas> <iterations> <goal chi22> <tag>       (run in the campaign folder; uses build/la/heff; LO_L = lattice size, default 8)
 LO_BOTH=<gain>: steers chi22 to the goal and chi23 to LO_G23 (.32) together with the shortest step, the distance to the frozen state changing by <gain> per step; LO_X = file of competing ordered states (distance at the start, 20 averages of the terms): the gain then refers to the closest of them, frozen state included, and stops at LO_DMAX (3).
 LO_D0 = distance at the start (loop_fe.py): the two ratios are only held until the distance is above 1.
+LO_CMIN = chi22 below which a lattice counts as frozen (.28).
 LO_MARGIN=1: instead raises the distance to the frozen state while chi22 is steered to the goal.
 dchi22/dc from covariances with the terms; d(F_unfrozen - S_frozen)/dc = n_k (<O> - O(frozen)); step = steepest descent in the metric Cov, with the distance to freezing not allowed to shrink."""
 import sys, os, subprocess, numpy as np
@@ -18,7 +19,7 @@ def run(c, it, start, therm, meas):
 c = c0.copy(); good = c.copy(); start = lambda r: "hot"; eps = .04; margin = 0.; Gd = 0.; Hb = 0; gb = 0; g3b = 0; wb = 0; step = True
 for it in range(nit):
     X = run(c, it, start, 200 if it == 0 else 50, 200); pl = np.array([x[-10:, 0].mean() for x in X]); pf = np.array([x[:10, 0].mean() for x in X]); A = np.concatenate(X); m = A.mean(0)
-    frozen = pl.max() > np.median(pf)+.06 or pl.max() > np.median(pl)+.06 or ("LO_BOTH" in os.environ and chi22(m[20:]) < .28)
+    frozen = pl.max() > np.median(pf)+.06 or pl.max() > np.median(pl)+.06 or ("LO_BOTH" in os.environ and chi22(m[20:]) < float(os.environ.get("LO_CMIN", .28)))
     J = np.array([[f(np.concatenate(X[:i]+X[i+1:])[:, 20:].mean(0)) for f in (chi22, chi23)] for i in range(nr)]); e = ((nr-1)*((J-J.mean(0))**2).mean(0))**.5
     print("IT %d plaq %.4f (max %.4f) chi22 %.4f(%.4f) chi23 %.4f(%.4f) dist %+.3f eps %.3f %s C %s" % (it, m[0], pl.max(), chi22(m[20:]), e[0], chi23(m[20:]), e[1], Gd, eps, "FROZEN" if frozen else "", ",".join("%.4f" % x for x in c)), flush=True)
     if frozen:
