@@ -36,3 +36,5 @@ P4 unchanged on the other groups, 8^4 (volume too small for b above about 6):
 S648: from s = 1.1 the two b differ by .013-.026 (3-4 sigma) and chi33 falls more slowly than between .95 and 1.03; safe window .85-1.03 (b 5.75-6.25).
 Ordered states: fresh crystals held at s = 1, 1.17, 1.3 (S648) and 1, 1.2, 1.4 (S1080), no ramp: every completed hold melts (S648 6 crystals; S1080 6, s = 1.4 so far 3). Known 3^4 state (1.17; 1.2) and 4^4 state (1.3; 1.4) melt.
 Free energy S648: unfrozen above frozen by 14.1 (.9), 14.6 (1), 15.1 (1.1), 15.7 (1.2) per site. S1080: running on LQ.
+All remaining checks done (LQ): S1080 crystals melt at 1, 1.2, 1.4 (18 holds), S648 at 1, 1.17, 1.3 (18 holds). Free energy S1080: 15.6 (.9), 16.1 (1), 16.7 (1.1), 17.3 (1.2) per site for unfrozen. P4 PASSES for S648, S1080.
+16-term action of S108 unchanged on S648 (`stage38/X_S648_*`), 12^4: .9 5.942/5.943, 1 6.171/6.176, 1.1 6.335/6.323, 1.2 6.461/6.412, 1.3 6.597/6.540; known 4^4 state melts at 1.1, 1.25, 1.4; four coolings melt at 1.1, 1.3. S1080's own action on S648: ratios differ by up to .07, not used.
