@@ -1,0 +1,2 @@
+# Stage 37: T_c / sqrt(sigma) of Sigma(72x3) with the new action (12-29, running)
+Action `stage36/FINAL_S216.txt`, window s = .9-1.2. T = 6 (18^3 x 6, s = .94-.99, expected near .965) and T = 8 (24^3 x 8, s = 1.04-1.11, expected near 1.08); tension with glueball loops on 14^4 (s = .95, .98) and 18^4 (s = 1.06, 1.09). Jobs `p37_a_{lenore,loranne}.jobs`; files are named S216n to keep them apart from the old action.
