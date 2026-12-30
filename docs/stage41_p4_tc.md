@@ -18,3 +18,8 @@ lenore: `stage41/queue_lenore4.sh` replaces the earlier ones.
 
 Changes 12-29 evening (`scripts/battery45.py`, `stage41/queue_lenore5.sh`): (a) T = 8 of all three groups: third and fourth copy (30 of 60 runs) start from deconfined lattices instead of hot; small lattices sd_* (12^3 x 8, s = 1.2, 1.03, 1.02) repeated. (b) T = 5 for Sigma(72x3): 15^3 x 5 at s = .92, .935, .95, .965, .98, two hot, two deconfined starts, tension 12^4 at .935, .965 (6 each); placed with b_c(5) = 5.80 and the offset seen at T = 6. Third point for the a^2 extrapolation.
 At finite a there is no reason for T_c/sqrt(sigma) to agree with the Wilson action: compare only the continuum value (SU(3) .646(3)).
+
+Sigma(360x3), T = 6 (12-29, LQ; job hit its 7 h limit, 2713-2975 of 3000 measurements kept per run, tension 25 of 25 done). Runs move between both phases at .8827, .8886. chi peak: all data .8886(12), first 10 % dropped .8882(13), 30 % .8867(17), 50 % .8859(7). Quoted: s_c = .8867(20), b 5.903/5.906. Analysis copy with only complete lines: stage41/cut.
+sqrt(sigma) 14^4: s = .8753 .2854(43), .89 .2560(30) (distance 2), .2868(15), .2604(15) (distance 1).
+Glueballs 14^4 (GB_SKIP=6): .8753 0++ 3.27(12), 2++ 4.87(16); .89 0++ 3.38(12), 2++ 4.96(14).
+T_c/sqrt(sigma) = .635(11) (distance 2), .626(9) (distance 1) at T = 6.
