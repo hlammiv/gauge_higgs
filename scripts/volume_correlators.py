@@ -16,7 +16,7 @@ for k, nm in ((0, "0⁺⁺"), (1, "2⁺⁺")):
     for t in range(6): print("  a m(%d)  14: %.3f(%.3f)  18: %.3f(%.3f)  diff %+.1f sigma | 18 in three parts: %s | 14, own operators %.3f(%.3f)" % (t, a[7+t], ea[7+t], b[7+t], eb[7+t], (b[7+t]-a[7+t])/np.hypot(ea[7+t], eb[7+t]), " ".join("%.3f(%.3f)" % (x[7+t], err(J)[7+t]) for x, J in th), own[7+t], err(Jo)[7+t]))
     t = np.arange(1, 5 if k == 0 else 4); d = a[t]-b[t]; V = (len(Ja)-1)*np.cov(Ja[:, t].T, bias=True)+(len(Jb)-1)*np.cov(Jb[:, t].T, bias=True); print("  C(1)..C(%d) of both volumes: chi2 of the difference %.1f / %d" % (t[-1], d@np.linalg.solve(V, d), len(t)))
     l, r = ax[k]; t = np.arange(7); l.set_yscale("log")
-    for z, e, col, mk, dx, lab in ((a, ea, C1, "^", -.06, "14⁴ (560 blocks)"), (b, eb, C2, "o", .06, "18⁴ (1600 blocks)")):
+    for z, e, col, mk, dx, lab in ((a, ea, C1, "^", -.06, f"14⁴ ({sum(len(r[0]) for r in A)} blocks)"), (b, eb, C2, "o", .06, f"18⁴ ({sum(len(r[0]) for r in B)} blocks)")):
         g = (z[:7] > 1.2*e[:7]); l.errorbar(t[g]+dx, z[:7][g], np.minimum(e[:7][g], .999*z[:7][g]), fmt=mk, ms=8, color=col, mec="white", mew=1, elinewidth=1.7, zorder=5, label=lab)
         g = np.isfinite(z[7:]) & (e[7:] < (.35 if k == 0 else .6)) & np.isfinite(e[7:]); r.errorbar(np.arange(6)[g]+dx, z[7:][g], e[7:][g], fmt=mk, ms=8, color=col, mec="white", mew=1, elinewidth=1.7, zorder=5, label=lab)
     for s, (x, J) in enumerate(th):
