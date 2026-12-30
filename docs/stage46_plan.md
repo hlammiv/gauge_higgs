@@ -28,11 +28,16 @@ Have: 2T (`orbit_pot.cpp`), 2I (`orbit_pot6.cpp`), Sigma(360x3) (`orbit_pot_su3.
 Reference cost: Sigma(360x3) 52 runs, 5.5 core h planned (28 complex components). Estimate 100-250 core h for all, mostly 216x3.
 Not covered: |phi| = 1 stays fixed. A free radius would be a further step (one group as a check, e.g. 2T): DECISION.
 
-## B. Low-kappa end of the SU(2) lines
-Now: midpoints of hot/cold intervals, 2T 4 points (beta 5-12), 2O 4 (beta 8-24), 2I 7 (beta 7-24). Replace by free energies (`ti_betac.py`, dense beta integral as in stage 18-20), 6^4 and 8^4, OM_START=gauge above beta about 18.
-kappa: 2T .6 .7 .8 .9 1 1.25; 2O .65 .75 .85 1; 2I .7 .8 .9 1 1.25 1.5 2 2.5 (kappa = 2 had no plateau with the mixed-phase method).
-Check: 1/beta_c against kappa must reach the spin-model ends .5065(10), .5125(25), .5485(10), as for SU(3).
-Estimate 60-120 core h. No new code expected.
+## B. Low-kappa end of the SU(2) lines (12-30: method changed before the production runs)
+Now: midpoints of fast hot/cold ramps, 2T 4 points (beta 5-12), 2O 4 (beta 8-24), 2I 7 (beta 7-24).
+**Why not free energies:** at low kappa the transition is weakly metastable. At kappa = .8, 8^4, starts from the wrong phase change over within a few hundred sweeps, so the two branches do not stay in their phases, which the free-energy method requires.
+**Method (`scripts/half_bisect.py`, program `src/orbit_mixed.cpp` with OM_START=gslab):** L^3 x 2L, one half disordered (random gauge transform of U = 1: no trapped flux), other half U = 1. The favoured phase fills the box; bisection in kappa at fixed beta to a width of .002.
+Rules, fixed before the production runs:
+- beta: 2T 3.944 5 6 8 12 20 40 100; 2O 6.8535 8 10 14 24 50 100; 2I 6.926 7.5 8.5 10 14 24 50 100. The first of each group is a test against an existing free-energy or mixed-phase point (kappa = 1.5, 1.25, 3).
+- 8^3x16: 4 independent bisections per beta; 12^3x24: 2. Value = mean, error = scatter/sqrt(n) and half the final width (.001) in quadrature. Points used in the figure: 12^3x24; the difference to 8^3x16 is quoted as size effect.
+- A first test that disagrees with the older point by more than 3 combined errors stops the use of the method until understood.
+- Check at the other end: kappa_c(beta) against 1/beta must reach the spin-model ends .5065(10), .5125(25), .5485(10).
+Estimate: about 40 core h.
 
 ## C0. Where scaling starts: peak of the plaquette derivative (12-30, user's choice; replaces 2.2 / 5.7 in C)
 | | peak | source | T_c/sqrt(sigma) there | a sqrt(sigma) |
