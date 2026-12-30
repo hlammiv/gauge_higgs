@@ -39,6 +39,9 @@ Rules, fixed before the production runs:
 - Check at the other end: kappa_c(beta) against 1/beta must reach the spin-model ends .5065(10), .5125(25), .5485(10).
 Estimate: about 40 core h.
 
+Queued 12-30 (`p50_desk.jobs`, `p50_loranne.jobs`, output stage46/): after the 2T glueball runs; 12^3x24 runs take their centre from the four 8^3x16 results. Final driver: scan, then the jump is halved 3 times; site rotations on.
+**Extra scaling-onset points (user approved):** Wilson loops at beta = 5.5, 5.6 (both sides of 5.55), 12^4, two seeds: Sigma(360x3) kappa 3, 4, 5.2; Sigma(72x3) 3.5, 3.7; Sigma(36x3) 3.2; Sigma(216x3) 4.5 (28 runs in p50_desk.jobs).
+
 ## C0. Where scaling starts: peak of the plaquette derivative (12-30, user's choice; replaces 2.2 / 5.7 in C)
 | | peak | source | T_c/sqrt(sigma) there | a sqrt(sigma) |
 |---|---|---|---|---|

@@ -11,7 +11,7 @@ B2, B3 = (2.21, 2.25), (5.53, 5.57)   # onset of scaling: peak of the plaquette 
 RO = np.array([[8, 1.1125, .025], [10, .9625, .025], [14, .8, .0375], [24, .675, .0375]])   # 8^4 kappa ramps, stage18/pd_ramp_L8_*
 rs = ramps(run("scripts/phase_analyze.py", "px", "phase1080"), 6); rs = rs[:0]   # ramps are superseded by the free-energy points
 E = defaultdict(list)                                                                 # equivalent coupling from chi(2,2)
-for l in run("scripts/stage9_analyze.py", "stage9", "stage9_len", "stage9_lor", "stage9b", "stage16", "stage18").split("\n"):
+for l in run("scripts/stage9_analyze.py", "stage9", "stage9_len", "stage9_lor", "stage9b", "stage16", "stage18", "stage46").split("\n"):
     m = re.match(r"(\w+) +([\w.]+) ([\d.]+) \|.*?\|.*?\|.*?\| +([\d.]+)\(([\d.]+)\)", l)
     if m: E[m[1], float(m[2])].append((float(m[3]), float(m[4])))
 def onset(g, b):   # beta(kappa) where the equivalent coupling is b; linear in beta between the measured points, extrapolation at most .06 (SU2), .12 (SU3, where the slope is 1)

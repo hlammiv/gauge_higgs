@@ -1,0 +1,148 @@
+hb_2T_L8_b3.944_s1|1|python3 scripts/half_bisect.py 2T 8 3.944 1.497 0.01 7 1001
+hb_2T_L8_b3.944_s2|1|python3 scripts/half_bisect.py 2T 8 3.944 1.497 0.01 7 1002
+hb_2T_L8_b3.944_s3|1|python3 scripts/half_bisect.py 2T 8 3.944 1.497 0.01 7 1003
+hb_2T_L8_b3.944_s4|1|python3 scripts/half_bisect.py 2T 8 3.944 1.497 0.01 7 1004
+hb_2T_L8_b5_s1|1|python3 scripts/half_bisect.py 2T 8 5 1.17 0.015 7 1011
+hb_2T_L8_b5_s2|1|python3 scripts/half_bisect.py 2T 8 5 1.17 0.015 7 1012
+hb_2T_L8_b5_s3|1|python3 scripts/half_bisect.py 2T 8 5 1.17 0.015 7 1013
+hb_2T_L8_b5_s4|1|python3 scripts/half_bisect.py 2T 8 5 1.17 0.015 7 1014
+hb_2T_L8_b6_s1|1|python3 scripts/half_bisect.py 2T 8 6 1 0.015 7 1021
+hb_2T_L8_b6_s2|1|python3 scripts/half_bisect.py 2T 8 6 1 0.015 7 1022
+hb_2T_L8_b6_s3|1|python3 scripts/half_bisect.py 2T 8 6 1 0.015 7 1023
+hb_2T_L8_b6_s4|1|python3 scripts/half_bisect.py 2T 8 6 1 0.015 7 1024
+hb_2T_L8_b8_s1|1|python3 scripts/half_bisect.py 2T 8 8 0.845 0.015 7 1031
+hb_2T_L8_b8_s2|1|python3 scripts/half_bisect.py 2T 8 8 0.845 0.015 7 1032
+hb_2T_L8_b8_s3|1|python3 scripts/half_bisect.py 2T 8 8 0.845 0.015 7 1033
+hb_2T_L8_b8_s4|1|python3 scripts/half_bisect.py 2T 8 8 0.845 0.015 7 1034
+hb_2T_L8_b12_s1|1|python3 scripts/half_bisect.py 2T 8 12 0.705 0.01 7 1041
+hb_2T_L8_b12_s2|1|python3 scripts/half_bisect.py 2T 8 12 0.705 0.01 7 1042
+hb_2T_L8_b12_s3|1|python3 scripts/half_bisect.py 2T 8 12 0.705 0.01 7 1043
+hb_2T_L8_b12_s4|1|python3 scripts/half_bisect.py 2T 8 12 0.705 0.01 7 1044
+hb_2T_L8_b20_s1|1|python3 scripts/half_bisect.py 2T 8 20 0.615 0.01 7 1051
+hb_2T_L8_b20_s2|1|python3 scripts/half_bisect.py 2T 8 20 0.615 0.01 7 1052
+hb_2T_L8_b20_s3|1|python3 scripts/half_bisect.py 2T 8 20 0.615 0.01 7 1053
+hb_2T_L8_b20_s4|1|python3 scripts/half_bisect.py 2T 8 20 0.615 0.01 7 1054
+hb_2T_L8_b40_s1|1|python3 scripts/half_bisect.py 2T 8 40 0.56 0.01 7 1061
+hb_2T_L8_b40_s2|1|python3 scripts/half_bisect.py 2T 8 40 0.56 0.01 7 1062
+hb_2T_L8_b40_s3|1|python3 scripts/half_bisect.py 2T 8 40 0.56 0.01 7 1063
+hb_2T_L8_b40_s4|1|python3 scripts/half_bisect.py 2T 8 40 0.56 0.01 7 1064
+hb_2T_L8_b100_s1|1|python3 scripts/half_bisect.py 2T 8 100 0.528 0.01 7 1071
+hb_2T_L8_b100_s2|1|python3 scripts/half_bisect.py 2T 8 100 0.528 0.01 7 1072
+hb_2T_L8_b100_s3|1|python3 scripts/half_bisect.py 2T 8 100 0.528 0.01 7 1073
+hb_2T_L8_b100_s4|1|python3 scripts/half_bisect.py 2T 8 100 0.528 0.01 7 1074
+hb_2O_L8_b6.8535_s1|1|python3 scripts/half_bisect.py 2O 8 6.8535 1.258 0.01 7 2001
+hb_2O_L8_b6.8535_s2|1|python3 scripts/half_bisect.py 2O 8 6.8535 1.258 0.01 7 2002
+hb_2O_L8_b6.8535_s3|1|python3 scripts/half_bisect.py 2O 8 6.8535 1.258 0.01 7 2003
+hb_2O_L8_b6.8535_s4|1|python3 scripts/half_bisect.py 2O 8 6.8535 1.258 0.01 7 2004
+hb_2O_L8_b8_s1|1|python3 scripts/half_bisect.py 2O 8 8 1.08 0.015 7 2011
+hb_2O_L8_b8_s2|1|python3 scripts/half_bisect.py 2O 8 8 1.08 0.015 7 2012
+hb_2O_L8_b8_s3|1|python3 scripts/half_bisect.py 2O 8 8 1.08 0.015 7 2013
+hb_2O_L8_b8_s4|1|python3 scripts/half_bisect.py 2O 8 8 1.08 0.015 7 2014
+hb_2O_L8_b10_s1|1|python3 scripts/half_bisect.py 2O 8 10 0.94 0.015 7 2021
+hb_2O_L8_b10_s2|1|python3 scripts/half_bisect.py 2O 8 10 0.94 0.015 7 2022
+hb_2O_L8_b10_s3|1|python3 scripts/half_bisect.py 2O 8 10 0.94 0.015 7 2023
+hb_2O_L8_b10_s4|1|python3 scripts/half_bisect.py 2O 8 10 0.94 0.015 7 2024
+hb_2O_L8_b14_s1|1|python3 scripts/half_bisect.py 2O 8 14 0.79 0.015 7 2031
+hb_2O_L8_b14_s2|1|python3 scripts/half_bisect.py 2O 8 14 0.79 0.015 7 2032
+hb_2O_L8_b14_s3|1|python3 scripts/half_bisect.py 2O 8 14 0.79 0.015 7 2033
+hb_2O_L8_b14_s4|1|python3 scripts/half_bisect.py 2O 8 14 0.79 0.015 7 2034
+hb_2O_L8_b24_s1|1|python3 scripts/half_bisect.py 2O 8 24 0.657 0.01 7 2041
+hb_2O_L8_b24_s2|1|python3 scripts/half_bisect.py 2O 8 24 0.657 0.01 7 2042
+hb_2O_L8_b24_s3|1|python3 scripts/half_bisect.py 2O 8 24 0.657 0.01 7 2043
+hb_2O_L8_b24_s4|1|python3 scripts/half_bisect.py 2O 8 24 0.657 0.01 7 2044
+hb_2O_L8_b50_s1|1|python3 scripts/half_bisect.py 2O 8 50 0.575 0.01 7 2051
+hb_2O_L8_b50_s2|1|python3 scripts/half_bisect.py 2O 8 50 0.575 0.01 7 2052
+hb_2O_L8_b50_s3|1|python3 scripts/half_bisect.py 2O 8 50 0.575 0.01 7 2053
+hb_2O_L8_b50_s4|1|python3 scripts/half_bisect.py 2O 8 50 0.575 0.01 7 2054
+hb_2O_L8_b100_s1|1|python3 scripts/half_bisect.py 2O 8 100 0.545 0.01 7 2061
+hb_2O_L8_b100_s2|1|python3 scripts/half_bisect.py 2O 8 100 0.545 0.01 7 2062
+hb_2O_L8_b100_s3|1|python3 scripts/half_bisect.py 2O 8 100 0.545 0.01 7 2063
+hb_2O_L8_b100_s4|1|python3 scripts/half_bisect.py 2O 8 100 0.545 0.01 7 2064
+hb_2I_L8_b6.926_s1|1|python3 scripts/half_bisect.py 2I 8 6.926 3 0.05 7 3001
+hb_2I_L8_b6.926_s2|1|python3 scripts/half_bisect.py 2I 8 6.926 3 0.05 7 3002
+hb_2I_L8_b6.926_s3|1|python3 scripts/half_bisect.py 2I 8 6.926 3 0.05 7 3003
+hb_2I_L8_b6.926_s4|1|python3 scripts/half_bisect.py 2I 8 6.926 3 0.05 7 3004
+hb_2I_L8_b7.5_s1|1|python3 scripts/half_bisect.py 2I 8 7.5 2.45 0.05 7 3011
+hb_2I_L8_b7.5_s2|1|python3 scripts/half_bisect.py 2I 8 7.5 2.45 0.05 7 3012
+hb_2I_L8_b7.5_s3|1|python3 scripts/half_bisect.py 2I 8 7.5 2.45 0.05 7 3013
+hb_2I_L8_b7.5_s4|1|python3 scripts/half_bisect.py 2I 8 7.5 2.45 0.05 7 3014
+hb_2I_L8_b8.5_s1|1|python3 scripts/half_bisect.py 2I 8 8.5 2.03 0.05 7 3021
+hb_2I_L8_b8.5_s2|1|python3 scripts/half_bisect.py 2I 8 8.5 2.03 0.05 7 3022
+hb_2I_L8_b8.5_s3|1|python3 scripts/half_bisect.py 2I 8 8.5 2.03 0.05 7 3023
+hb_2I_L8_b8.5_s4|1|python3 scripts/half_bisect.py 2I 8 8.5 2.03 0.05 7 3024
+hb_2I_L8_b10_s1|1|python3 scripts/half_bisect.py 2I 8 10 1.65 0.03 7 3031
+hb_2I_L8_b10_s2|1|python3 scripts/half_bisect.py 2I 8 10 1.65 0.03 7 3032
+hb_2I_L8_b10_s3|1|python3 scripts/half_bisect.py 2I 8 10 1.65 0.03 7 3033
+hb_2I_L8_b10_s4|1|python3 scripts/half_bisect.py 2I 8 10 1.65 0.03 7 3034
+hb_2I_L8_b14_s1|1|python3 scripts/half_bisect.py 2I 8 14 1.24 0.02 7 3041
+hb_2I_L8_b14_s2|1|python3 scripts/half_bisect.py 2I 8 14 1.24 0.02 7 3042
+hb_2I_L8_b14_s3|1|python3 scripts/half_bisect.py 2I 8 14 1.24 0.02 7 3043
+hb_2I_L8_b14_s4|1|python3 scripts/half_bisect.py 2I 8 14 1.24 0.02 7 3044
+s9_S1080_k3_b5.5000_s1|1|build/su3_loops S1080 3 12 5.5000 hot 400 1200 460001 5
+s9_S1080_k3_b5.5000_s2|1|build/su3_loops S1080 3 12 5.5000 hot 400 1200 460002 5
+s9_S1080_k3_b5.6000_s1|1|build/su3_loops S1080 3 12 5.6000 hot 400 1200 460003 5
+s9_S1080_k3_b5.6000_s2|1|build/su3_loops S1080 3 12 5.6000 hot 400 1200 460004 5
+s9_S1080_k4_b5.5000_s1|1|build/su3_loops S1080 4 12 5.5000 hot 400 1200 460005 5
+s9_S1080_k4_b5.5000_s2|1|build/su3_loops S1080 4 12 5.5000 hot 400 1200 460006 5
+s9_S1080_k4_b5.6000_s1|1|build/su3_loops S1080 4 12 5.6000 hot 400 1200 460007 5
+s9_S1080_k4_b5.6000_s2|1|build/su3_loops S1080 4 12 5.6000 hot 400 1200 460008 5
+s9_S1080_k5.2_b5.5000_s1|1|build/su3_loops S1080 5.2 12 5.5000 hot 400 1200 460009 5
+s9_S1080_k5.2_b5.5000_s2|1|build/su3_loops S1080 5.2 12 5.5000 hot 400 1200 460010 5
+s9_S1080_k5.2_b5.6000_s1|1|build/su3_loops S1080 5.2 12 5.6000 hot 400 1200 460011 5
+s9_S1080_k5.2_b5.6000_s2|1|build/su3_loops S1080 5.2 12 5.6000 hot 400 1200 460012 5
+s9_S216_k3.5_b5.5000_s1|1|build/su3_loops S216 3.5 12 5.5000 hot 400 1200 460013 5
+s9_S216_k3.5_b5.5000_s2|1|build/su3_loops S216 3.5 12 5.5000 hot 400 1200 460014 5
+s9_S216_k3.5_b5.6000_s1|1|build/su3_loops S216 3.5 12 5.6000 hot 400 1200 460015 5
+s9_S216_k3.5_b5.6000_s2|1|build/su3_loops S216 3.5 12 5.6000 hot 400 1200 460016 5
+s9_S216_k3.7_b5.5000_s1|1|build/su3_loops S216 3.7 12 5.5000 hot 400 1200 460017 5
+s9_S216_k3.7_b5.5000_s2|1|build/su3_loops S216 3.7 12 5.5000 hot 400 1200 460018 5
+s9_S216_k3.7_b5.6000_s1|1|build/su3_loops S216 3.7 12 5.6000 hot 400 1200 460019 5
+s9_S216_k3.7_b5.6000_s2|1|build/su3_loops S216 3.7 12 5.6000 hot 400 1200 460020 5
+s9_S108_k3.2_b5.5000_s1|1|build/su3_loops S108 3.2 12 5.5000 hot 400 1200 460021 5
+s9_S108_k3.2_b5.5000_s2|1|build/su3_loops S108 3.2 12 5.5000 hot 400 1200 460022 5
+s9_S108_k3.2_b5.6000_s1|1|build/su3_loops S108 3.2 12 5.6000 hot 400 1200 460023 5
+s9_S108_k3.2_b5.6000_s2|1|build/su3_loops S108 3.2 12 5.6000 hot 400 1200 460024 5
+s9_S648_k4.5_b5.5000_s1|1|build/su3_loops S648 4.5 12 5.5000 hot 400 1200 460025 5
+s9_S648_k4.5_b5.5000_s2|1|build/su3_loops S648 4.5 12 5.5000 hot 400 1200 460026 5
+s9_S648_k4.5_b5.6000_s1|1|build/su3_loops S648 4.5 12 5.6000 hot 400 1200 460027 5
+s9_S648_k4.5_b5.6000_s2|1|build/su3_loops S648 4.5 12 5.6000 hot 400 1200 460028 5
+hb_2T_L12_b3.944_s1|1|python3 scripts/half_bisect.py 2T 12 3.944 auto 0.01 4 1101
+hb_2T_L12_b3.944_s2|1|python3 scripts/half_bisect.py 2T 12 3.944 auto 0.01 4 1102
+hb_2T_L12_b5_s1|1|python3 scripts/half_bisect.py 2T 12 5 auto 0.015 4 1111
+hb_2T_L12_b5_s2|1|python3 scripts/half_bisect.py 2T 12 5 auto 0.015 4 1112
+hb_2T_L12_b6_s1|1|python3 scripts/half_bisect.py 2T 12 6 auto 0.015 4 1121
+hb_2T_L12_b6_s2|1|python3 scripts/half_bisect.py 2T 12 6 auto 0.015 4 1122
+hb_2T_L12_b8_s1|1|python3 scripts/half_bisect.py 2T 12 8 auto 0.015 4 1131
+hb_2T_L12_b8_s2|1|python3 scripts/half_bisect.py 2T 12 8 auto 0.015 4 1132
+hb_2T_L12_b12_s1|1|python3 scripts/half_bisect.py 2T 12 12 auto 0.01 4 1141
+hb_2T_L12_b12_s2|1|python3 scripts/half_bisect.py 2T 12 12 auto 0.01 4 1142
+hb_2T_L12_b20_s1|1|python3 scripts/half_bisect.py 2T 12 20 auto 0.01 4 1151
+hb_2T_L12_b20_s2|1|python3 scripts/half_bisect.py 2T 12 20 auto 0.01 4 1152
+hb_2T_L12_b40_s1|1|python3 scripts/half_bisect.py 2T 12 40 auto 0.01 4 1161
+hb_2T_L12_b40_s2|1|python3 scripts/half_bisect.py 2T 12 40 auto 0.01 4 1162
+hb_2T_L12_b100_s1|1|python3 scripts/half_bisect.py 2T 12 100 auto 0.01 4 1171
+hb_2T_L12_b100_s2|1|python3 scripts/half_bisect.py 2T 12 100 auto 0.01 4 1172
+hb_2O_L12_b6.8535_s1|1|python3 scripts/half_bisect.py 2O 12 6.8535 auto 0.01 4 2101
+hb_2O_L12_b6.8535_s2|1|python3 scripts/half_bisect.py 2O 12 6.8535 auto 0.01 4 2102
+hb_2O_L12_b8_s1|1|python3 scripts/half_bisect.py 2O 12 8 auto 0.015 4 2111
+hb_2O_L12_b8_s2|1|python3 scripts/half_bisect.py 2O 12 8 auto 0.015 4 2112
+hb_2O_L12_b10_s1|1|python3 scripts/half_bisect.py 2O 12 10 auto 0.015 4 2121
+hb_2O_L12_b10_s2|1|python3 scripts/half_bisect.py 2O 12 10 auto 0.015 4 2122
+hb_2O_L12_b14_s1|1|python3 scripts/half_bisect.py 2O 12 14 auto 0.015 4 2131
+hb_2O_L12_b14_s2|1|python3 scripts/half_bisect.py 2O 12 14 auto 0.015 4 2132
+hb_2O_L12_b24_s1|1|python3 scripts/half_bisect.py 2O 12 24 auto 0.01 4 2141
+hb_2O_L12_b24_s2|1|python3 scripts/half_bisect.py 2O 12 24 auto 0.01 4 2142
+hb_2O_L12_b50_s1|1|python3 scripts/half_bisect.py 2O 12 50 auto 0.01 4 2151
+hb_2O_L12_b50_s2|1|python3 scripts/half_bisect.py 2O 12 50 auto 0.01 4 2152
+hb_2O_L12_b100_s1|1|python3 scripts/half_bisect.py 2O 12 100 auto 0.01 4 2161
+hb_2O_L12_b100_s2|1|python3 scripts/half_bisect.py 2O 12 100 auto 0.01 4 2162
+hb_2I_L12_b6.926_s1|1|python3 scripts/half_bisect.py 2I 12 6.926 auto 0.05 4 3101
+hb_2I_L12_b6.926_s2|1|python3 scripts/half_bisect.py 2I 12 6.926 auto 0.05 4 3102
+hb_2I_L12_b7.5_s1|1|python3 scripts/half_bisect.py 2I 12 7.5 auto 0.05 4 3111
+hb_2I_L12_b7.5_s2|1|python3 scripts/half_bisect.py 2I 12 7.5 auto 0.05 4 3112
+hb_2I_L12_b8.5_s1|1|python3 scripts/half_bisect.py 2I 12 8.5 auto 0.05 4 3121
+hb_2I_L12_b8.5_s2|1|python3 scripts/half_bisect.py 2I 12 8.5 auto 0.05 4 3122
+hb_2I_L12_b10_s1|1|python3 scripts/half_bisect.py 2I 12 10 auto 0.03 4 3131
+hb_2I_L12_b10_s2|1|python3 scripts/half_bisect.py 2I 12 10 auto 0.03 4 3132
+hb_2I_L12_b14_s1|1|python3 scripts/half_bisect.py 2I 12 14 auto 0.02 4 3141
+hb_2I_L12_b14_s2|1|python3 scripts/half_bisect.py 2I 12 14 auto 0.02 4 3142

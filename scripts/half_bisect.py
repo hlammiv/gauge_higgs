@@ -5,7 +5,12 @@ Every run starts disordered (random gauge transform of U = 1, no trapped flux) i
 1. n runs at spacing <step> around kappa_mid; the jump is the largest step of W (Higgs link energy) or P (spatial plaquette) above the median step, whichever is clearer against the noise; if it is the first or last interval, more points are added there.
 2. that interval is halved 3 times: a run belongs to the side whose value (neighbours of the interval) is nearer. Runs stop early once 5 prints in a row (500 sweeps) lie within a quarter of the gap of one side."""
 import subprocess, sys, os, numpy as np
-g, L, b = sys.argv[1], int(sys.argv[2]), sys.argv[3]; k0, st, n, seed = float(sys.argv[4]), float(sys.argv[5]), int(sys.argv[6]), int(sys.argv[7]); T = 2*L; first, mx = (1000, 6000) if L <= 8 else (2000, 12000); c = 0; R = {}
+g, L, b = sys.argv[1], int(sys.argv[2]), sys.argv[3]; k0, st, n, seed = sys.argv[4], float(sys.argv[5]), int(sys.argv[6]), int(sys.argv[7]); T = 2*L; first, mx = (1000, 6000) if L <= 8 else (2000, 12000); c = 0; R = {}
+if k0 == "auto":   # centre = mean of the finished 8^3x16 results for this point (waits for all 4)
+    import glob, re, time
+    while len(r := [float(m[1]) for f in glob.glob(f"stage46/hb_{g}_L8_b{b}_s*.out") if (m := re.search(rf"RESULT {g} 8 {re.escape(b)} ([\d.]+)", open(f).read()))]) < 4: time.sleep(60)
+    k0 = np.mean(r); print(f"centre {k0:.5f} from {len(r)} runs at L=8", flush=True)
+k0 = float(k0)
 def run(k, side=None):   # returns mean W, P over the last 500 sweeps and their noise
     global c; c += 1; m = first if side is None else mx
     p = subprocess.Popen([os.environ.get("HB", "build/g/orbit_mixed_w"), g, str(L), str(T), f"{k:.6f}", "0", b, "200", str(m-200), str(1000*seed+c)], stderr=subprocess.PIPE, stdout=subprocess.DEVNULL, text=True, env=dict(os.environ, OM_FREE="1", OM_START="gslab", OM_WEV="1000", OM_TS="100", OM_SITE="4", OMP_NUM_THREADS="1"))
