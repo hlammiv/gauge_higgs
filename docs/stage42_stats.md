@@ -35,3 +35,13 @@ Masses / sqrt(sigma), fits t = 2-6, errors between runs (part 1 without its firs
 | S648 16^4 1.3, both parts | .2319(66) | 3.67(35) | 4.72(39) |
 | part 1 / part 2 | .232(14) / .2319(54) | 4.85(77) / 3.40(31) | 6.47(1.14) / 4.10(43) |
 SU(3) continuum: 3.55(7), 4.78(9). The earlier S648 value 5.75(35) (part 1, C(1)/C(2), block errors) was a fluctuation with too small an error.
+
+## 12-30: Sigma(36x3) glueballs, 40 runs at each of three spacings (LQ gS108 finished; desktop copy of these runs removed from the list)
+`scripts/glueball_chain.py "<globs>" <skip> files`: jackknife over runs, C(1)/C(2), first 10 of 20 blocks dropped, because sqrt(sigma) and 0++ still move between 6 and 10 (hot starts; therm 800):
+| s | sqrt(sigma) | 0++ | 2++ |
+|---|---|---|---|
+| .95 (12^4) | .341(19) | 3.21(29) | 5.67(59) |
+| .98 (12^4) | .295(13) | 3.58(28) | 5.13(44) |
+| 1.02 (14^4) | .270(10) | 3.47(31) | 5.03(34) |
+
+Linear in a^2 sigma: 0++ 4.1(9), 2++ 4.0(1.3), chi2 below 1; SU(3) 3.55(7), 4.78(9). Agrees, but only a 25-35 % test: spacings .27-.34 are close together and errors between runs are 1.4-1.5 times those between blocks. Fits t = 2-6 have no more information (errors .6-1.1).

@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """glueball_chain.py <base> <skip> [parts, default p1,p2]: glueball fits with the jackknife over independent runs (<base>_r<i>_<part>.out averaged per run), so that memory longer than a block is in the errors.
+glueball_chain.py "<glob>,<glob>" <skip> files : every finished file is one independent run.
 skip = number of blocks of 20 dropped at the start of part p1. Also prints the ratio of these errors to those from blocks (C(2), 2nd smearing level)."""
 import sys, glob, re, numpy as np; sys.path.insert(0, "scripts"); import glueball as G, torelon as T; from glueball_fit import one
 G.SKIP = 0; base, k = sys.argv[1], int(sys.argv[2]); parts = (sys.argv[3] if len(sys.argv) > 3 else "p1,p2").split(","); R = []
-for r in sorted({re.search(r"_r(\d+)_", f)[1] for f in glob.glob(base+"_r*_p1.out")}, key=int):
+files = parts == ["files"]
+if files:
+    for f in sorted(f for q in base.split(",") for f in glob.glob(q) if glob.glob(f[:-4]+".done")): g, L, LT, s, c, tb = T.load(f); B, O = G.load(f); R.append([B[k:], O[k:], tb[k:]])
+for r in [] if files else sorted({re.search(r"_r(\d+)_", f)[1] for f in glob.glob(base+"_r*_p1.out")}, key=int):
     b, o, t = [], [], []
     for p in parts:
         f = f"{base}_r{r}_{p}.out"; g, L, LT, s, c, tb = T.load(f); B, O = G.load(f); q = k if p == "p1" else 0; b.append(B[q:]); o.append(O[q:]); t.append(tb[q:])
