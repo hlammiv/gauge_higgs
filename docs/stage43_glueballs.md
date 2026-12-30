@@ -40,3 +40,5 @@ On 18^4 the fit from t = 2 is bad (chi2 10.9/3): 0++ still falls from t = 2 to 3
 ## Continuum values with all data of 12-30, 10:30 am (`stage43/continuum_fits.txt`)
 SU(2) groups (fits to C(2)..C(6), linear in a^2): 0++ 2T 4.56(74), 2O 4.05(18), 2I 4.01(12), common value 4.03(10), chi2 1.1/5 (SU(2) 3.78(7): +6.6 %, 2.0 sigma); 2++ 6.5(1.0), 5.03(37), 5.82(21), common 5.65(18), chi2 6.4/5 (5.45(11)). SU(3) groups (C(1)/C(2)): 0++ S108 4.1(9), S216 3.61(32), S648 3.54(46), S1080 3.55(18) (3.55(7)); 2++ 4.0(1.3), 5.33(43), 5.21(67), 5.38(22) (4.78(9); S1080 +2.5 sigma, C(1)/C(2) contains excited states).
 Finite volume matters at this precision: all boxes have L sqrt(sigma) about 3.1-3.5, so a shift of 0++ by up to 5 % would go straight into the continuum value; and it goes up, away from SU(2).
+
+CORRECTION on box sizes (from `continuum_points.json`): L sqrt(sigma) is 3.1-3.5 only for the SU(2) groups; SU(3) groups 3.3-4.1. It is not constant within a group: 2O 3.34, 3.28, 3.14 and 2I 3.46, 3.34, 3.22 from coarse to fine (2T 3.23, 3.25, 3.35), so a volume effect would be a shift plus a small tilt of the extrapolation.
