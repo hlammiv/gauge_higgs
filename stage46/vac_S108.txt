@@ -1,0 +1,2 @@
+S108 C2 of the channels ['-0.0', '3.0', '8.0', '12.0', '15.0', '18.0', '24.0'] V_k at the singlet [0.03704, -0.0, -0.0, 0.37037, 0.19753, 0.14815, 0.24691]
+S108 zero channels ['3.0', '8.0']: 300 of 300 descents reach the H orbit, next minimum at V = None

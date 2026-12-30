@@ -3,6 +3,20 @@ The user wants all four closed for this paper. Costs are estimates scaled from e
 
 **Second thoughts on A (12-30, after the user asked for its point): the fixed-orbit model is the exact limit r -> infinity of the potential model, and the mechanism is already shown for 2T, 2I and Sigma(360x3). Recommended instead: (i) descents, no lattice runs, showing for all seven groups a potential whose minimum is the H orbit; (ii) one kappa inside the scaling region with the existing code (2T, Sigma(360x3)). The full programme below only if wanted.**
 
+## A, first half: DONE 12-30 (`scripts/vacuum_search.py`, stage46/vac_*.txt; no lattice runs)
+Smaller test approved by the user (potentials for all groups; lattice check inside the scaling region only for 2T and Sigma(360x3)).
+V0 = sum of the quartic channels that vanish at the H singlet: V0 >= 0 and V0 = 0 there, so the H orbit is a global minimum by construction, for every positive choice of these couplings. Descents from random fields test that nothing else has V0 = 0:
+| H | field | channels in V0 (Casimir) | descents ending on the H orbit |
+|---|---|---|---|
+| 2T | spin 3 | J = 2 | 300/300 |
+| 2O | spin 4 | J = 2 | 300/300 |
+| 2I | spin 6 | J = 2, 4, 8 | 300/300 |
+| Sigma(36x3) | (2,2) | 3, 8 | 300/300 |
+| Sigma(72x3) | (4,1) | 3, 6, 8, 12, 20 | 300/300 |
+| Sigma(216x3) | (3,3) | 3, 8, 12, 18, 20, 27 | 60/60 |
+| Sigma(360x3) | (6,0) | 3, 8, 15 | 300/300 |
+No local minimum elsewhere was met. Orbit test: all quartic channels and the gauge masses. phi and -phi, or the U(1) phase, are not distinguished. Numerical, not a proof of uniqueness.
+
 ## A. Real Higgs potential instead of a fixed orbit: 2O, Sigma(36x3), Sigma(72x3), Sigma(216x3) (rest: Sigma(360x3) at small kappa)
 Have: 2T (`orbit_pot.cpp`), 2I (`orbit_pot6.cpp`), Sigma(360x3) (`orbit_pot_su3.cpp`). Missing: fields 2O spin 4 (9 real components), 36x3 (2,2) (27 real), 72x3 (4,1) (35 complex), 216x3 (3,3) (64 real).
 1. Potential. Quartic channels of our symmetry paper; there the H singlet is the global minimum for part of the couplings f >= 0. Choose couplings deep in the good region: scan, at least 300 descents from random fields must all end on the H orbit.
@@ -19,6 +33,16 @@ Now: midpoints of hot/cold intervals, 2T 4 points (beta 5-12), 2O 4 (beta 8-24),
 kappa: 2T .6 .7 .8 .9 1 1.25; 2O .65 .75 .85 1; 2I .7 .8 .9 1 1.25 1.5 2 2.5 (kappa = 2 had no plateau with the mixed-phase method).
 Check: 1/beta_c against kappa must reach the spin-model ends .5065(10), .5125(25), .5485(10), as for SU(3).
 Estimate 60-120 core h. No new code expected.
+
+## C0. Where scaling starts: peak of the plaquette derivative (12-30, user's choice; replaces 2.2 / 5.7 in C)
+| | peak | source | T_c/sqrt(sigma) there | a sqrt(sigma) |
+|---|---|---|---|---|
+| SU(2) | 2.23(2), same on all lattices from 8^4 | Engels, Scheideler hep-lat/9610019 (C_V = beta^2 dP/dbeta) | .665(5) (+-.008 with the error of the peak), 94 % | .448(4) (+-.025) |
+| SU(3) | 5.55(2) | OURS: su3curve/, 6^4 and 8^4, step .05, polynomial fits of degree 7-9 (dP/dbeta 5.50-5.56, beta^2 dP/dbeta 5.54-5.58); no published number found | .594(13), 92 % | .561(6) |
+SU(3): 5.55(1) is also the deconfinement coupling at T = 3 (table in arXiv:1105.5284), a sqrt(sigma) from hep-lat/9711003 (.5727(52) at 5.54, .5064(28) at 5.6; the authors call 5.54 affected by lattice artefacts). SU(2): interpolation of hep-lat/0307017.
+At the peak both theories are 6-8 % below the continuum T_c/sqrt(sigma): the same criterion for both groups, unlike 2.2 (8 %) and 5.7 (2.5 %). The peak is the MIDDLE of the crossover, so it is a lower bound of the scaling region, not a statement of small lattice errors.
+Consequences: SU(3) groups lose scaling at kappa = 3.3, 3.8, 4.6, 5.3 (36, 72, 216, 360 x 3; was 3.2, 3.7, 4.5, 5.1 with 5.7). 2T: line at b = 2.25 for kappa = infinity against 2.23(2): undecided within the error.
+To do: plain SU(3) (and SU(2) as a check) dP/dbeta on 12^4 with the susceptibility, and the same peak for 2T + Higgs at several kappa.
 
 ## C. Where scaling starts, measured
 **User's criterion (12-30): the threshold is the value of T_c/sqrt(sigma) that the plain theory (kappa = 0) has at beta = 2.2 (SU(2)) and 5.7 (SU(3)).** From the published plain values (hep-lat/0307017, tables of a sqrt(sigma) and T_c/sqrt(sigma)):
