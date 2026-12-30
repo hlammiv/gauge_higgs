@@ -16,17 +16,38 @@ for s in ("14_0.95", "14_0.98", "18_1.06", "18_1.09"): PTS[f"S216|{s}"] = [(f"st
 for g, w in (("S648", ("12_1.03", "14_1.17")), ("S1080", ("12_1.008", "14_1.036"))):
     for s in w: PTS[f"{g}|{s}"] = [(f"stage35/G_{g}_{s}_r*.out", 6)]
 PTS["S648|16_1.3"] = "stage40/G_S648_16_1.3"; PTS["S1080|18_1.087"] = "stage40/G_S1080_18_1.087"
+def campaign(least=60, chains=4):   # two-box campaign (stage44/points.txt): points with enough finished blocks after the drop
+    o = {}
+    for l in open("stage44/points.txt") if os.path.exists("stage44/points.txt") else ():
+        m = re.match(r"G_((\S+?)_\S+) .*drop_sweeps (\d+)", l)
+        if not m: continue
+        q = [(f"stage44/G_{m[1]}_x*_p*.out", -int(m[3]))]; h = {}
+        for f in glob.glob(q[0][0]):
+            if os.path.exists(f[:-4]+".done"): c = f.rsplit("_p", 1)[0]; h[c] = h.get(c, 0)+sweeps(f)*20
+        b = [max(0, n-int(m[3])) for n in h.values()]
+        if sum(x > 0 for x in b) >= chains and sum(b) >= 250*least: o[f"{m[2]}|{m[1].split('_', 1)[1]}"] = q
+    return o
+def sweeps(f): return int(re.search(r" meas=(\d+)", open(f).read(2000))[1])/20   # sweeps per block
 def runs(v):
+    """[t, B, O, weight per block (its sweeps)] per independent run; parts _p1, _p2, ... of a chain _x<i> are joined (up to the first missing one). (glob, k): first k blocks of a run dropped; (glob, -n): first n sweeps of a chain dropped."""
     R = []
     if isinstance(v, str):
         for r in range(1, 21):
-            x = [(T.load(f)[5][k:], *(z[k:] for z in G.load(f))) for f, k in ((f"{v}_r{r}_p1.out", 6), (f"{v}_r{r}_p2.out", 0))]; R.append([np.concatenate(z) for z in zip(*x)])
+            x = [(T.load(f)[5][k:], *(z[k:] for z in G.load(f))) for f, k in ((f"{v}_r{r}_p1.out", 6), (f"{v}_r{r}_p2.out", 0))]; x = [np.concatenate(z) for z in zip(*x)]; R.append(x+[np.ones(len(x[0]))])
     else:
         for q, k in v:
+            H = {}
             for f in sorted(glob.glob(q)):
-                if os.path.exists(f[:-4]+".done"):
-                    t = T.load(f)[5]; B, O = G.load(f)
-                    if len(t) == len(B): R.append([t[k:], B[k:], O[k:]])
+                m = re.match(r"(.*_x\d+)_p(\d+)\.out$", f)
+                if os.path.exists(f[:-4]+".done"): H.setdefault(m[1] if m else f, {})[int(m[2]) if m else 1] = f
+            for h in H.values():
+                a = []; p = 1; n = 0
+                while p in h:
+                    f = h[p]; s = sweeps(f); t = T.load(f)[5]; B, O = G.load(f); i = max(0, int(np.ceil((-k-n)/s-1e-9))) if k < 0 else (k if p == 1 else 0); n += 20*s; p += 1
+                    if len(t) == len(B) and i < len(t): a.append((t[i:], B[i:], O[i:], np.full(len(t)-i, s)))
+                if a: R.append([np.concatenate(z) for z in zip(*a)])
+        m = np.mean(np.concatenate([r[3] for r in R])) if R else 1
+        for r in R: r[3] = r[3]/m
     return R
 def LTof(v): f = v+"_r1_p1.out" if isinstance(v, str) else next(f for q, _ in v for f in glob.glob(q) if os.path.exists(f[:-4]+".done")); return T.load(f)[1:3]
 def point(a):
@@ -41,6 +62,7 @@ def point(a):
         return np.array(o)
     o = ev(M); er = lambda j: np.sqrt((len(j)-1)*np.mean((j-j.mean(0))**2, 0)); e1, e2 = er(np.array([ev(x) for x in runj])), er(np.array([ev(x) for x in blkj])); e = np.maximum(e1, e2)
     return n, dict(L=L, runs=len(R), blocks=int(N), sq=[o[0], e[0]], m0=[o[1], e[1]], f0=[o[2], e[2], o[3]], m2=[o[4], e[4]], f2=[o[5], e[5], o[6]], ratio=float(np.nanmedian(e1[[0, 1, 4]]/e2[[0, 1, 4]])))
+PTS.update(campaign())
 if __name__ == "__main__":
     sel = sys.argv[1:]; PTS = {n: v for n, v in PTS.items() if not sel or n.split("|")[0] in sel}
     fn = "stage43/continuum_points.json"; out = json.load(open(fn)) if sel and os.path.exists(fn) else {}

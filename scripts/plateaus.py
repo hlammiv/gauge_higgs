@@ -5,9 +5,9 @@ G.SKIP = 0
 c.PTS["2T|coarse"] = [("stage43/G_2T_12_0.98_x*_p*.out", 0)]
 for s in ("0.8843", "0.9009"): c.PTS[f"S648p|14_{s}"] = [(f"stage41/T_S648p_14_{s}_r*.out", 6)]
 def point(a):
-    n, v = a; L, LT = c.LTof(v); R = c.runs(v); w = np.array([len(r[0]) for r in R]); S = [sum(r[i].sum(0) for r in R) for i in range(3)]; N = w.sum(); M = [s/N for s in S]; m, tv = T.mass(M[0], LT); sg = lambda t: np.sqrt(abs(T.sig(T.mass(t, LT, tv)[0][2], L)))
-    J1 = [[(S[i]-r[i].sum(0))/(N-len(r[0])) for i in range(3)] for r in R]; X = [np.concatenate([r[i] for r in R]) for i in range(3)]; q = max(1, N//300); g = N//q; J2 = [[(S[i]-X[i][k*q:(k+1)*q].sum(0))/(N-q) for i in range(3)] for k in range(g)]
-    s0 = sg(M[0]); o = dict(L=int(L), runs=len(R), blocks=int(N)); er = lambda j: np.sqrt((len(j)-1)*np.mean((j-j.mean(0))**2, 0)); s1, s2 = (np.array([sg(x[0]) for x in J]) for J in (J1, J2)); o["sq"] = [s0, max(er(s1), er(s2))]
+    n, v = a; L, LT = c.LTof(v); R = c.runs(v); Y = lambda r, i: np.tensordot(r[3], r[i], 1); S = [sum(Y(r, i) for r in R) for i in range(3)]; N = sum(r[3].sum() for r in R); nb = sum(len(r[3]) for r in R); M = [s/N for s in S]; m, tv = T.mass(M[0], LT); sg = lambda t: np.sqrt(abs(T.sig(T.mass(t, LT, tv)[0][2], L)))
+    J1 = [[(S[i]-Y(r, i))/(N-r[3].sum()) for i in range(3)] for r in R]; X = [np.concatenate([r[i] for r in R]) for i in range(4)]; q = max(1, nb//300); g = nb//q; J2 = [[(S[i]-Y([x[k*q:(k+1)*q] for x in X], i))/(N-X[3][k*q:(k+1)*q].sum()) for i in range(3)] for k in range(g)]
+    s0 = sg(M[0]); o = dict(L=int(L), runs=len(R), blocks=int(nb)); er = lambda j: np.sqrt((len(j)-1)*np.mean((j-j.mean(0))**2, 0)); s1, s2 = (np.array([sg(x[0]) for x in J]) for J in (J1, J2)); o["sq"] = [s0, max(er(s1), er(s2))]
     for k, nm in ((0, "0++"), (1, "2++")):
         C = G.corr(M[1], M[2], k); u = G.best(C); pr = lambda x: np.einsum("i,tij,j->t", u, G.corr(x[1], x[2], k), u); c0 = pr(M); K = min(7, len(c0)); c1, c2 = (np.array([pr(x) for x in J]) for J in (J1, J2)); nz = c0[0]; e1, e2 = er(c1), er(c2); cov = (g-1)*np.cov(c2.T, bias=True); f = np.maximum(e1/e2, 1); cov = cov*np.outer(f, f)/nz**2; c0, c1, c2 = c0/nz, c1/nz, c2/nz
         ef = lambda x: G.eff(G.corr(x[1], x[2], k), u, LT, 6); me = ef(M); j1, j2 = np.array([ef(x) for x in J1]), np.array([ef(x) for x in J2]); e = np.maximum(er(j1/s1[:, None]), er(j2/s2[:, None])); o[nm] = dict(eff=[[float(a), float(b)] for a, b in zip(me/s0, e)], fits={})
