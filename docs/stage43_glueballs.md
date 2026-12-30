@@ -26,3 +26,13 @@ LQ jobs: g2Oold, g2Iold as soon as the T = 8 and glue2 jobs end (never more than
 
 No effect on sqrt(sigma). 0++ may be 3-5 % low in the smaller box (2.4 and 1.6 standard deviations), 2++ is consistent; the high 2++ on 14^4 was mostly a fluctuation. All production boxes have nearly the same L sqrt(sigma) (3.1-3.5), so this enters the continuum values as a common shift of at most about 5 %.
 (The first automatic copy of these files failed: rsync without -r.)
+
+## 2I, first long chains (12-30, 8:54 am; job g2Iold ended at its time limit, the unfinished chains are in `p48_rest.jobs`)
+Finished parts: 21 (12^4), 75 (14^4), 56 (18^4). Preliminary, errors between parts; "old" = earlier short runs, 6 blocks dropped.
+| | sqrt(sigma) | 0++ t 2-6 | 0++ t 3-5 | 2++ t 2-6 |
+|---|---|---|---|---|
+| 14^4 2.43 new | .2392(12) | 3.67(8) | 3.54(20) | 5.65(17) |
+| 14^4 old | .2380(16) | 3.52(9) | 3.57(31) | 5.11(27) |
+| 18^4 2.51 new | .1799(9) | 3.79(6), chi2 10.9/3 | 3.46(11) | 5.64(8) |
+| 18^4 old | .1774(12) | 3.98(10) | 4.15(19) | 5.43(17) |
+On 18^4 the fit from t = 2 is bad (chi2 10.9/3): 0++ still falls from t = 2 to 3, so excited states are in the t = 2-6 value and at least part of the high continuum 0++ comes from them. New and old differ by 3 standard deviations at t = 3-5; decide with all chains.
