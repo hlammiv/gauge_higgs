@@ -8,3 +8,15 @@
 - LQ now, one node each, 7:50 limit: 1452232 t8a216 (`p46_S216_lq.jobs`: Sigma(72x3) 4-term, 20 runs 24^3x8 with 6500 instead of 8000 sweeps, 12 tension runs 18^4 with 4500 instead of 5000; 8 of the 16-term deconfined starts), 1452233 t8a1080 (`p46_S1080_lq.jobs`: Sigma(360x3), part 1 of 2 with 2200 / 1700 sweeps, lattices *_p1.cfg saved; the other 8 of the 16-term runs). Outputs of the 16-term runs are in stage41 there.
 - lenore: `stage41/queue_lenore6.sh`, first `p47_first.jobs` (T = 5 and the last three T = 6 runs of Sigma(72x3)), then `p47_main.jobs` (Sigma(216x3) T = 8, then part 2 of Sigma(360x3): 5800 / 3300 sweeps, each waits for its *_p1.cfg from LQ). The separate stage 42 queue on lenore is stopped (its runs are on LQ). Part 1 and 2 have to be joined for `poly_fss.py`.
 - LQ, one after the other as soon as the T = 6 job of Sigma(360x3) has ended: 1452242 g2O2I (180 runs), 1452243 gS108 (100 runs); what does not start before the maintenance stays queued. The same runs are still at the end of the desktop's list as a fall-back: remove there (`p42_g2_desk.jobs`) once they are done on LQ.
+
+## 2O, 2I glueballs with 4 x statistics (12-30, LQ, 1452242 done; `scripts/glueball_points.py`, `glueball_trange.py`, numbers stage42/points.txt)
+40 runs at 12^4, 14^4, 31 at 18^4 (9 of the first ten 18^4 runs of each group still on loranne).
+| a sqrt(sigma) | 2O .278 | .234 | .1745 | 2I .290 | .238 | .1774 |
+|---|---|---|---|---|---|---|
+| 0++ C(1)/C(2) | 3.58(7) | 3.70(6) | 3.97(6) | 3.49(7) | 3.66(6) | 4.03(6) |
+| 0++ fit t 2-6 | 3.28(14) | 3.56(12) | 3.78(9) | 3.59(17) | 3.52(12) | 3.98(10) |
+| 2++ C(1)/C(2) | 5.68(12) | 5.68(9) | 5.67(7) | 5.48(13) | 5.48(8) | 5.67(7) |
+| 2++ fit t 2-6 | 5.87(62) | 5.99(31) | 5.42(13) | 4.77(41) | 5.10(25) | 5.41(15) |
+Now visible: C(1)/C(2) contains excited states, more so on fine lattices (one lattice step is a shorter physical distance): t 1-4 fits chi2 7.6/2, 5.5/2, 5.2/2 at 18^4, and the value drops by up to .2-.3 from t >= 2. This bends the C(1)/C(2) extrapolation UPWARDS (continuum 0++ 4.27(7), both groups; SU(2) 3.78(7)). Use t >= 2 from now on.
+t >= 2, both groups together: 0++ 4.14(13), chi2 6.2/4; 2++ 5.56(24), chi2 7.5/4. SU(2) 3.78(7), 5.45(11); the published points on the same a range give 3.79(9), 5.40(13) with the same line. 0++ is 2.4 combined errors (9 %) high. 2O and 2I use the plain Wilson action, so equal a can be compared directly here: mean deviation 0++ +1.9(1.3) %, 2++ -.6(1.6) % (chi2 13.9/6 for 0++: scatter larger than errors).
+Same caution for all continuum values quoted so far from C(1)/C(2) (2T, SU(3) groups).
