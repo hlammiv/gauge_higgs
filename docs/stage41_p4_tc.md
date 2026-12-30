@@ -24,3 +24,6 @@ sqrt(sigma) 14^4: s = .8753 .2854(43), .89 .2560(30) (distance 2), .2868(15), .2
 Glueballs 14^4 (GB_SKIP=6): .8753 0++ 3.27(12), 2++ 4.87(16); .89 0++ 3.38(12), 2++ 4.96(14).
 T_c/sqrt(sigma) = .635(11) (distance 2), .626(9) (distance 1) at T = 6.
 Joint fit of both actions with one common continuum value (`scripts/glueball_plot_S1080.py`): 0++ 3.69(24), chi2 .7/2; 2++ 5.29(34), chi2 6.3/2 (all of it from the 16-term points).
+
+12-30, 1:45 am: Sigma(72x3), T = 6, three runs at s = 1.01: all deconfined, also the hot one. With 1.0016 confined: s_c = 1.0053, bracket 1.0016-1.01, quoted 1.005(3), b 5.897/5.909; T_c/sqrt(sigma) = .675(12) (was .689(9) from s_c = 1.0103). Runs at 1.006 still going.
+Sigma(216x3), T = 6, 14 of 15 runs: s_c = .896(2) (first 10 / 30 / 50 % dropped: .8981, .8959, .8963), b 5.900/5.905. Tension 14^4 running on the desktop.
