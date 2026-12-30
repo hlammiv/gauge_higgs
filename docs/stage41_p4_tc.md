@@ -31,3 +31,12 @@ Sigma(216x3), T = 6, 14 of 15 runs: s_c = .896(2) (first 10 / 30 / 50 % dropped:
 12-30, 2:35 am: Sigma(72x3), T = 6, runs at 1.006 done (two deconfined starts stay deconfined, the hot one confined for 60 % of the run, then deconfined). chi peak s_c = 1.0045 for 40 and 50 % dropped, quoted 1.0045(25), b 5.896/5.908, T_c/sqrt(sigma) = .673(10). Final for T = 6.
 
 12-30, 4:50 am: Sigma(72x3), **T = 5 final** (20 runs 15^3x5, half from deconfined starts; both kinds move between the phases at .935 and agree elsewhere, except the first 10-20 % of the hot runs at .98). First 30 % dropped: s_c = .9370(34), b 5.785/5.797 (SU(3) 5.800), inside the range. sqrt(sigma) 12^4: .935 .3185(30) / .3114(92), .965 .2874(33) / .2886(77) (distance 1 / 2). T_c/sqrt(sigma) = .646(20) (distance 2), .632(9) (distance 1), finite a.
+
+## T = 8, runs from LQ (12-30, 5:35 am; 24^3x8, half from deconfined starts)
+**Sigma(72x3), 4-term action, complete (20 runs): no transition up to s = 1.158.** All runs, also those from deconfined lattices, have <|P|> .006-.008; chi has no usable maximum (reported "peak" 1.089-1.105 is one slow run each). sqrt(sigma) 18^4 (distance 1 / 2): 1.1008 .1988(21) / .2077(46), 1.144 .1959(28) / .2005(52). The lattice spacing falls much more slowly than at stronger coupling: d ln(sqrt sigma)/ds = -.8 to -.3 here, -4 between .986 and 1.017. s_c > 1.158, so T_c/sqrt(sigma) > about .62. Whether larger s still gets finer is not known (b was mapped only to s = 1.16). Only T = 5 and 6 so far: linear in a^2 gives .735(56), not a useful continuum value.
+Glueballs 18^4 (C(1)/C(2), all blocks): 1.1008 0++ 3.39(19), 2++ 4.67(25); 1.144 3.14(25), 4.76(27).
+
+**Sigma(72x3), 16-term action (stage 37 + 16 runs with deconfined starts, 36 runs):** <|P|> grows from s = 1.075 on, runs at 1.09 (c1, c2) and 1.11 (c3) reach .02; peak s_c = 1.097(24) (30 % dropped). With sqrt(sigma) .2079(48) at 1.06, .1939(40) at 1.09 (extrapolated .189 at 1.097): T_c/sqrt(sigma) = .66(4), preliminary.
+
+**Sigma(360x3), 4-term action, first half (550 of 1100 measurements per run):** runs move between the phases at .9338-.9467; peak s_c = .938(9) (30 % dropped; .936, .939 for 10, 50 %). sqrt(sigma) 18^4 (distance 2) .9259 .2226(59), .9418 .2026(40), at .938 .207(5): T_c/sqrt(sigma) = .60(4), preliminary; the second half runs on lenore.
+Glueballs 18^4: .9259 0++ 3.19(17), 2++ 4.87(24); .9418 3.94(26), 4.74(23).
