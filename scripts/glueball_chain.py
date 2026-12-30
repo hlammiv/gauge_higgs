@@ -7,10 +7,10 @@ G.SKIP = 0; base, k = sys.argv[1], int(sys.argv[2]); parts = (sys.argv[3] if len
 files = parts == ["files"]
 if files:
     for f in sorted(f for q in base.split(",") for f in glob.glob(q) if glob.glob(f[:-4]+".done")): g, L, LT, s, c, tb = T.load(f); B, O = G.load(f); R.append([B[k:], O[k:], tb[k:]])
-for r in [] if files else sorted({re.search(r"_r(\d+)_", f)[1] for f in glob.glob(base+"_r*_p1.out")}, key=int):
+for r in [] if files else sorted({re.search(r"_[rx](\d+)_", f)[1] for f in glob.glob(base+"_[rx]*_p1.out")}, key=int):
     b, o, t = [], [], []
     for p in parts:
-        f = f"{base}_r{r}_{p}.out"; g, L, LT, s, c, tb = T.load(f); B, O = G.load(f); q = k if p == "p1" else 0; b.append(B[q:]); o.append(O[q:]); t.append(tb[q:])
+        f = glob.glob(f"{base}_[rx]{r}_{p}.out")[0]; g, L, LT, s, c, tb = T.load(f); B, O = G.load(f); q = k if p == "p1" else 0; b.append(B[q:]); o.append(O[q:]); t.append(tb[q:])
     R.append([np.concatenate(x) for x in (b, o, t)])
 n = len(R); w = np.array([len(x[0]) for x in R], float); av = lambda i: np.array([x[i].mean(0) for x in R]); X = [av(i) for i in range(3)]
 al = lambda i: np.concatenate([x[i] for x in R]); tot = [np.tensordot(w, x, 1)/w.sum() for x in X]; jk = [np.array([(w.sum()*tot[i]-w[a]*X[i][a])/(w.sum()-w[a]) for a in range(n)]) for i in range(3)]
