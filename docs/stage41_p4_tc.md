@@ -42,3 +42,6 @@ Glueballs 18^4 (C(1)/C(2), all blocks): 1.1008 0++ 3.39(19), 2++ 4.67(25); 1.144
 Glueballs 18^4: .9259 0++ 3.19(17), 2++ 4.87(24); .9418 3.94(26), 4.74(23).
 
 12-30, afternoon: LQ job t8b216 (`p49_S216_lq.jobs`, 38 runs on one node, starts after the maintenance): Sigma(72x3), 4-term action beyond the old range: tension 18^4 at s = 1.2, 1.25, 1.3 (6 each) and T = 8 at 1.18, 1.2, 1.225, 1.25, 1.3 (two hot, two deconfined starts each). Question: does a still fall above s = 1.16, and is the T = 8 transition there?
+
+12-30, 3:25 pm: **Sigma(216x3), 4-term action, T = 6 final**: tension 14^4 complete (6 runs each, first 6 blocks dropped, distance 2): .8843 .2827(48), .9009 .2564(50). s_c = .896(2) (peak .8977, .8972, .8959 with 0, 10, 50 % dropped). T_c/sqrt(sigma) = .632(12) (finite a). One spacing with this action so far, so the continuum value is still the one of the 16-term action until T = 8 (lenore, tonight).
+Glueballs 14^4, C(2)/C(3) type fits t = 2-4: .8843 0++ 3.15(23), 2++ 5.21(33); .9009 3.38(9), 5.73(42).
