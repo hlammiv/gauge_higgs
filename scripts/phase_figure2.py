@@ -21,20 +21,25 @@ def onset(g, b):   # beta(kappa) where the equivalent coupling is b; linear in b
         if gg != g or len(v) < 2: continue
         i = np.clip(np.searchsorted(v[:, 1], b)-1, 0, len(v)-2); (x0, y0), (x1, y1) = v[i], v[i+1]; x = x0+(b-y0)*(x1-x0)/(y1-y0)
         d = .12 if g[0] == "S" else .06
-        if v[0, 0]-d <= x <= v[-1, 0]+d: o.append((k, x))
+        if v[0, 0]-d <= x <= v[-1, 0]+d: o.append((k, x)); INSIDE[g, b, k] = v[0, 0]-1e-9 <= x <= v[-1, 0]+1e-9
     return np.array(o)
+INSIDE = {}   # True: loops measured on both sides of the onset; False: short extrapolation
 def su3(g, b0):   # high kappa: stage 15 free energies; low kappa: stage 18
     P = {float(a): float(b) for a, b in re.findall(r"L=8 kappa=(\d+) .*?beta_c=([\d.]+)", run("scripts/global_analyze.py", g, "stage15", g, b0)) if float(a) >= 8}
     P.update({float(a): float(b) for a, b in re.findall(rf"^{g} kappa=([\d.]+) .*?beta_c=([\d.]+)", LOW, re.M) if float(a) < 8}); P.update(NEAR.get(g, {})); return np.array(sorted(P.items()))
 NEAR = {"S108": {2: 12.67, 1.75: 23.07, 1.6: 54.1}, "S216": {2: 21.83, 1.8: 44.2}, "S648": {2: 24.17, 1.8: 43.9}}   # stage 20 (docs/stage20_result.md); S108 kappa = 2: mean of two determinations
 LOW = subprocess.run(["python3", "scripts/stage18_analyze.py"], capture_output=True, text=True, env=dict(__import__("os").environ, LL="8")).stdout
-INK, MUT = "#191919", "#666666"; BL, OR, GR = "#257de0", "#f47230", "#00b894"
+INK, MUT = "#191919", "#666666"; BL, OR, GR = "#257de0", "#f47230", "#00b894"; GD = "#00735c"
 plt.rcParams.update({"font.size": 11, "text.color": INK, "axes.labelcolor": INK, "xtick.color": MUT, "ytick.color": MUT, "axes.edgecolor": "#bbbbbb"})
 def line(M, r, kc, binf): p = np.array(sorted([(1., Y(kc))]+[(X(b), Y(k)) for b, k, e in r]+[(X(b), Y(k)) for k, b in M]+[(X(binf), 1.)], key=lambda t: t[1])); return p[:, 0], p[:, 1]
 def draw(a, g, M, r, kc, binf, on, name, H):
     lx, ly = line(M, r, kc, binf); y = np.linspace(0, 1, 2001); L = np.where(y < ly[0], 1, np.interp(y, ly, lx)); c = []
     for b in on: o = onset(g, b); print(g, b, [(k, round(x, 3)) for k, x in o]); c.append(np.minimum(np.interp(y, Y(o[:, 0]), X(o[:, 1])), L))
     a.fill_betweenx(y, L, 1, color=BL, alpha=.14, lw=0); a.fill_betweenx(y, c[1], L, color=GR, alpha=.22, lw=0); a.fill_betweenx(y, c[0], c[1], color=GR, alpha=.45, lw=0)
+    bm = sum(on)/2; o = onset(g, bm); ok = o[:, 1] <= np.interp(Y(o[:, 0]), ly, lx, left=1)*4/(1-np.minimum(np.interp(Y(o[:, 0]), ly, lx, left=1), 1-1e-9))+1e-9; o = o[ok]; yc = np.linspace(0, 1, 2001); xc = np.interp(yc, Y(o[:, 0]), X(o[:, 1])); m = xc <= L; last = Y(o[-1, 0])
+    a.plot(xc[m & (yc <= last)], yc[m & (yc <= last)], color=GD, lw=1.2, zorder=3.4); a.plot(xc[m & (yc >= last)], yc[m & (yc >= last)], color=GD, lw=1.2, ls=(0, (3, 2)), zorder=3.4, label="onset continued straight (not measured)")
+    inn = np.array([k == 0 or INSIDE[g, bm, k] for k in o[:, 0]]); print(g, "onset points", [(float(k), round(float(x), 3), "measured" if i else "extrapolated") for (k, x), i in zip(o, inn)])
+    for w, fc, lb in ((inn, GD, "scaling onset: loops on both sides"), (~inn, "white", "scaling onset: short extrapolation in β")): a.plot(X(o[w, 1]), Y(o[w, 0]), "^", ms=7, color=fc, mec=GD if fc == "white" else "white", mew=1.3 if fc == "white" else .8, zorder=5.5, clip_on="enlarged" in name, label=lb)
     a.plot(lx, ly, color=INK, lw=1.3, zorder=3); a.plot(X(M[:, 1]), Y(M[:, 0]), "o", ms=7, color=BL, mec="white", zorder=5, label="β_c measured (errors smaller than points)")
     a.errorbar(X(r[:, 0]), Y(r[:, 1]), yerr=[Y(r[:, 1])-Y(r[:, 1]-r[:, 2]), Y(r[:, 1]+r[:, 2])-Y(r[:, 1])], fmt="s", ms=6, color=OR, mec="white", lw=1.4, zorder=4, label="κ ramps: middle of hot–cold interval")
     a.plot([1], [Y(kc)], "D", ms=8, color=INK, mec="white", clip_on=False, zorder=6, label="β = ∞ end"); a.plot([X(binf)], [1], "*", ms=15, color=INK, mec="white", clip_on=False, zorder=6, label="κ = ∞ end")
@@ -62,4 +67,4 @@ if __name__ == "__main__":
     t(ax[1, 0], .16, .55, "strong-coupling\nconfined"); t(ax[1, 0], .66, .12, "confined, SU(2) scaling"); t(ax[1, 0], .78, .72, "frozen\n2O gauge theory")
     from matplotlib.patches import Patch
     h, l = ax[0, 0].get_legend_handles_labels(); h += [Patch(color=GR, alpha=.45), Patch(color=GR, alpha=.22)]; l += ["scaling sets in (plain-theory β 2.23; SU(3) 5.55)", "scaling regime"]
-    fig.legend(h, l, loc="center", bbox_to_anchor=(.5, .02), ncol=3, frameon=False, fontsize=11.5); fig.subplots_adjust(.06, .065, .98, .98, .16, .28); fig.savefig("phase_diagram_scaling.png", dpi=150)
+    fig.legend(h, l, loc="center", bbox_to_anchor=(.5, .02), ncol=3, frameon=False, fontsize=11); fig.subplots_adjust(.06, .065, .98, .98, .16, .28); fig.savefig("phase_diagram_scaling.png", dpi=150)
