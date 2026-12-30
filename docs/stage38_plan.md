@@ -16,3 +16,7 @@ Independent hot starts on 12^4 (2000 + 3000 sweeps) do NOT reproduce the ratios 
 | E3 1 | 5.959(18)/5.845(10) | melts slowly |
 | E7-E23 1 | 5.78-5.63 / 5.72-5.55 | melts slowly or not within 6000 sweeps |
 Going further with s lowers b from D7 / E3 on. All tunings so far (A-E, and P4 unchanged) end at b = 5.85-5.90 with agreeing ratios.
+
+## Third glueball point, part 1 of 2 (12-29, LQ, 20 runs each, C(1)/C(2), GB_SKIP=6; PRELIMINARY)
+Sigma(360x3) 18^4 s = 1.087 (1200 sweeps per run, blocks of 60 sweeps, errors may be too small): sqrt(sigma) .1969(30), 0++ 3.53(15), 2++ 5.28(19). Sigma(216x3) 16^4 s = 1.3 (4000 sweeps): .2319(66), 3.77(23), 5.75(35).
+Part 2 (glue2) runs since 9:34 pm. loranne: `stage38/queue_loranne2.sh` replaces the old queue.
