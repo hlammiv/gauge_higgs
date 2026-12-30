@@ -1,0 +1,96 @@
+v_2T_k4_r25_b2.4_hot_s1|1|OM_FREE=1 OM_START=hot build/orbit_pot 8 8 4 25 0 2.4 1000 6000 510001
+v_2T_k4_r25_b2.4_cold_s1|1|OM_FREE=1 OM_START=cold build/orbit_pot 8 8 4 25 0 2.4 1000 6000 510002
+v_2T_k4_r25_b2.4806_cold_s1|1|OM_FREE=1 OM_START=cold build/orbit_pot 8 8 4 25 0 2.4806 1000 6000 510003
+v_2T_k4_r25_b2.4806_hot_s1|1|OM_FREE=1 OM_START=hot build/orbit_pot 8 8 4 25 0 2.4806 1000 6000 510004
+v_2T_k4_r25_b2.4_hot_s2|1|OM_FREE=1 OM_START=hot build/orbit_pot 8 8 4 25 0 2.4 1000 6000 510005
+v_2T_k4_r25_b2.4_cold_s2|1|OM_FREE=1 OM_START=cold build/orbit_pot 8 8 4 25 0 2.4 1000 6000 510006
+v_2T_k4_r25_b2.4806_cold_s2|1|OM_FREE=1 OM_START=cold build/orbit_pot 8 8 4 25 0 2.4806 1000 6000 510007
+v_2T_k4_r25_b2.4806_hot_s2|1|OM_FREE=1 OM_START=hot build/orbit_pot 8 8 4 25 0 2.4806 1000 6000 510008
+v_2T_k4_r50_b2.4_hot_s1|1|OM_FREE=1 OM_START=hot build/orbit_pot 8 8 4 50 0 2.4 1000 6000 510009
+v_2T_k4_r50_b2.4_cold_s1|1|OM_FREE=1 OM_START=cold build/orbit_pot 8 8 4 50 0 2.4 1000 6000 510010
+v_2T_k4_r50_b2.4806_cold_s1|1|OM_FREE=1 OM_START=cold build/orbit_pot 8 8 4 50 0 2.4806 1000 6000 510011
+v_2T_k4_r50_b2.4806_hot_s1|1|OM_FREE=1 OM_START=hot build/orbit_pot 8 8 4 50 0 2.4806 1000 6000 510012
+v_2T_k4_r50_b2.4_hot_s2|1|OM_FREE=1 OM_START=hot build/orbit_pot 8 8 4 50 0 2.4 1000 6000 510013
+v_2T_k4_r50_b2.4_cold_s2|1|OM_FREE=1 OM_START=cold build/orbit_pot 8 8 4 50 0 2.4 1000 6000 510014
+v_2T_k4_r50_b2.4806_cold_s2|1|OM_FREE=1 OM_START=cold build/orbit_pot 8 8 4 50 0 2.4806 1000 6000 510015
+v_2T_k4_r50_b2.4806_hot_s2|1|OM_FREE=1 OM_START=hot build/orbit_pot 8 8 4 50 0 2.4806 1000 6000 510016
+v_2T_k4_r100_b2.4_hot_s1|1|OM_FREE=1 OM_START=hot build/orbit_pot 8 8 4 100 0 2.4 1000 6000 510017
+v_2T_k4_r100_b2.4_cold_s1|1|OM_FREE=1 OM_START=cold build/orbit_pot 8 8 4 100 0 2.4 1000 6000 510018
+v_2T_k4_r100_b2.4806_cold_s1|1|OM_FREE=1 OM_START=cold build/orbit_pot 8 8 4 100 0 2.4806 1000 6000 510019
+v_2T_k4_r100_b2.4806_hot_s1|1|OM_FREE=1 OM_START=hot build/orbit_pot 8 8 4 100 0 2.4806 1000 6000 510020
+v_2T_k4_r100_b2.4_hot_s2|1|OM_FREE=1 OM_START=hot build/orbit_pot 8 8 4 100 0 2.4 1000 6000 510021
+v_2T_k4_r100_b2.4_cold_s2|1|OM_FREE=1 OM_START=cold build/orbit_pot 8 8 4 100 0 2.4 1000 6000 510022
+v_2T_k4_r100_b2.4806_cold_s2|1|OM_FREE=1 OM_START=cold build/orbit_pot 8 8 4 100 0 2.4806 1000 6000 510023
+v_2T_k4_r100_b2.4806_hot_s2|1|OM_FREE=1 OM_START=hot build/orbit_pot 8 8 4 100 0 2.4806 1000 6000 510024
+v_2T_k4_r250_b2.4_hot_s1|1|OM_FREE=1 OM_START=hot build/orbit_pot 8 8 4 250 0 2.4 1000 6000 510025
+v_2T_k4_r250_b2.4_cold_s1|1|OM_FREE=1 OM_START=cold build/orbit_pot 8 8 4 250 0 2.4 1000 6000 510026
+v_2T_k4_r250_b2.4806_cold_s1|1|OM_FREE=1 OM_START=cold build/orbit_pot 8 8 4 250 0 2.4806 1000 6000 510027
+v_2T_k4_r250_b2.4806_hot_s1|1|OM_FREE=1 OM_START=hot build/orbit_pot 8 8 4 250 0 2.4806 1000 6000 510028
+v_2T_k4_r250_b2.4_hot_s2|1|OM_FREE=1 OM_START=hot build/orbit_pot 8 8 4 250 0 2.4 1000 6000 510029
+v_2T_k4_r250_b2.4_cold_s2|1|OM_FREE=1 OM_START=cold build/orbit_pot 8 8 4 250 0 2.4 1000 6000 510030
+v_2T_k4_r250_b2.4806_cold_s2|1|OM_FREE=1 OM_START=cold build/orbit_pot 8 8 4 250 0 2.4806 1000 6000 510031
+v_2T_k4_r250_b2.4806_hot_s2|1|OM_FREE=1 OM_START=hot build/orbit_pot 8 8 4 250 0 2.4806 1000 6000 510032
+v_2T_k4_r1000_b2.4_hot_s1|1|OM_FREE=1 OM_START=hot build/orbit_pot 8 8 4 1000 0 2.4 1000 6000 510033
+v_2T_k4_r1000_b2.4_cold_s1|1|OM_FREE=1 OM_START=cold build/orbit_pot 8 8 4 1000 0 2.4 1000 6000 510034
+v_2T_k4_r1000_b2.4806_cold_s1|1|OM_FREE=1 OM_START=cold build/orbit_pot 8 8 4 1000 0 2.4806 1000 6000 510035
+v_2T_k4_r1000_b2.4806_hot_s1|1|OM_FREE=1 OM_START=hot build/orbit_pot 8 8 4 1000 0 2.4806 1000 6000 510036
+v_2T_k4_r1000_b2.4_hot_s2|1|OM_FREE=1 OM_START=hot build/orbit_pot 8 8 4 1000 0 2.4 1000 6000 510037
+v_2T_k4_r1000_b2.4_cold_s2|1|OM_FREE=1 OM_START=cold build/orbit_pot 8 8 4 1000 0 2.4 1000 6000 510038
+v_2T_k4_r1000_b2.4806_cold_s2|1|OM_FREE=1 OM_START=cold build/orbit_pot 8 8 4 1000 0 2.4806 1000 6000 510039
+v_2T_k4_r1000_b2.4806_hot_s2|1|OM_FREE=1 OM_START=hot build/orbit_pot 8 8 4 1000 0 2.4806 1000 6000 510040
+v_S1080_k3.5_r100_b6.0_hot_s1|1|build/orbit_pot_su3 6 6 3.5 100 6.0 hot 600 2500 510041
+v_S1080_k3.5_r100_b6.0_cold_s1|1|build/orbit_pot_su3 6 6 3.5 100 6.0 cold 600 2500 510042
+v_S1080_k3.5_r100_b8.536_cold_s1|1|build/orbit_pot_su3 6 6 3.5 100 8.536 cold 600 2500 510043
+v_S1080_k3.5_r100_b8.536_hot_s1|1|build/orbit_pot_su3 6 6 3.5 100 8.536 hot 600 2500 510044
+v_S1080_k3.5_r100_b6.0_hot_s2|1|build/orbit_pot_su3 6 6 3.5 100 6.0 hot 600 2500 510045
+v_S1080_k3.5_r100_b6.0_cold_s2|1|build/orbit_pot_su3 6 6 3.5 100 6.0 cold 600 2500 510046
+v_S1080_k3.5_r100_b8.536_cold_s2|1|build/orbit_pot_su3 6 6 3.5 100 8.536 cold 600 2500 510047
+v_S1080_k3.5_r100_b8.536_hot_s2|1|build/orbit_pot_su3 6 6 3.5 100 8.536 hot 600 2500 510048
+v_S1080_k3.5_r200_b6.0_hot_s1|1|build/orbit_pot_su3 6 6 3.5 200 6.0 hot 600 2500 510049
+v_S1080_k3.5_r200_b6.0_cold_s1|1|build/orbit_pot_su3 6 6 3.5 200 6.0 cold 600 2500 510050
+v_S1080_k3.5_r200_b8.536_cold_s1|1|build/orbit_pot_su3 6 6 3.5 200 8.536 cold 600 2500 510051
+v_S1080_k3.5_r200_b8.536_hot_s1|1|build/orbit_pot_su3 6 6 3.5 200 8.536 hot 600 2500 510052
+v_S1080_k3.5_r200_b6.0_hot_s2|1|build/orbit_pot_su3 6 6 3.5 200 6.0 hot 600 2500 510053
+v_S1080_k3.5_r200_b6.0_cold_s2|1|build/orbit_pot_su3 6 6 3.5 200 6.0 cold 600 2500 510054
+v_S1080_k3.5_r200_b8.536_cold_s2|1|build/orbit_pot_su3 6 6 3.5 200 8.536 cold 600 2500 510055
+v_S1080_k3.5_r200_b8.536_hot_s2|1|build/orbit_pot_su3 6 6 3.5 200 8.536 hot 600 2500 510056
+v_S1080_k3.5_r500_b6.0_hot_s1|1|build/orbit_pot_su3 6 6 3.5 500 6.0 hot 600 2500 510057
+v_S1080_k3.5_r500_b6.0_cold_s1|1|build/orbit_pot_su3 6 6 3.5 500 6.0 cold 600 2500 510058
+v_S1080_k3.5_r500_b8.536_cold_s1|1|build/orbit_pot_su3 6 6 3.5 500 8.536 cold 600 2500 510059
+v_S1080_k3.5_r500_b8.536_hot_s1|1|build/orbit_pot_su3 6 6 3.5 500 8.536 hot 600 2500 510060
+v_S1080_k3.5_r500_b6.0_hot_s2|1|build/orbit_pot_su3 6 6 3.5 500 6.0 hot 600 2500 510061
+v_S1080_k3.5_r500_b6.0_cold_s2|1|build/orbit_pot_su3 6 6 3.5 500 6.0 cold 600 2500 510062
+v_S1080_k3.5_r500_b8.536_cold_s2|1|build/orbit_pot_su3 6 6 3.5 500 8.536 cold 600 2500 510063
+v_S1080_k3.5_r500_b8.536_hot_s2|1|build/orbit_pot_su3 6 6 3.5 500 8.536 hot 600 2500 510064
+v_S1080_k3.5_r1000_b6.0_hot_s1|1|build/orbit_pot_su3 6 6 3.5 1000 6.0 hot 600 2500 510065
+v_S1080_k3.5_r1000_b6.0_cold_s1|1|build/orbit_pot_su3 6 6 3.5 1000 6.0 cold 600 2500 510066
+v_S1080_k3.5_r1000_b8.536_cold_s1|1|build/orbit_pot_su3 6 6 3.5 1000 8.536 cold 600 2500 510067
+v_S1080_k3.5_r1000_b8.536_hot_s1|1|build/orbit_pot_su3 6 6 3.5 1000 8.536 hot 600 2500 510068
+v_S1080_k3.5_r1000_b6.0_hot_s2|1|build/orbit_pot_su3 6 6 3.5 1000 6.0 hot 600 2500 510069
+v_S1080_k3.5_r1000_b6.0_cold_s2|1|build/orbit_pot_su3 6 6 3.5 1000 6.0 cold 600 2500 510070
+v_S1080_k3.5_r1000_b8.536_cold_s2|1|build/orbit_pot_su3 6 6 3.5 1000 8.536 cold 600 2500 510071
+v_S1080_k3.5_r1000_b8.536_hot_s2|1|build/orbit_pot_su3 6 6 3.5 1000 8.536 hot 600 2500 510072
+v_S1080_k3.5_r3000_b6.0_hot_s1|1|build/orbit_pot_su3 6 6 3.5 3000 6.0 hot 600 2500 510073
+v_S1080_k3.5_r3000_b6.0_cold_s1|1|build/orbit_pot_su3 6 6 3.5 3000 6.0 cold 600 2500 510074
+v_S1080_k3.5_r3000_b8.536_cold_s1|1|build/orbit_pot_su3 6 6 3.5 3000 8.536 cold 600 2500 510075
+v_S1080_k3.5_r3000_b8.536_hot_s1|1|build/orbit_pot_su3 6 6 3.5 3000 8.536 hot 600 2500 510076
+v_S1080_k3.5_r3000_b6.0_hot_s2|1|build/orbit_pot_su3 6 6 3.5 3000 6.0 hot 600 2500 510077
+v_S1080_k3.5_r3000_b6.0_cold_s2|1|build/orbit_pot_su3 6 6 3.5 3000 6.0 cold 600 2500 510078
+v_S1080_k3.5_r3000_b8.536_cold_s2|1|build/orbit_pot_su3 6 6 3.5 3000 8.536 cold 600 2500 510079
+v_S1080_k3.5_r3000_b8.536_hot_s2|1|build/orbit_pot_su3 6 6 3.5 3000 8.536 hot 600 2500 510080
+v_2T_k4_lock_b2.35_hot_s1|1|OM_FREE=1 OM_START=hot OM_WEV=10 build/g/orbit_mixed_w 2T 8 8 4 0 2.35 1000 6000 510081
+v_2T_k4_lock_b2.35_cold_s1|1|OM_FREE=1 OM_START=cold OM_WEV=10 build/g/orbit_mixed_w 2T 8 8 4 0 2.35 1000 6000 510082
+v_2T_k4_lock_b2.4_hot_s1|1|OM_FREE=1 OM_START=hot OM_WEV=10 build/g/orbit_mixed_w 2T 8 8 4 0 2.4 1000 6000 510083
+v_2T_k4_lock_b2.4_cold_s1|1|OM_FREE=1 OM_START=cold OM_WEV=10 build/g/orbit_mixed_w 2T 8 8 4 0 2.4 1000 6000 510084
+v_2T_k4_lock_b2.45_hot_s1|1|OM_FREE=1 OM_START=hot OM_WEV=10 build/g/orbit_mixed_w 2T 8 8 4 0 2.45 1000 6000 510085
+v_2T_k4_lock_b2.45_cold_s1|1|OM_FREE=1 OM_START=cold OM_WEV=10 build/g/orbit_mixed_w 2T 8 8 4 0 2.45 1000 6000 510086
+v_2T_k4_lock_b2.4806_hot_s1|1|OM_FREE=1 OM_START=hot OM_WEV=10 build/g/orbit_mixed_w 2T 8 8 4 0 2.4806 1000 6000 510087
+v_2T_k4_lock_b2.4806_cold_s1|1|OM_FREE=1 OM_START=cold OM_WEV=10 build/g/orbit_mixed_w 2T 8 8 4 0 2.4806 1000 6000 510088
+v_S1080_k3.5_lock_b5.9_hot_s1|1|OM_FREE=1 OM_START=hot OM_WEV=10 build/orbit_mixed_su3 S1080 6 6 3.5 0 5.9 1000 6000 510089
+v_S1080_k3.5_lock_b5.9_cold_s1|1|OM_FREE=1 OM_START=cold OM_WEV=10 build/orbit_mixed_su3 S1080 6 6 3.5 0 5.9 1000 6000 510090
+v_S1080_k3.5_lock_b6.0_hot_s1|1|OM_FREE=1 OM_START=hot OM_WEV=10 build/orbit_mixed_su3 S1080 6 6 3.5 0 6.0 1000 6000 510091
+v_S1080_k3.5_lock_b6.0_cold_s1|1|OM_FREE=1 OM_START=cold OM_WEV=10 build/orbit_mixed_su3 S1080 6 6 3.5 0 6.0 1000 6000 510092
+v_S1080_k3.5_lock_b6.1_hot_s1|1|OM_FREE=1 OM_START=hot OM_WEV=10 build/orbit_mixed_su3 S1080 6 6 3.5 0 6.1 1000 6000 510093
+v_S1080_k3.5_lock_b6.1_cold_s1|1|OM_FREE=1 OM_START=cold OM_WEV=10 build/orbit_mixed_su3 S1080 6 6 3.5 0 6.1 1000 6000 510094
+v_S1080_k3.5_lock_b8.536_hot_s1|1|OM_FREE=1 OM_START=hot OM_WEV=10 build/orbit_mixed_su3 S1080 6 6 3.5 0 8.536 1000 6000 510095
+v_S1080_k3.5_lock_b8.536_cold_s1|1|OM_FREE=1 OM_START=cold OM_WEV=10 build/orbit_mixed_su3 S1080 6 6 3.5 0 8.536 1000 6000 510096

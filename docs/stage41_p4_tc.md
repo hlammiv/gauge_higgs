@@ -45,3 +45,4 @@ Glueballs 18^4: .9259 0++ 3.19(17), 2++ 4.87(24); .9418 3.94(26), 4.74(23).
 
 12-30, 3:25 pm: **Sigma(216x3), 4-term action, T = 6 final**: tension 14^4 complete (6 runs each, first 6 blocks dropped, distance 2): .8843 .2827(48), .9009 .2564(50). s_c = .896(2) (peak .8977, .8972, .8959 with 0, 10, 50 % dropped). T_c/sqrt(sigma) = .631(12) (finite a). One spacing with this action so far, so the continuum value is still the one of the 16-term action until T = 8 (lenore, tonight).
 Glueballs 14^4, C(2)/C(3) type fits t = 2-4: .8843 0++ 3.15(23), 2++ 5.21(33); .9009 3.38(9), 5.73(42).
+12-30, 5:20 pm, PARTIAL (runs not finished): Sigma(216x3) T = 8: peak s_c = .959 (.9606 the last finished s), sqrt(sigma) 18^4 (3 of 6 runs) .9434 .2091(45), .9626 .1994(40): T_c/sqrt(sigma) about .62(3). Sigma(72x3) T = 8 at s = 1.18-1.3: no clean transition, chains drift between .003 and .02 (one at 1.225 to .034). Sigma(360x3) unchanged.

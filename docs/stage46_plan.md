@@ -17,6 +17,15 @@ V0 = sum of the quartic channels that vanish at the H singlet: V0 >= 0 and V0 = 
 | Sigma(360x3) | (6,0) | 3, 8, 15 | 300/300 |
 No local minimum elsewhere was met. Orbit test: all quartic channels and the gauge masses. phi and -phi, or the U(1) phase, are not distinguished. Numerical, not a proof of uniqueness.
 
+## A, second half: lattice check inside the scaling region (rules written 12-30 before any run; `p51_desk.jobs`, 96 runs, stage46/v_*)
+|phi| = 1, potential strength r kappa; r = infinity is the locked model. 2T: kappa = 4 (line at beta 2.4806), 8^4, r = 25 50 100 250 1000. Sigma(360x3): kappa = 3.5 (line at 8.536), 6^4, r = 100 200 500 1000 3000 (cubic term .2).
+1. Scaling point (2T beta = 2.4, Sigma(360x3) beta = 6.0): plaquette against r, divided by dP/dbeta of the locked model (runs at beta +-.05, +-.1) = shift of the gauge coupling dbeta(r). Hot and cold starts must agree.
+2. Freezing line: shift = -(1/DeltaE) int_r^inf kappa (<V>_ord - <V>_dis) dr' at the locked beta_c (stage 8). Uses only pairs whose hot and cold plaquettes stay apart; if they do not, half-and-half starts as in B.
+Pass: both shifts go to zero like 1/r (line in 1/r through the locked value, chi2/dof < 2) and at the largest r are within 2 sigma of zero or below .5 % of beta. Then the potential only shifts the coupling and the scaling region is the same.
+Fail: a jump in r at fixed beta, or a limit other than the locked model.
+Weak r (sites far from the H orbit) is expected to deviate; reported, not counted as failure.
+Measured speeds: 2T 13 ms/sweep on 6^4, Sigma(360x3) 120 ms: about 9 core h.
+
 ## A. Real Higgs potential instead of a fixed orbit: 2O, Sigma(36x3), Sigma(72x3), Sigma(216x3) (rest: Sigma(360x3) at small kappa)
 Have: 2T (`orbit_pot.cpp`), 2I (`orbit_pot6.cpp`), Sigma(360x3) (`orbit_pot_su3.cpp`). Missing: fields 2O spin 4 (9 real components), 36x3 (2,2) (27 real), 72x3 (4,1) (35 complex), 216x3 (3,3) (64 real).
 1. Potential. Quartic channels of our symmetry paper; there the H singlet is the global minimum for part of the couplings f >= 0. Choose couplings deep in the good region: scan, at least 300 descents from random fields must all end on the H orbit.
