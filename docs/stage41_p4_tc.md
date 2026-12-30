@@ -29,3 +29,5 @@ Joint fit of both actions with one common continuum value (`scripts/glueball_plo
 Sigma(216x3), T = 6, 14 of 15 runs: s_c = .896(2) (first 10 / 30 / 50 % dropped: .8981, .8959, .8963), b 5.900/5.905. Tension 14^4 running on the desktop.
 
 12-30, 2:35 am: Sigma(72x3), T = 6, runs at 1.006 done (two deconfined starts stay deconfined, the hot one confined for 60 % of the run, then deconfined). chi peak s_c = 1.0045 for 40 and 50 % dropped, quoted 1.0045(25), b 5.896/5.908, T_c/sqrt(sigma) = .673(10). Final for T = 6.
+
+12-30, 4:50 am: Sigma(72x3), **T = 5 final** (20 runs 15^3x5, half from deconfined starts; both kinds move between the phases at .935 and agree elsewhere, except the first 10-20 % of the hot runs at .98). First 30 % dropped: s_c = .9370(34), b 5.785/5.797 (SU(3) 5.800), inside the range. sqrt(sigma) 12^4: .935 .3185(30) / .3114(92), .965 .2874(33) / .2886(77) (distance 1 / 2). T_c/sqrt(sigma) = .646(20) (distance 2), .632(9) (distance 1), finite a.
