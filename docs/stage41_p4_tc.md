@@ -40,3 +40,5 @@ Glueballs 18^4 (C(1)/C(2), all blocks): 1.1008 0++ 3.39(19), 2++ 4.67(25); 1.144
 
 **Sigma(360x3), 4-term action, first half (550 of 1100 measurements per run):** runs move between the phases at .9338-.9467; peak s_c = .938(9) (30 % dropped; .936, .939 for 10, 50 %). sqrt(sigma) 18^4 (distance 2) .9259 .2226(59), .9418 .2026(40), at .938 .207(5): T_c/sqrt(sigma) = .60(4), preliminary; the second half runs on lenore.
 Glueballs 18^4: .9259 0++ 3.19(17), 2++ 4.87(24); .9418 3.94(26), 4.74(23).
+
+12-30, afternoon: LQ job t8b216 (`p49_S216_lq.jobs`, 38 runs on one node, starts after the maintenance): Sigma(72x3), 4-term action beyond the old range: tension 18^4 at s = 1.2, 1.25, 1.3 (6 each) and T = 8 at 1.18, 1.2, 1.225, 1.25, 1.3 (two hot, two deconfined starts each). Question: does a still fall above s = 1.16, and is the T = 8 transition there?
