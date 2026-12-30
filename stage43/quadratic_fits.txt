@@ -1,0 +1,6 @@
+2T 0++  linear 4.58(70)  quadratic 5.3(2.4)  curvature 271(873) = +0.3 sigma, chi2 linear 0.10/1; forecast with 4 spacings: linear (0.13) quadratic (0.45)
+2T 2++  linear 6.8(1.5)  quadratic 2.2(5.3)  curvature -1819(1988) = -0.9 sigma, chi2 linear 0.84/1; forecast with 4 spacings: linear (0.20) quadratic (0.61)
+2O 0++  linear 3.90(19)  quadratic 4.05(56)  curvature 46(170) = +0.3 sigma, chi2 linear 0.07/1; forecast with 4 spacings: linear (0.13) quadratic (0.27)
+2O 2++  linear 5.40(20)  quadratic 4.84(86)  curvature -285(431) = -0.7 sigma, chi2 linear 0.44/1; forecast with 4 spacings: linear (0.11) quadratic (0.25)
+2I 0++  linear 3.90(14)  quadratic 3.97(55)  curvature 25(191) = +0.1 sigma, chi2 linear 0.02/1; forecast with 4 spacings: linear (0.09) quadratic (0.22)
+2I 2++  linear 5.81(18)  quadratic 5.45(72)  curvature -154(302) = -0.5 sigma, chi2 linear 0.26/1; forecast with 4 spacings: linear (0.10) quadratic (0.22)
