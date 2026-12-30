@@ -21,3 +21,17 @@ Now visible: C(1)/C(2) contains excited states, more so on fine lattices (one la
 t >= 2, both groups together: 0++ 4.14(13), chi2 6.2/4; 2++ 5.56(24), chi2 7.5/4. SU(2) 3.78(7), 5.45(11); the published points on the same a range give 3.79(9), 5.40(13) with the same line. 0++ is 2.4 combined errors (9 %) high. 2O and 2I use the plain Wilson action, so equal a can be compared directly here: mean deviation 0++ +1.9(1.3) %, 2++ -.6(1.6) % (chi2 13.9/6 for 0++: scatter larger than errors).
 Same caution for all continuum values quoted so far from C(1)/C(2) (2T, SU(3) groups).
 All three groups with one common continuum value (`scripts/glueball_plot_su2.py`, own slope for the 2T action), t >= 2: 0++ 4.16(12), chi2 6.9/6; 2++ 5.60(23), chi2 8.8/6.
+
+## 12-30: second half of the finest S1080 and S648 points; errors between runs
+The LQ job glue2 reached its 7 h 20 min limit with the 20 S1080 runs (18^4, s = 1.087, part 2) 93-96 % done; the program prints correlators only at the end. The correlators were taken out of memory snapshots (gcore, 1 min before the limit) with `scripts/core_glueball.py`: 18 or 19 complete blocks of 20 for all 20 runs, 377 in all. They are in `stage40/G_S1080_18_1.087_r*_p2.out` (first comment line copied from p1; second one says recovered). No final lattice exists for these runs. Checks: equal-time matrices symmetric, counters 50 per block, masses agree with part 1. S648 part 2 finished normally.
+
+`scripts/glueball_chain.py`: jackknife over the 20 independent runs. Errors are larger than from blocks by (string correlator, distance 2) 1.4 for S1080 and 1.8 for S648: memory longer than 200 sweeps. Same ratio for the other points (expected 1 +- 1/sqrt(2 runs)): 2O and 2I 0.94-1.28 (fine), 2T .7-1, S1080 14^4 1.2, S216 14^4 1.1, S108 14^4 1.6, S648 14^4 1.7, P4 tension runs .95-1.6. Quoted errors of S108 and S648 on 14^4 and finer are too small by that factor.
+
+Masses / sqrt(sigma), fits t = 2-6, errors between runs (part 1 without its first 6 blocks):
+| | sqrt(sigma) | 0++ | 2++ |
+|---|---|---|---|
+| S1080 18^4 1.087, both parts | .1988(27) | 3.33(17) | 5.06(30) |
+| part 1 / part 2 | .1969(45) / .2003(26) | 3.44(34) / 3.20(13) | 5.04(60) / 5.11(18) |
+| S648 16^4 1.3, both parts | .2319(66) | 3.67(35) | 4.72(39) |
+| part 1 / part 2 | .232(14) / .2319(54) | 4.85(77) / 3.40(31) | 6.47(1.14) / 4.10(43) |
+SU(3) continuum: 3.55(7), 4.78(9). The earlier S648 value 5.75(35) (part 1, C(1)/C(2), block errors) was a fluctuation with too small an error.
