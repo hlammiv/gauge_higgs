@@ -13,4 +13,4 @@ for f in glob.glob("stage29/*.out")+glob.glob("stage30/*.out")+glob.glob("stage3
     if not g or not .9<=s<=1.3: continue
     grp=re.search(r"\b(S\d+|2T)\b",t); D[f]=(g,grp and grp[1],s,X,c)
 for f,(g,gr,s,X,c) in sorted(D.items()): print(f,g,gr,s,X.shape,"plaq %.3f->%.3f"%(X[:30,0].mean(),X[-30:,0].mean()))
-import pickle; pickle.dump(D,open(__import__("os").environ["CLAUDE_JOB_DIR"]+"/tmp/D.pkl","wb"))
+import pickle; pickle.dump(D,open("stage39/corr_S216.pkl","wb"))

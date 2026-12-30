@@ -1,5 +1,5 @@
 import pickle,os,itertools,numpy as np
-D=pickle.load(open(os.environ["CLAUDE_JOB_DIR"]+"/tmp/D.pkl","rb")); nk=np.repeat([6.,12.,48.,16.],5)
+D=pickle.load(open("stage39/corr_S216.pkl","rb")); nk=np.repeat([6.,12.,48.,16.],5)
 nm=[a+":"+b for a in("plaq","rect","chair","para") for b in("x","x2","y2","x3","d")]
 V=256
 def ana(fs,tag):

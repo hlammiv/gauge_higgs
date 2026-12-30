@@ -1,5 +1,5 @@
 import pickle,os,itertools,numpy as np
-D=pickle.load(open(os.environ["CLAUDE_JOB_DIR"]+"/tmp/D.pkl","rb")); nk=np.repeat([6.,12.,48.,16.],5); V=256
+D=pickle.load(open("stage39/corr_S216.pkl","rb")); nk=np.repeat([6.,12.,48.,16.],5); V=256
 fs=[f"stage36/N216_{s}.out" for s in("0.95","1.0","1.05","1.1","1.15")]; X=[D[f][3] for f in fs]; c=D[fs[0]][4]
 Z=np.concatenate([x-x.mean(0) for x in X])*nk; C=V*Z.T@Z/(len(Z)-len(X))/1.    # per site, terms per site
 m=D["stage36/N216_1.0.out"][3].mean(0); fr=np.tile([1.,1.,0.,1.,1.],4)
