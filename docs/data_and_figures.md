@@ -9,6 +9,7 @@ All figure scripts of the matching campaign were run from the stored data withou
 | glueball_SU3.png | scripts/glueball_plot_su3.py | stage35, stage40, stage41 |
 | glueball_S1080.png | scripts/glueball_plot_S1080.py | stage35, stage40, stage41 |
 | glueball_meff_SU2_0pp.png, _2pp.png | scripts/glueball_meff_su2.py | stage35, stage38, stage42 |
+| glueball_SU2.png | scripts/glueball_plot_su2.py | stage35, stage38, stage42 |
 | glueball_2T.png, glueball_2T_meff.png | scripts/glueball_plot_2T.py, glueball_meff_plot.py (after glueball_fit.py) | stage35, stage38 |
 | tables: T_c / sqrt(sigma), windows, tunings, reduced action | poly_fss.py, torelon.py, glueball_table.py, reduce_*.py | stage29-41, stage39/corr_S216.pkl |
 Copies: (1) this repository, small outputs and tables; (2) desktop, all raw outputs, about 100 MB outside git (stage22-29, 35, 38, 40 mainly); (3) lenore `~/higgs_matching/backup`, made with `scripts/backup_campaign.sh`: compressed archive of everything of the campaign outside git, and the commits not yet on GitHub, checksums verified. Run it again after stages 37, 38, 41, 42.
