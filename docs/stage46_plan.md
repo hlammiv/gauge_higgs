@@ -1,6 +1,8 @@
 # Stage 46: the four loose ends of the phase diagrams (plan, 2026-12-30; NOTHING STARTED, needs the user's approval)
 The user wants all four closed for this paper. Costs are estimates scaled from earlier runs, to be replaced by timings of the pilots. Rules are written down before each production run.
 
+**Second thoughts on A (12-30, after the user asked for its point): the fixed-orbit model is the exact limit r -> infinity of the potential model, and the mechanism is already shown for 2T, 2I and Sigma(360x3). Recommended instead: (i) descents, no lattice runs, showing for all seven groups a potential whose minimum is the H orbit; (ii) one kappa inside the scaling region with the existing code (2T, Sigma(360x3)). The full programme below only if wanted.**
+
 ## A. Real Higgs potential instead of a fixed orbit: 2O, Sigma(36x3), Sigma(72x3), Sigma(216x3) (rest: Sigma(360x3) at small kappa)
 Have: 2T (`orbit_pot.cpp`), 2I (`orbit_pot6.cpp`), Sigma(360x3) (`orbit_pot_su3.cpp`). Missing: fields 2O spin 4 (9 real components), 36x3 (2,2) (27 real), 72x3 (4,1) (35 complex), 216x3 (3,3) (64 real).
 1. Potential. Quartic channels of our symmetry paper; there the H singlet is the global minimum for part of the couplings f >= 0. Choose couplings deep in the good region: scan, at least 300 descents from random fields must all end on the H orbit.
@@ -19,12 +21,16 @@ Check: 1/beta_c against kappa must reach the spin-model ends .5065(10), .5125(25
 Estimate 60-120 core h. No new code expected.
 
 ## C. Where scaling starts, measured
-Criterion: T_c/sqrt(sigma) within a tolerance of its continuum value, SU(2) .7091(36), SU(3) .6462(30). Published plain values at T = 4: .6818 (-4 %), .6296 (-3 %).
-The start depends on the quantity: the SU(3) 0++ mass is still about 19 % low at a sqrt(sigma) = .31. So quote T_c/sqrt(sigma) and show 0++. Tolerance (5 % proposed): DECISION, fixed before the runs.
-1. Plain SU(2), SU(3) at T = 2, 3 (T >= 4 published): transition and sqrt(sigma) there.
-2. 2T + Higgs, kappa = 6, 8, 12, 20, 40, infinity: deconfinement at T = 3, 4 and sqrt(sigma) below the freezing line. This decides whether scaling is lost at a finite kappa. The equivalent coupling at the line is 2.41, 2.30, 2.25 for kappa = 8, 20, infinity; T = 4 needs 2.30.
-3. SU(3) groups: loops already show b = beta within .042, so the plain SU(3) result carries over; one check point per group at small kappa.
-Code: loop measurements of `loopact` (OC_BR, t = 0) are those of the nearest group element; add the same for the full link U. Estimate 100-200 core h.
+**User's criterion (12-30): the threshold is the value of T_c/sqrt(sigma) that the plain theory (kappa = 0) has at beta = 2.2 (SU(2)) and 5.7 (SU(3)).** From the published plain values (hep-lat/0307017, tables of a sqrt(sigma) and T_c/sqrt(sigma)):
+| | beta | T_c/sqrt(sigma) | of the continuum value | a sqrt(sigma) |
+|---|---|---|---|---|
+| SU(2), interpolated between T = 3 (2.1768: .6474(111)) and T = 4 (2.2986: .6818(35)) | 2.2 | **.654(9)** | 92 % of .7091 | .485(7) |
+| SU(3), T = 4 is at 5.6924 (.6296(30)) | 5.7 | **.630(3)** | 97.5 % of .6462 | .393(2) |
+(three interpolations for SU(2): .652 to .656.) Plain T = 2, 3 for SU(2) are published, so no plain runs are needed.
+The ratio changes slowly with beta (SU(3): .003 is about .04 in beta), a sqrt(sigma) fast (1 % is about .005 in beta). So: LOCATE the start by a sqrt(sigma) = .485 / .393, then CHECK that T_c/sqrt(sigma) there equals the threshold.
+Consequence with the loops already measured (b = equivalent plain coupling at the freezing line): 2T has b = 2.25 at kappa = infinity, above 2.2, so scaling would never be lost; SU(3) groups lose it where b = 5.7: kappa about 3.2, 3.7, 4.5, 5.05 (36, 72, 216, 360 x 3).
+Runs: (1) 2T + Higgs, kappa = 6, 12, 40, infinity: a sqrt(sigma) and T_c at T = 3, 4 near the threshold; (2) one point per SU(3) group near b = 5.7 at the edge of the frozen phase; (3) 2O, 2I one point.
+Code: loop measurements of `loopact` (OC_BR, t = 0) are those of the nearest group element; add the same for the full link U. Estimate 50-150 core h.
 
 ## D. Leading-order action of 2O and 2I: the flux-crystal boundary
 Now: best crystals have defects; hot starts partly glassy; open at 2I kappa .375, .65 and 2O 1.0.
