@@ -10,8 +10,11 @@ T = 6 runs of S1080 and S216 (18^3x6, 15 each; 14^4, 25 each with 6000 / 9000 me
 
 ## Results
 Sigma(72x3), T = 6 (12-29, LQ, 15 runs 18^3x6, tension 14^4 25 runs). FIRST READING WRONG: with all data the chi peak was at s = 1.0242 (b 5.921/5.931). The histories (`scripts/poly_hist.py`) show that all runs at 1.014 and 1.0267 start confined (hot start), switch to the deconfined phase within the first 40 % and stay: the switch itself makes the large chi. With the first 30, 40, 50, 60 % dropped (PF_SKIP) the peak is at 1.0103(17) each time, b 5.903/5.915 (SU(3) 5.894, +.2 %). Between 1.0016 (confined) and 1.014 (deconfined) there was no run.
-sqrt(sigma) 14^4: s = .9864 .2674(42), 1.0171 .2350(30) (distance 2). T_c/sqrt(sigma) = .689(11) at distance 2, .680(6) at distance 1; .66 to .70 over the whole bracket 1.0016-1.014. SU(3) at T = 6: .6388(32). About 7 % high. Same sign as the old action at T = 5 (+5 %).
+sqrt(sigma) 14^4: s = .9864 .2674(42), 1.0171 .2350(30) (distance 2). T_c/sqrt(sigma) = .689(9) at distance 2, .680(6) at distance 1; .66 to .70 over the whole bracket 1.0016-1.014. SU(3) at T = 6: .6388(32). About 7 % high. Same sign as the old action at T = 5 (+5 %).
 Glueballs 14^4 (GB_SKIP=6): s = .9864 0++ 3.16(16), 2++ 4.79(17); 1.0171 0++ 3.33(17), 2++ 5.12(18).
 Runs added at the transition on lenore (`p44_lenore.jobs`, replace p43 at 1.04, 1.055, stopped after 40 min): s = 1.006, 1.01, two from deconfined lattices (c1, c2), one hot (r4).
 The other groups are similar: Sigma(360x3) and Sigma(216x3), T = 6, both still running, switch at s about .883-.895 and .893-.899. T = 8 of the 16-term action of Sigma(72x3): several hot starts (1.075 r4, 1.09 r2, r4, 1.11 r3, r4) rise slowly from .004 to .012-.018 in 8000 sweeps: chains too short for hot starts, the transition can be LOWER than the peak search says (1.075-1.11, not above 1.11).
 lenore: `stage41/queue_lenore4.sh` replaces the earlier ones.
+
+Changes 12-29 evening (`scripts/battery45.py`, `stage41/queue_lenore5.sh`): (a) T = 8 of all three groups: third and fourth copy (30 of 60 runs) start from deconfined lattices instead of hot; small lattices sd_* (12^3 x 8, s = 1.2, 1.03, 1.02) repeated. (b) T = 5 for Sigma(72x3): 15^3 x 5 at s = .92, .935, .95, .965, .98, two hot, two deconfined starts, tension 12^4 at .935, .965 (6 each); placed with b_c(5) = 5.80 and the offset seen at T = 6. Third point for the a^2 extrapolation.
+At finite a there is no reason for T_c/sqrt(sigma) to agree with the Wilson action: compare only the continuum value (SU(3) .646(3)).
