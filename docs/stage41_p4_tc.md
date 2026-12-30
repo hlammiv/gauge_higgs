@@ -23,3 +23,4 @@ Sigma(360x3), T = 6 (12-29, LQ; job hit its 7 h limit, 2713-2975 of 3000 measure
 sqrt(sigma) 14^4: s = .8753 .2854(43), .89 .2560(30) (distance 2), .2868(15), .2604(15) (distance 1).
 Glueballs 14^4 (GB_SKIP=6): .8753 0++ 3.27(12), 2++ 4.87(16); .89 0++ 3.38(12), 2++ 4.96(14).
 T_c/sqrt(sigma) = .635(11) (distance 2), .626(9) (distance 1) at T = 6.
+Joint fit of both actions with one common continuum value (`scripts/glueball_plot_S1080.py`): 0++ 3.69(24), chi2 .7/2; 2++ 5.29(34), chi2 6.3/2 (all of it from the 16-term points).
