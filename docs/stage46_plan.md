@@ -93,3 +93,9 @@ B can start first (code exists), then C1, D2; A needs code first and is the most
 Formal misses of Sigma(360x3): (1) line: +.73 % at the largest r (limit .5 %); it follows 1/r, so .5 % is reached at r about 4400, which was not run. (2) scaling point: chi2/dof 2.5 (limit 2), because the shift stays at -.003(1) instead of falling; it is .05 % of beta, and all points share the one locked value.
 r = 100 and 200 are too weak for Sigma(360x3) at beta = 8.536: both starts end in the same disordered phase (only .7 % and 60 % of the sites near the orbit), so the frozen phase is not stable there at this beta. No additional transition was seen in any run.
 One 2T run (r = 1000, beta = 2.4, cold, seed 1) melted late and is excluded (plaquette error > .003).
+
+## Result of the low-kappa lines (12-31; all 138 runs, scripts/lowk_lines.py -> stage46/lowk_lines.txt)
+23 points on 8^3 x 16 (4 seeds) and 12^3 x 24 (2 seeds); errors .1-.2 % of kappa. The figure uses 12^3 x 24.
+- Volume: large minus small, chi2 41/23 (p about .01). Not pure noise: 2O at beta >= 14 and 2I at beta >= 50 are higher on the large lattice by .2-.5 %, largest at 2I, beta = 100: +.0047(15) (.75 %, 3.1 sigma). Invisible in the figure.
+- Tests against older points: 2T 1.4951(9) against 1.500, 2I 3.0000(31) against 3.0, 2O 1.2586(6) against 1.25 at beta 6.86(2): 2-3 sigma, .7 % in kappa (.7 % in beta), below the limit of 3 sigma.
+- All lines run into the beta = infinity ends like 1/beta.
