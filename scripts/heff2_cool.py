@@ -2,7 +2,7 @@
 """Ordered states of the second-order action: slow cooling (action times .6 ... 8, stage47/c4_*) and crystal starts (x4_*), 4^4 S1080. The frozen vacuum has S0 = s0 below; lower S than S0 = artificial ordered state."""
 import glob, re
 D = {}
-for f in glob.glob("stage47/c4_*.out"):
+for f in glob.glob("stage47/c4_S1080_*.out"):
     o, k, b, r = re.search(r"_o(\d)_k([\d.]+)_b([\d.]+)_r(\d)", f).groups(); t = open(f).read(); A = re.findall(r"^ACTION (\S+) (\S+)", t, re.M)
     a = [l.split()[0] for l in t.split("\n") if l and l[0] not in "#TA"]
     if len(A) == 8: D.setdefault((o, float(k), float(b)), {})[r] = (float(A[2][1]), float(a[2]), float(A[-1][1]), float(a[-1]))
