@@ -49,10 +49,10 @@ int main(int c, char** v) {
       py[s] = S.poly(ph[s]); } };
   auto plq = [&](std::int64_t s, int m, int n) { return retr(lk(s,m)*lk(F(s,m),n), dag(lk(s,n)*lk(F(s,n),m)))/3; };
   for (int t = 0; t < th; ++t) { na = nt = nf = ntf = 0; sweep(); w = std::min(2.0, std::max(1e-3, w*(na > .5*nt ? 1.03 : .97))); wf = std::min(2.0, std::max(1e-3, wf*(nf > .35*ntf ? 1.03 : .97))); }
-  Stats sP, sW, sV; nj = njt = ng = ngt = 0; const auto t0 = std::chrono::steady_clock::now();
-  for (int t = 0; t < ms; ++t) { sweep(); double P = 0, k = 0, q = 0; for (std::int64_t s = 0; s < V; ++s) { for (int m = 0; m < 4; ++m) for (int n = m+1; n < 4; ++n) P += plq(s, m, n); q += S.Vf(ph[s]); if (t % 5 == 0) for (int m = 0; m < 4; ++m) k += S.hopf(S.dual(ph[s]), lk(s,m), py[F(s,m)]); }
-    sP.add(P/Np); sV.add(q/V); if (t % 5 == 0) sW.add(k/(4*V)); }
+  Stats sP, sW, sV, sF; nj = njt = ng = ngt = 0; const auto t0 = std::chrono::steady_clock::now();
+  for (int t = 0; t < ms; ++t) { sweep(); double P = 0, k = 0, q = 0, q3 = 0; for (std::int64_t s = 0; s < V; ++s) { for (int m = 0; m < 4; ++m) for (int n = m+1; n < 4; ++n) P += plq(s, m, n); q += S.Vf(ph[s]); q3 += pot(ph[s]); if (t % 5 == 0) for (int m = 0; m < 4; ++m) k += S.hopf(S.dual(ph[s]), lk(s,m), py[F(s,m)]); }
+    sP.add(P/Np); sV.add(q/V); sF.add(q3/V); if (t % 5 == 0) sW.add(k/(4*V)); }
   if (nfail) std::fprintf(stderr, "WARNING: %ld site visits with V < Vc but no overlap > .8\n", nfail);
-  std::printf("# L T kappa r beta start | plaq err tau | hop err | V err tau | near-orbit fraction, jump acceptance | ms/sweep\n%d %d %g %s %g %s  %.6f %.6f %.1f  %.6f %.6f  %.6f %.6f %.1f  %.4f %.3f  %.1f\n", L, T, kap, v[4], be, v[6], sP.mean(), sP.tau_error(), sP.tau_int(), sW.mean(), sW.tau_error(),
-    sV.mean(), sV.tau_error(), sV.tau_int(), double(ng)/ngt, njt ? double(nj)/njt : 0, 1e3*std::chrono::duration<double>(std::chrono::steady_clock::now()-t0).count()/ms);
+  std::printf("# L T kappa r beta start | plaq err tau | hop err | V err tau | near-orbit fraction, jump acceptance | ms/sweep | V + s(1 - Re I3) err tau (the derivative of the action by r kappa)\n%d %d %g %s %g %s  %.6f %.6f %.1f  %.6f %.6f  %.9f %.9f %.1f  %.4f %.3f  %.1f  %.9f %.9f %.1f\n", L, T, kap, v[4], be, v[6], sP.mean(), sP.tau_error(), sP.tau_int(), sW.mean(), sW.tau_error(),
+    sV.mean(), sV.tau_error(), sV.tau_int(), double(ng)/ngt, njt ? double(nj)/njt : 0, 1e3*std::chrono::duration<double>(std::chrono::steady_clock::now()-t0).count()/ms, sF.mean(), sF.tau_error(), sF.tau_int());
 }

@@ -99,3 +99,8 @@ One 2T run (r = 1000, beta = 2.4, cold, seed 1) melted late and is excluded (pla
 - Volume: large minus small, chi2 41/23 (p about .01). Not pure noise: 2O at beta >= 14 and 2I at beta >= 50 are higher on the large lattice by .2-.5 %, largest at 2I, beta = 100: +.0047(15) (.75 %, 3.1 sigma). Invisible in the figure.
 - Tests against older points: 2T 1.4951(9) against 1.500, 2I 3.0000(31) against 3.0, 2O 1.2586(6) against 1.25 at beta 6.86(2): 2-3 sigma, .7 % in kappa (.7 % in beta), below the limit of 3 sigma.
 - All lines run into the beta = infinity ends like 1/beta.
+
+### Correction (12-31, written before the new runs)
+The potential of Sigma(360x3) is V + .2 (1 - Re I3) (stage 8), both multiplied by r kappa. orbit_pot_su3 printed only V, and pot_check.py used V alone for the shift of the freezing line: the Sigma(360x3) line numbers in the table above (+4.4, +2.2, +.73 %) are NOT valid. The runs themselves and all plaquettes are right; 2T has one term and is not affected.
+New runs (stage46/w_*, program prints the full potential with 9 digits): line at beta = 8.536, r = 500, 1000, 3000, 6000, hot and cold, 2 seeds, 7500 sweeps; scaling point beta = 6.0: r = 3000, 6000 and the locked model with 3 more seeds, hot and cold. Rules unchanged: 1/r with chi2/dof < 2; at the largest r within 2 sigma of zero or below .5 % of beta.
+Stage 8 (kappa >= 8) used the same V alone: control at kappa = 12 with the full potential, r and beta as in stage 8.
