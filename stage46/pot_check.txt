@@ -1,0 +1,16 @@
+2T kappa=4: dP/dbeta 0.3196, locked P(2.4) 0.65786(0.00010)
+  r     25 r kappa    100 | scaling point dbeta -0.0048(0.0004) = -0.20 % | phases at the line P 0.8941 / 0.6806 r^2 dV -0.116(0.013)
+  r     50 r kappa    200 | scaling point dbeta -0.0024(0.0004) = -0.10 % | phases at the line P 0.8973 / 0.6814 r^2 dV -0.137(0.031)
+  r    100 r kappa    400 | scaling point dbeta -0.0009(0.0005) = -0.04 % | phases at the line P 0.8989 / 0.6819 r^2 dV -0.2(0.05)
+  r    250 r kappa   1000 | scaling point dbeta -0.0003(0.0004) = -0.01 % | phases at the line P 0.8999 / 0.6823 r^2 dV 0(0.31)
+  r   1000 r kappa   4000 | scaling point dbeta -0.0002(0.0004) = -0.01 % | phases at the line P 0.9005 / 0.6825 r^2 dV 0(5)
+  scaling point: line in 1/r: -0.118(0.0088)/r, chi2 0.6/4
+  line: r^2 dV constant -0.123(0.011), chi2 3.1/4; shift = +0.375(0.034)/r; r=25: +0.0150 (+0.61 %), r=50: +0.0075 (+0.30 %), r=100: +0.0038 (+0.15 %), r=250: +0.0015 (+0.06 %), r=1000: +0.0004 (+0.02 %)
+S1080 kappa=3.5: dP/dbeta 0.1086, locked P(6.0) 0.59536(0.00010)
+  r    100 r kappa    350 | scaling point dbeta -0.0028(0.0020) = -0.05 % | phases at the line P 0.7413 / 0.7414 NOT separate
+  r    200 r kappa    700 | scaling point dbeta -0.0014(0.0030) = -0.02 % | phases at the line P 0.7421 / 0.7416 NOT separate
+  r    500 r kappa   1750 | scaling point dbeta -0.0030(0.0013) = -0.05 % | phases at the line P 0.8489 / 0.7421 r^2 dV -36.6(1.9)
+  r   1000 r kappa   3500 | scaling point dbeta -0.0031(0.0013) = -0.05 % | phases at the line P 0.8530 / 0.7423 r^2 dV -35.5(3.5)
+  r   3000 r kappa  10500 | scaling point dbeta -0.0022(0.0012) = -0.04 % | phases at the line P 0.8557 / 0.7422 r^2 dV -49.5(9)
+  scaling point: line in 1/r: -0.435(0.18)/r, chi2 10.0/4
+  line: r^2 dV constant -36.8(1.6), chi2 2.1/2; shift = +187(8.3)/r; r=500: +0.3749 (+4.39 %), r=1000: +0.1874 (+2.20 %), r=3000: +0.0625 (+0.73 %)

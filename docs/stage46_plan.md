@@ -82,3 +82,14 @@ Stop rule: if the search finds nothing better, the line is quoted with the half/
 
 ## Order and computers
 B can start first (code exists), then C1, D2; A needs code first and is the most important. Total estimate 450-900 core h, 5 % or less of the glueball campaign (18000). lenore, desktop and loranne after their present queues; LQ stays with the campaign.
+
+## Result of the potential check inside the scaling region (12-31; stage46/v_*, 96 runs, scripts/pot_check.py -> stage46/pot_check.txt)
+| | 2T, kappa = 4 | Sigma(360x3), kappa = 3.5 |
+|---|---|---|
+| scaling point, shift of beta | -.118(9)/r, chi2 .6/4; -.0048(4) at r = 25, -.0002(4) at r = 1000 | -.002 to -.003, error .0013, for all r >= 500 (.05 %); line in 1/r chi2 10.0/4 |
+| freezing line, shift of beta | +.375(34)/r, chi2 3.1/4; +.61 % at r = 25, +.02 % at r = 1000 | +187(8)/r, chi2 2.1/2; +4.4, +2.2, +.73 % at r = 500, 1000, 3000 |
+| rules | passed | two formal misses |
+
+Formal misses of Sigma(360x3): (1) line: +.73 % at the largest r (limit .5 %); it follows 1/r, so .5 % is reached at r about 4400, which was not run. (2) scaling point: chi2/dof 2.5 (limit 2), because the shift stays at -.003(1) instead of falling; it is .05 % of beta, and all points share the one locked value.
+r = 100 and 200 are too weak for Sigma(360x3) at beta = 8.536: both starts end in the same disordered phase (only .7 % and 60 % of the sites near the orbit), so the frozen phase is not stable there at this beta. No additional transition was seen in any run.
+One 2T run (r = 1000, beta = 2.4, cold, seed 1) melted late and is excluded (plaquette error > .003).
