@@ -10,15 +10,16 @@ def mass(d, k): t = min(tmin(d, k), d[k]["tmax"]-1); f = d[k]["fits"][str(t)]; r
 val = lambda b, s: "%.2f(%.0f)" % (b, 100*s) if s < .995 else "%.1f(%.1f)" % (b, s)
 R2 = np.array([[.3018, .3018]]) ; import sys; sys.path.insert(0, "scripts"); from glueball_meff_su2 import R2
 R3 = np.array([(.3148,.909,.015,1.52,.05),(.3133,.945,.021,1.57,.06),(.2607,.795,.013,1.279,.022),(.19466,.648,.011,.922,.013),(.1293,.448,.011,.636,.012)])
+def usable(d, k): z = d[k]["eff"][min(tmin(d, k), d[k]["tmax"]-1)]; return np.isfinite(z).all() and z[1] < .5*z[0]   # signal still there at the first fitted distance
 def figure(groups, name, con, R, N, xm, yl, w):
     fig, ax = plt.subplots(2, len(groups), figsize=(w, 8.8), sharex=True, sharey="row", squeeze=False)
     for i, (title, acts) in enumerate(groups):
         for k in (0, 1):
-            a = ax[k, i]; P = [(d["sq"][0]**2, *mass(d, NM[k])[:2], j, int(d["L"]*d["sq"][0] > CUT)) for n, d in D.items() for j, g in enumerate(acts) if n.split("|")[0] == g]; x, y, e, j, b = np.array(P).T; bs = sorted(set(b)); js = sorted(set(j))
+            a = ax[k, i]; P = [(d["sq"][0]**2, *mass(d, NM[k])[:2], j, int(d["L"]*d["sq"][0] > CUT)) for n, d in D.items() for j, g in enumerate(acts) if n.split("|")[0] == g and usable(d, NM[k])]; x, y, e, j, b = np.array(P).T; bs = sorted(set(b)); js = sorted(set(j))
             A = np.c_[tuple([(b == q)*1. for q in bs]+[x*(j == q) for q in js])]; V = np.linalg.inv(A.T@(A/e[:, None]**2)); p = V@(A.T@(y/e**2)); c2, nd = (((y-A@p)/e)**2).sum(), len(y)-len(p); X = np.linspace(0, xm, 60); tx = []
             a.axhspan(con[k][0]-con[k][1], con[k][0]+con[k][1], color="#9a9a9a", alpha=.28, lw=0, label=f"SU({N}) continuum"); a.errorbar(R[:, 0]**2, R[:, 1+2*k]/R[:, 0], R[:, 2+2*k]/R[:, 0], fmt="s", ms=4.5, color="#8a8a8a", elinewidth=1.1, zorder=3, label=f"SU({N}), Wilson action")
             for m, q in enumerate(bs):
-                col = CL if q else CS; lab = "large box, L√σ = 3.7–4.2" if q else "small box, L√σ = 3.1–3.6"
+                col = CL if q else CS; lab = "large box, L√σ = 3.7–4.5" if q else "small box, L√σ = 3.1–3.6"
                 for z, r in enumerate(js):
                     s = (b == q) & (j == r); f = np.zeros((60, len(p))); f[:, m] = 1; f[:, len(bs)+z] = X
                     if s.any():
@@ -37,10 +38,11 @@ if __name__ == "__main__":
     fig, ax = plt.subplots(2, 3, figsize=(13, 8.4), sharex=True, sharey="row")
     for i, g in enumerate(("2T", "2O", "2I")):
         for k in (0, 1):
-            a = ax[k, i]; q = sorted([(d["sq"][0], n, d) for n, d in D.items() if n.split("|")[0] == g], reverse=True, key=lambda z: z[0]); cols = ("#0b3d78", "#257de0", "#7fb2ee", "#c2560c"); a.axhspan(*((3.71, 3.85), (5.34, 5.56))[k], color="#9a9a9a", alpha=.28, lw=0, label="SU(2) continuum")
+            a = ax[k, i]; q = sorted([(d["sq"][0], n, d) for n, d in D.items() if n.split("|")[0] == g], reverse=True, key=lambda z: z[0]); cols = ("#0a2342", "#0b4f9e", "#3f8fe6", "#94c0f2"); lcol = ("#6b2c03", "#c2560c", "#f0a061", "#f7cda8", "#fbe3d0"); a.axhspan(*((3.71, 3.85), (5.34, 5.56))[k], color="#9a9a9a", alpha=.28, lw=0, label="SU(2) continuum")
             sm = [z for z in q if z[2]["L"]*z[0] < CUT]+[z for z in q if z[2]["L"]*z[0] > CUT]
             for h, (s, n, d) in enumerate(sm):
-                lg = d["L"]*s > CUT; col = CS if lg else cols[h]; f = np.array([(t*s, *z) for t, z in enumerate(d[NM[k]]["eff"]) if np.isfinite(z).all() and z[1] < (.7, 1.1)[k]]); a.errorbar(f[:, 0]+.006*h, f[:, 1], f[:, 2], fmt="o" if not lg else "^", ms=7, color=col, mec="white", mew=1, elinewidth=1.5, zorder=4, label=f"{d['L']}⁴, a√σ = {s:.3f}"+(", large box" if lg else ""))
+                lg = d["L"]*s > CUT; col = lcol[h-sum(z[2]['L']*z[0] <= CUT for z in sm)] if lg else cols[h]; f = np.array([(t*s, *z) for t, z in enumerate(d[NM[k]]["eff"]) if np.isfinite(z).all() and z[1] < (.7, 1.1)[k]]); a.errorbar(f[:, 0]+.006*h, f[:, 1], f[:, 2], fmt="o" if not lg else "^", ms=7, color=col, mec="white", mew=1, elinewidth=1.5, zorder=4, label=f"{d['L']}⁴, a√σ = {s:.3f}"+(", large box" if lg else ""))
+                if not usable(d, NM[k]): continue
                 m, e, t0 = mass(d, NM[k]); a.fill_between([t0*s, (d[NM[k]]["tmax"]-1)*s+.03], m-e, m+e, color=col, alpha=.22, lw=0)
             a.set_ylim(*((2.4, 5), (3.4, 7))[k]); a.set_xlim(-.03, 1); a.grid(color="#eeeeee", lw=.8); a.set_axisbelow(True); [a.spines[z].set_visible(False) for z in ("top", "right")]
             if k: a.set_xlabel("t √σ")

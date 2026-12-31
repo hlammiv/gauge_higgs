@@ -4,7 +4,7 @@ Three spacings: the quadratic goes through all points (no degrees of freedom). F
 import json, sys, numpy as np; sys.path.insert(0, "scripts"); import plateau_plots as Q; import matplotlib.pyplot as plt
 D = Q.D; CQ = "#6a4fb3"; con = ((3.78, .07), (5.45, .11)); fig, ax = plt.subplots(2, 3, figsize=(13, 8.8), sharex=True, sharey="row"); out = []; xm = .1; X = np.linspace(0, xm, 80)
 def fit(x, y, e, n): A = np.vander(x, n+1, increasing=True); V = np.linalg.inv(A.T@(A/e[:, None]**2)); p = V@(A.T@(y/e**2)); return p, V, (((y-A@p)/e)**2).sum()
-def pts(g, k): return np.array(sorted((d["sq"][0]**2, *Q.mass(d, Q.NM[k])[:2]) for n, d in D.items() if n.split("|")[0] == g and d["L"]*d["sq"][0] < Q.CUT)).T
+def pts(g, k): return np.array(sorted((d["sq"][0]**2, *Q.mass(d, Q.NM[k])[:2]) for n, d in D.items() if n.split("|")[0] == g and d["L"]*d["sq"][0] < Q.CUT and Q.usable(d, Q.NM[k]))).T
 for i, g in enumerate(("2T", "2O", "2I")):
     for k in (0, 1):
         a = ax[k, i]; x, y, e = pts(g, k); tx = []; a.axhspan(con[k][0]-con[k][1], con[k][0]+con[k][1], color="#9a9a9a", alpha=.28, lw=0, label="SU(2) continuum"); a.errorbar(Q.R2[:, 0]**2, Q.R2[:, 1+2*k]/Q.R2[:, 0], Q.R2[:, 2+2*k]/Q.R2[:, 0], fmt="s", ms=4.5, color="#8a8a8a", elinewidth=1.1, zorder=3, label="SU(2), Wilson action"); r = []
