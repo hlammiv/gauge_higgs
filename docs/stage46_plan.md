@@ -51,6 +51,8 @@ Estimate: about 40 core h.
 Queued 12-30 (`p50_desk.jobs`, `p50_loranne.jobs`, output stage46/): after the 2T glueball runs; 12^3x24 runs take their centre from the four 8^3x16 results. Final driver: scan, then the jump is halved 3 times; site rotations on.
 **Extra scaling-onset points (user approved):** Wilson loops at beta = 5.5, 5.6 (both sides of 5.55), 12^4, two seeds: Sigma(360x3) kappa 3, 4, 5.2; Sigma(72x3) 3.5, 3.7; Sigma(36x3) 3.2; Sigma(216x3) 4.5 (28 runs in p50_desk.jobs).
 
+12-30, 10:35 pm: order changed, since the 2T glueball runs are slower on the desktop than estimated (6.5 h of CPU per 18^4 run): `p53_desk.jobs` = p50_desk + p50_loranne + p51 (262 runs) starts when 8 of the 14 running chains are done; the 56 glueball runs not yet started follow (`stage46/queue_desk.sh`).
+
 ## C0. Where scaling starts: peak of the plaquette derivative (12-30, user's choice; replaces 2.2 / 5.7 in C)
 | | peak | source | T_c/sqrt(sigma) there | a sqrt(sigma) |
 |---|---|---|---|---|
