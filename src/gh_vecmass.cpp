@@ -18,8 +18,7 @@
 // the module builds, runs, and yields FINITE m_V. For an SU(2) ADJOINT Higgs the
 // adjoint condensate breaks SU(2)->U(1), so the surviving U(1) photon channel
 // should come out LIGHT; do NOT over-interpret a short run. The deep-Higgs analytic
-// ground truth (m_V^2 = (2/dim_G) C2 per SU(2) subgroup) lives in
-// test/test_draft_gaugemass.cpp.
+// ground truth is m_V^2 = (2/dim_G) C2 per SU(2) subgroup.
 //
 // usage: ./build/gh_vecmass <rep> <Ls> <Lt> <beta> <kappa> <mu2> <couplings|auto>
 //                           [ntherm nmeas nmeasevery nmd tau seed]

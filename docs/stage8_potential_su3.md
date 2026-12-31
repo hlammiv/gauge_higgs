@@ -6,7 +6,7 @@ proof of uniqueness). Other shapes: Sigma(72x3) .025, x^3y^3+cyc .040, (xyz)^2 .
 **Tests:** action identities 1e-15; kappa/28 law at small kappa; SU(3) plaquette at kappa = 0; jumps on/off at kappa=2, r=1000, beta=4: plaquette .7, hopping .1, V .4 sigma.
 The first version failed that test (V 2.9 sigma): the decision to try a jump depended on where a gauge-fixing search got stuck, hence on history. Now it depends on V(phi_x) only and the search restarts.
 **The global phase, removed (2026-12-22 evening):** ternary sextics have one cubic SU(3) invariant I3 (73 terms, normalized to 1 at the Sigma(1080) singlet). The potential is now
-V + s (1 - Re I3), s = 0.2: it breaks U(1)_Phi to Z3 and gives the phase mode a mass, one of the terms our paper says SU(3) allows. For s = .05 to .6, 300 of 300 descents still end at Sigma(1080). Alone, the cubic
+V + s (1 - Re I3), s = 0.2: it breaks U(1)_Phi to Z3 and gives the phase mode a mass, and SU(3) allows it. For s = .05 to .6, 300 of 300 descents still end at Sigma(1080). Alone, the cubic
 would prefer (x^2+y^2+z^2)^3 (Re I3 = 1.21), so s must stay below about .66. Z3 phases remain, frozen at large kappa.
 Limit check at kappa=20, beta=4.2, 3^4, ordered phase (locked model: plaquette .96719(8), hopping .8998(2)):
 

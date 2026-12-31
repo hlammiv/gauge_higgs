@@ -1,15 +1,14 @@
 // Assertions for the character-based H-singlet multiplicity enumeration.
-// Validates the draft's Tab. su2subduction / su3subduction (singlet-containing
-// irreps, marked red there) via m_{sigma->tr} = (1/|H|) sum_h chi^sigma(h).
+// Checks the tables of singlet-containing irreps via m_{sigma->tr} = (1/|H|) sum_h chi^sigma(h).
 //
 //   (i)   lowest unique singlets: 2T j=3, 2O j=4, 2I j=6 (each m=1);
 //         Sigma(108) (2,2), Sigma(216) (4,1), Sigma(648) (3,3),
 //         Sigma(1080) (6,0) -- each m=1.
-//   (ii)  multiplicity-2 (two singlet directions): 2T j=6 (draft "2 A_0" -> m=2).
-//   (iii) additional singlet-containing irreps from the notes:
+//   (ii)  multiplicity-2 (two singlet directions): 2T j=6 (m=2).
+//   (iii) additional singlet-containing irreps:
 //         Sigma(108)&Sigma(216): (7,1),(4,4),(1,7); Sigma(648): (4,4);
 //         Sigma(1080): (4,4).
-// Also: full cross-check of every m vs the draft tables (j<=10, p+q<=6) and the
+// Also: full cross-check of every m vs tables (j<=10, p+q<=6) and the
 // integrality of the raw projector value.
 #define SINGLETS_NO_MAIN
 #include "check.hpp"
@@ -76,7 +75,7 @@ int main() {
   CHECK(su3_singlet_mult(4, 4, S648) >= 1, "(iii) S648: (4,4) contains singlet");
   CHECK(su3_singlet_mult(4, 4, S1080) >= 1, "(iii) S1080: (4,4) contains singlet");
 
-  // --- full cross-check vs draft Tab. su2subduction (integer j; count of A_0/A_1) ---
+  // --- full cross-check vs table (integer j; count of A_0/A_1) ---
   // 2T: A_0 multiplicities for j = 0..10.
   const int t2T[11]  = {1, 0, 0, 1, 1, 0, 2, 1, 1, 2, 2};
   // 2O: A_1 multiplicities for j = 0..10.
@@ -93,9 +92,8 @@ int main() {
     CHECK(su2_singlet_mult(2 * j, I) == t2I[j], m);
   }
 
-  // --- full cross-check vs draft su3_table.tex (count of 1^(0); p+q<=6) ---
+  // --- full cross-check vs table (count of 1^(0); p+q<=6) ---
   // Indexed [p][q]; -1 = (p+q>6, not in the table). Multiplicity of trivial 1^(0).
-  // From su3_table.tex: red 1^(0) entries.
   struct PQM { int p, q, m; };
   const std::vector<PQM> s108 = {
     {0,0,1},{2,2,1},{4,1,1},{1,4,1},{3,3,2},{6,0,2},{0,6,2}};

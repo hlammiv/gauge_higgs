@@ -5,7 +5,7 @@
 // make that VEV a STABLE minimum -- i.e. couplings that lock the gauge group to H.
 // Validation: the Hessian must have exactly dim(SU(N))=N^2-1 zero modes (the broken-
 // generator Goldstones, all eaten) and the remaining massive modes positive and grouped
-// into H-irrep multiplets (draft Observation 2). See [[research-program]].
+// into H-irrep multiplets. See [[research-program]].
 #include "action/scalar_invariants.hpp"
 #include "rep/finite_subgroups.hpp"
 #include <random>

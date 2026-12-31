@@ -17,7 +17,7 @@ The runs fixed only |φ|=1, on a complex 7-vector. That sphere holds many gauge 
 | Plaquette at β=1.8, κ=16 | ≈0.85 | ≈0.98 if frozen | **0.843** |
 | Quadratic modes per site (from L_link), κ=8, β=1.1 | 19 | 22 | **≈20** (disordered: ≈24) |
 
-- **Cause.** Your paper shows real j=3 has two independent quartics, so at |φ|=1 the potential is one number: V = const + f₂V₂. V₂=0 at 2T and 0.19 on the U(1) orbit (φ ∝ m=0). The runs had f₂ ≈ 0.25, a barrier of only 0.05 per site. The U(1) orbit gains about 1.5 ln κ per site in entropy, so a fixed potential loses as κ grows. My saddle-point estimate at β=0 puts the crossover between κ=8 and 16; β>0 favours U(1) further.
+- **Cause.** Real j=3 has two independent quartics, so at |φ|=1 the potential is one number: V = const + f₂V₂. V₂=0 at 2T and 0.19 on the U(1) orbit (φ ∝ m=0). The runs had f₂ ≈ 0.25, a barrier of only 0.05 per site. The U(1) orbit gains about 1.5 ln κ per site in entropy, so a fixed potential loses as κ grows. My saddle-point estimate at β=0 puts the crossover between κ=8 and 16; β>0 favours U(1) further.
 - **Consequence.** The β_c values 1.0, 1.5, 1.85 and 2.27 all need re-reading, probably as a 2T-confined ↔ U(1) transition. The L=6, 8, 10 agreement at 1.53 can be correct and still be the wrong transition.
 - **2T group ID is not evidence.** The same link histogram appears on both branches, and the uniform 1/24 weights follow from the alignment's leftover 2T freedom.
 - **Status: strong, not proven.** Orbit shape was never measured. Stage 0 tests it. A third branch (κ=5 cold start, plaquette 0.91–0.94) is unexplained.
@@ -103,7 +103,7 @@ Real j=3 field, V = f₂V₂ with f₂ = rκ, r = 3, 10, 30, at two κ values. S
 
 ### Stage 7. SU(3)→Σ(1080)
 1. Locked (6,0), 28-dimensional: find β_c(κ) and compare with 3.935(5).
-2. For the potential version, choose couplings from your paper's (6,0) vacuum map. That irrep also has a Σ(72×3) singlet.
+2. For the potential version, choose couplings where Σ(1080) is the global minimum. That irrep also has a Σ(72×3) singlet.
 3. Add the β₁<0 term and test T_c√t₀ against 0.2489(11). Plan this in detail after Stage 6.
 
 ## Compute without running out of memory

@@ -8,7 +8,7 @@
 // with P_c the Casimir eigenprojector (Lagrange polynomial in Chat). Tuning {f[c]}
 // aligns the VEV onto a chosen H-stratum (vacuum alignment). Group-/rep-agnostic:
 // the only input is the rep's generators T^a_R (which rep_general builds for any irrep).
-// See research-program / discrete-observables-program; draft V_{rho'} construction.
+// One invariant V_{rho'} per channel.
 #include "rep/representation.hpp"
 #include "action/scalar_higgs.hpp"  // OnsitePotential base
 #include <random>

@@ -13,7 +13,7 @@ Each entry below is ONE validated stable point (from a random simplex search): t
 is the H-singlet (image of the group-averaging projector, H-invariance ~1e-15), the
 Hessian is positive semidefinite (no negative modes), with exactly (N^2-1) gauge
 Goldstones + 1 global-U(1) Goldstone as zero modes, and the massive scalars fall into
-H-irrep multiplets (draft Observation 2). The f_c are NOT unique — any point in the
+H-irrep multiplets. The f_c are NOT unique — any point in the
 stable cone locks H; these are concrete starting points for HMC runs. NOT yet checked:
 that this stratum is the GLOBAL minimum (vs other subgroups) — a further scan.
 

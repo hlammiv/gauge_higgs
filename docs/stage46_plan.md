@@ -28,7 +28,7 @@ Measured speeds: 2T 13 ms/sweep on 6^4, Sigma(360x3) 120 ms: about 9 core h.
 
 ## A. Real Higgs potential instead of a fixed orbit: 2O, Sigma(36x3), Sigma(72x3), Sigma(216x3) (rest: Sigma(360x3) at small kappa)
 Have: 2T (`orbit_pot.cpp`), 2I (`orbit_pot6.cpp`), Sigma(360x3) (`orbit_pot_su3.cpp`). Missing: fields 2O spin 4 (9 real components), 36x3 (2,2) (27 real), 72x3 (4,1) (35 complex), 216x3 (3,3) (64 real).
-1. Potential. Quartic channels of our symmetry paper; there the H singlet is the global minimum for part of the couplings f >= 0. Choose couplings deep in the good region: scan, at least 300 descents from random fields must all end on the H orbit.
+1. Potential. All quartic channels; the H singlet is the global minimum for part of the couplings f >= 0. Choose couplings deep in the good region: scan, at least 300 descents from random fields must all end on the H orbit.
    phi and -phi (real fields), or the U(1) phase (4,1), give extra equal vacua: the reason for the 2I domain trouble and for the cubic term of Sigma(360x3). Add the cubic invariant that SU(N) allows for these fields; check with descents that the vacuum stays.
 2. Code: one program for all four, D(U) on the field, potential as a sparse polynomial, checked against the group tables. Tests as before: action identities, r -> infinity = locked model, jumps on/off, SU(N) at kappa = 0.
 3. Runs: shift beta_c(r) - beta_c(locked) = -(1/DeltaE) int kappa (<V>_ord - <V>_dis) dr (stage 8), 6^4 with a check on 8^4, kappa = 12, 20, 40; r kappa from 30 kappa to 1000 kappa, hot and cold. r range fixed from a pilot (lesson of 2I: too weak a potential fails the straight line in 1/r).

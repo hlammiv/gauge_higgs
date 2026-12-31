@@ -5,7 +5,7 @@
 // where chi^sigma is the SU(N) group character of irrep sigma evaluated on the
 // finite-subgroup element h (an SU(N) matrix from close_group). This counts how
 // many copies of the trivial H-irrep sit inside sigma|_H -- i.e. the number of
-// independent H-singlet directions ("J"/"rho'" channels of the draft). It is the
+// independent H-singlet directions ("J"/"rho'" channels). It is the
 // orthogonality-relation projector onto the trivial rep, so it is an exact
 // non-negative integer (up to FP noise) and needs ONLY the character (trace data),
 // never the d x d irrep matrices. This stays cheap even for (4,4) (d=125).
@@ -17,9 +17,7 @@
 //   SU(2) spin j  = Young row {2j}            (so j=3 d7, j=4 d9, j=6 d13).
 //   SU(3) (p,q)   = Young rows [p+q, q].
 //
-// Cross-checks vs draft-1.tex Tab. su2subduction / su3subduction (su3_table.tex):
-// red entries there = irreps containing the H-singlet; we reproduce their
-// multiplicities. See docs/draft_validation_singlets.md.
+// Checked in test/test_singlets.cpp.
 #include "rep/finite_subgroups.hpp"
 #include <array>
 #include <cmath>
@@ -159,7 +157,7 @@ int main() {
       std::printf("  (%d,%d) %4d | %4d %4d %4d %4d%s\n", p, q, dim3(p, q),
                   m108, m216, m648, m1080, any ? "   <- singlet" : "");
     }
-  std::printf("\n(rows '<- singlet' = draft red entries; m=2 = two singlet directions)\n");
+  std::printf("\n(rows '<- singlet' = contains the H-singlet; m=2 = two singlet directions)\n");
   return 0;
 }
 #endif

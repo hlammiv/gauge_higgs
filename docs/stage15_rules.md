@@ -8,7 +8,7 @@
 | S648 | Sigma(216x3) | (3,3) | 64 | 15 | 648 | 8 |
 
 With 2T, 2O, 2I and Sigma(1080) this is every exceptional subgroup of SU(2) and SU(3) that contains the centre. The infinite families (Q8, binary dihedral, Delta(3n^2), Delta(6n^2)) are not included.
-S180 and S504 are not in our paper's table; the code was added tonight. Checks: closure and order; unique singlet; W = character average (1e-15); 400 random climbs end only in H; curvature C2/16 in all directions, except S180,
+S180 and S504 are additions; the code was added tonight. Checks: closure and order; unique singlet; W = character average (1e-15); 400 random climbs end only in H; curvature C2/16 in all directions, except S180,
 where <T_a^2> = .9 in 5 directions and 3.5 in 3 (the Gaussian part of K uses these two values).
 
 **No pure run of a group before its blind value is committed as docs/stage15_blind_<G>.md** (ti_pure.py refuses). No published freezing coupling is used.

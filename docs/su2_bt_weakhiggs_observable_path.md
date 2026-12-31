@@ -172,7 +172,7 @@ by both drivers; only chi_plaq needed wiring and it is done.)
 
 **Stage 3 (OPTIONAL) — m_V as the deep-Higgs NEGATIVE CONTROL (gate, not locator).**
 ONLY if a referee demands the gauge-boson-mass cross-check. At a SINGLE deep-Higgs point, confirm
-m_V^2 tracks the M_ab oracle (2/dim_G)*kappa*g^2*C2 (test_draft_gaugemass). Required fixes BEFORE running:
+m_V^2 tracks the M_ab oracle (2/dim_G)*kappa*g^2*C2. Required fixes BEFORE running:
 - Replace gh_vecmass.cpp:126 hot(0.8) with GH_COLD / annealed start + therm >= 10*tau + a hot-vs-cold
   agreement certificate (else T4 fakes a light vector deep in the frozen phase).
 - If the SF channel is used at all, run it on a 16^3 x Lt=8 (or 20^3 x 8) ANISOTROPIC box, not 16^4, and

@@ -3,7 +3,7 @@
 //   V_4(Phi) = sum_{rho'} f_{rho'} V_{rho'}(Phi),   V_{rho'}(Phi) = ||P_{rho'} M||^2 >= 0,
 //
 // with M = Phi Phi^dag (the d x d bilinear) and P_{rho'} the projector onto the
-// rho'-th adjoint-Casimir channel of R (x) Rbar (our CasimirChannels<3>; the draft's
+// rho'-th adjoint-Casimir channel of R (x) Rbar (our CasimirChannels<3>; the
 // "rho'" channels). Each V_{rho'} is a sum of squared magnitudes |Phi^dag Q_{rho'n} Phi|^2,
 // hence individually >= 0; the channel value here is reTrDagProd(M, P_c M) = ||P_c M||^2.
 //
@@ -27,7 +27,6 @@
 // Build / run:
 //   g++ -std=c++20 -O3 -march=native -fopenmp -Isrc -o build/bfb_su3 src/bfb_su3.cpp && ./build/bfb_su3
 //
-// See docs/draft_validation_bfb.md, memory: research-program / discrete-observables-program.
 #include "action/scalar_invariants.hpp"
 #include "action/vacuum_alignment.hpp"
 #include "rep/rep_general.hpp"

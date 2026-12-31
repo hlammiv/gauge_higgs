@@ -46,7 +46,7 @@ Q8 on spin-2): the gauge-orbit rank = number of broken SU(2) generators is **not
   with a **surviving continuous U(1) (a massless photon)**.
 
 So the shape angle theta literally selects "discrete Q8" vs "Q8 + an extra unbroken photon," and which one wins
-is fixed by the couplings f_J — exactly draft-1.tex:165. **A shape freeze pinning theta to the rank-2 point
+is fixed by the couplings f_J. **A shape freeze pinning theta to the rank-2 point
 yields a continuous residual and destroys the digitization claim.** This is the prompt's exact danger, made
 quantitative. *But* an overall-scale freeze does **not** touch theta — it is an angle on the frozen sphere and
 stays dynamical under geodesic drift — so |phi|=1 freezing is still safe even here, as long as theta is sampled.
@@ -88,7 +88,7 @@ matching to pure-H? Tags: NO / YES / partial.
 | Gauge-boson mass / unbroken-generator counting (n^a = Re[phi^dag T^a phi], links) | NO | **NO** — no radial derivative; needs only unit direction | NO | Runs frozen unchanged; cleaner (phi pre-normalized) |
 | kappa->inf MATCHING to pure-H (sigma_fund, |P_fund|, rep-Polyakov, chi_plaq) | NO | NO | **NO — IMPROVED**: frozen removed the spurious radial-condensation kappa~0.3 ridge | This is the freeze's main payoff; the matching *wants* to be frozen |
 | Elitzur-safe 2-axis classifier (chi_plaq/sigma_fund + L_link/chi_link) + screening table | NO | NO (all survive; L_link = clean directional hopping at \|phi\|=1) | NO | Runs frozen unchanged |
-| **H-multiplet Higgs SPECTROSCOPY** (Obs-2 degeneracy fingerprint) | NO | **partial/YES** — radial mode gone, massive H-multiplet scalars stiffen (m_H->inf) | NO | **Finite-lambda companion run** (the draft already defers full spectroscopy); tangential/Goldstone correlators still survive frozen |
+| **H-multiplet Higgs SPECTROSCOPY** (H-multiplet degeneracy fingerprint) | NO | **partial/YES** — radial mode gone, massive H-multiplet scalars stiffen (m_H->inf) | NO | **Finite-lambda companion run**; tangential/Goldstone correlators still survive frozen |
 | Radial sigma mass; lambda-axis; **frozen-vs-unfrozen digitization-error** observable | NO | partial (secondary deliverables) | NO | Keep the unfrozen finite-lambda path alive; one control run per target H |
 
 **Net:** the only genuine identification casualty of the correct scale-freeze is **radial Higgs spectroscopy**,
@@ -166,7 +166,7 @@ mult-1, all shape-safe.
    tuned (copositive), and the sphere **sampled**.
 3. **Shape moduli are load-bearing whenever multiplicity >= 2.** Treat Q8 spin-2 as the deliberate canary
    (never the headline locker); never pin theta or the V_J.
-4. **Keep one unfrozen finite-lambda control per target H** — for Higgs spectroscopy (Obs-2 degeneracy), the
+4. **Keep one unfrozen finite-lambda control per target H** — for Higgs spectroscopy (H-multiplet degeneracy), the
    lambda-axis, and the frozen-vs-unfrozen digitization-error observable.
 
 **Operational one-liner:** *Freeze |phi_x|=1 only, never the direction; keep sum_J f_J V_J on and copositive;
@@ -175,7 +175,7 @@ finite-lambda companion.*
 
 ---
 
-*Anchors:* draft-1.tex:111,127,165,270,274-276,580-588,767,915-975; research-program.md:16; locking_couplings.md:17-18,25,47-58;
+*Anchors:* research-program.md:16; locking_couplings.md:17-18,25,47-58;
 phase-diagram-plan-FS.md:14-16; su2-discrete-controls.md; su2-discrete-three-phases.md; discrete-betac-hmc-cannot-tunnel.md;
 gauge-boson-mass-fms-gauge-variance.md; src/hmc/gauge_higgs_hmc.hpp:63-103,133,144; src/action/scalar_invariants.hpp:60-73;
 src/measure/gaugeboson_op.hpp; src/screening.cpp; src/hmc/gauge_link_updater.hpp; plus the Q8 spin-2 theta-scan
