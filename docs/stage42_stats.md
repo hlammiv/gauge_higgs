@@ -45,3 +45,5 @@ SU(3) continuum: 3.55(7), 4.78(9). The earlier S648 value 5.75(35) (part 1, C(1)
 | 1.02 (14^4) | .270(10) | 3.47(31) | 5.03(34) |
 
 Linear in a^2 sigma: 0++ 4.1(9), 2++ 4.0(1.3), chi2 below 1; SU(3) 3.55(7), 4.78(9). Agrees, but only a 25-35 % test: spacings .27-.34 are close together and errors between runs are 1.4-1.5 times those between blocks. Fits t = 2-6 have no more information (errors .6-1.1).
+
+12-31: Sigma(36x3), sqrt(sigma) (distance 2) from the campaign: 13^4 s = 1.02 .2767(122), 12^4 s = .98 .3121(94), 14^4 s = 1.06 .2975(158); larger boxes too noisy (14^4 .98 .366(96), 16^4 1.02 .315(45), 17^4 none). With the older .268(13) at 1.02: .272(9), T_c/sqrt(sigma) at T = 6 .61(3) (s_c = 1.02(1) contributes half).

@@ -3,7 +3,7 @@
 import glob, re, numpy as np
 x, w = np.polynomial.legendre.leggauss(10); x, w = (x+1)/2, w/2; C = (1, 1.2, 1.5, 2, 3)
 A = lambda f: [float(z) for z in re.findall(r"^ACTION \S+ (\S+)", open(f).read(), re.M)]
-for g in ("S108", "S216"):
+for g in ("S108", "S216", "S648"):
     ln = np.log(int(g[1:])); K = {}
     for f in glob.glob(f"stage47/*4_{g}_o3_*.out"): m = re.search(r"_k([\d.]+)_b([\d.]+)_", f); K[float(m[1]), float(m[2])] = (m[1], m[2])
     for (k, b), (ks, bs) in sorted(K.items()):

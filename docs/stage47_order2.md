@@ -42,3 +42,9 @@ Freezing line, 4^4 (`heff2_line.py stage47 S216`): Sigma(72x3) kappa 6, 5, 4.5, 
 b_eq (2x2)/(2x3), 8^4: kappa 3: 5.32/5.26, 5.58/5.51, 6.02/5.91 at beta 5.4, 5.7, 6.0; 2.75: 5.51/5.42, 5.72/5.59 at 5.7, 5.9; 2.5: 5.45/5.29, 5.71/5.57 at 5.7, 6.0; 2: no scaling. At the line: about 5.3 (kappa 3), 5.6/5.5 (2.75), 5.9/5.8 (2.5).
 So b_eq = 5.7 is reached only for kappa about 2.5-2.65, where the two loops differ by about .14: marginal at best. Cooled ordered states lie above the vacuum everywhere (`scripts/heff2_groups.py`): not the obstacle.
 Sigma(36x3): the frozen phase is favoured by 1.6 per site or more at every point tried (kappa 3-6, down to beta 5.6 at kappa 3, 4.0 at kappa 6); b_eq from the metastable hot runs at kappa 3 (5.26/4.50, 5.42/5.23, 5.55/5.05) does not scale. No scaling region.
+
+## Sigma(216x3), relaxed form, and 12^4 check (12-31, p70; alpha = 1.857(18))
+Freezing line, 4^4, kappa 6, 5, 4.5, 4, 3.5, 3, 2.5: 4.536, 4.794, 4.995, 5.305, 5.865, 6.90, 8.33 (last two slightly / far extrapolated); Higgs theory 4.767, 5.238 (kappa 6, 5), 6.258 (4), 7.247 (3.5).
+b_eq (2x2)/(2x3), 8^4, beta 5.7, 6.0: kappa 4: 5.80/5.80, 6.29/6.22; 3.5: 5.70/5.69, 6.13/6.05; 3: 5.67/5.65, 6.06/5.92; 2.5: 5.61/5.58, 5.99/5.85; 2: 5.45/5.52, 5.73/5.78. (kappa 4 points and 3.5 at 6.0 lie above the freezing line: metastable.)
+Scaling region: kappa about 2.0-3.65 (first order 2.8-3.5; Higgs theory up to about 4.5). Cooled ordered states: 3-8 per site above the disordered phase where both were computed nearby.
+12^4, Sigma(360x3), relaxed: b_eq at beta 5.7: kappa 2 5.73/5.76, 3 5.73/5.71, 3.5 5.73/5.71; beta 6.1: 6.15/6.17, 6.22/6.13, 6.18/6.13; kappa 4, beta 5.6: 5.63/5.63. No drift. The 8^4 results hold: kappa 2.0-4.0.
