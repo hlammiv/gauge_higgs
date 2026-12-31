@@ -113,3 +113,5 @@ Stage 8 (kappa >= 8) used the same V alone: control at kappa = 12 with the full 
 | scaling point, kappa = 3.5 | -.03 to -.05 %; r = 6000: -.0015(12); line in 1/r chi2 11.2/5 with the old single pair of locked runs |
 
 Line: PASSED (1/r, and .47 % < .5 % at the largest r). Scaling point: the size passes, chi2/dof 2.2 is still above 2. Open: 6 more locked runs (w_*_lock_*), which wait behind the 2T glueball runs.
+
+Scaling point, final (12-31; 6 more locked runs, reference P .59515(5), n = 8; the old pair .59536 was high by 2 sigma): shifts of beta between -.0013 and +.0007, errors .0008-.0021; r = 6000: +.0004(10); line in 1/r chi2 5.3/5. PASSED. With this the potential check inside the scaling region is passed for 2T and Sigma(360x3), line and scaling point.
