@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Deconfinement from loopact OC_POLY runs: susceptibility chi = V3(<|P|^2>-<|P|>^2), all strengths of one lattice combined (multi-histogram, weights exp(s E)), jackknife over 12 blocks; peak s_c -> b (12^4 table at T = 0) against the known SU(N) transition.
-poly_fss.py [stage dir] <group> ... ; files D_<group>_<Ls>x<Nt>_<s>[_<c|r><seed>].out, c = started from a deconfined lattice. PF_SKIP=.4 drops that part of every run."""
+poly_fss.py [stage dir] <group> ... ; files D_<group>_<Ls>x<Nt>_<s>[_<c|r><seed>].out, c = started from a deconfined lattice. PF_SKIP=.4 drops that part of every run; PF_LAT=24x8 selects one lattice."""
 import sys, glob, re, os, numpy as np
 D = sys.argv[1]; REF = {2: {4: 2.2986, 5: 2.37136, 6: 2.4271, 8: 2.5090}, 3: {4: 5.69236, 5: 5.8000, 6: 5.8941, 8: 6.0625}}   # infinite volume, Lucini-Teper-Wenger hep-lat/0307017 (checked 12-25, T = 8 12-27)
 T0 = {"2T": "stage30/TT12_{}.out", "2O": "stage30/PW12_2O_{}.out", "2I": "stage30/PW12_2I_{}.out", "S108": "stage29/HN12_k6_{}.out", "S216": None, "S648": None, "S1080": None}
@@ -29,8 +29,10 @@ if __name__ == "__main__":
   for g in sys.argv[2:]:
     N = 2 if g[0] == "2" else 3; M = bmap(g); X = {}
     for f in glob.glob(f"{D}/D_{g}_*.out"):
-        if not os.path.exists(f[:-3]+"done"): continue
-        m = re.match(rf"D_{g}_(\d+)x(\d+)_([\d.]+?)(_[rc]\d+)?\.out", os.path.basename(f)); r = np.array([l.split()[1:] for l in open(f) if l.startswith("PL")], float)
+        if not os.path.exists(f[:-3]+"done") or os.environ.get("PF_LAT", "") not in f: continue
+        m = re.match(rf"D_{g}_(\d+)x(\d+)_([\d.]+?)(_[rc]\d+)?(_p\d+)?\.out", os.path.basename(f))
+        if m[5] and m[5] != "_p1": continue   # later parts are joined to _p1 below
+        r = np.array([l.split()[1:] for q in ([f] if not m[5] else [q for q in sorted(glob.glob(f[:-5]+"*.out")) if os.path.exists(q[:-3]+"done")]) for l in open(q) if l.startswith("PL")], float)
         r = r[int(float(os.environ.get("PF_SKIP", 0))*len(r)):]
         if len(r) > 200: X.setdefault((int(m[2]), int(m[1])), {}).setdefault(float(m[3]), []).append(r)
     for (nt, ls), R in sorted(X.items()):
