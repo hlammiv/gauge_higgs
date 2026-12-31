@@ -13,3 +13,25 @@ The first-order F^2 term and the beta^3 term are the plaquette action at the lin
 - Program `src/heff2.cpp`: F^2, F Mh F, relaxed action and Tr Mh^2 agree with an independent matrix code (`scripts/test_heff2.py`) for S1080 and 2T to 5-6 digits; no drift; heatbath and plain Metropolis agree (.05-.1 % errors).
 
 ## Runs: stage47/, p57_desk.jobs (first look, 8^4, hot starts)
+
+## Results (12-31)
+b_eq = equivalent plain SU(3) coupling from chi(2,2) / chi(2,3), 8^4 (`scripts/heff_beq.py stage47/a_*.out`; p57, p64, p67):
+relaxed: b_eq = beta within about .1 for kappa 2-5 (kappa 2: 5.61/5.64 at 5.6, 6.22/6.27 at 6.2); kappa 1.75: 5.54/5.69 at 5.6, 5.76/6.40 at 6.1; kappa 1-1.5: no scaling.
+strict: kappa 4: 5.28/5.28, 5.73/5.73, 6.21/6.18 at beta 5.2, 5.6, 6.0; kappa 3: 6.61/6.50 at 6.1; kappa 2.5: 6.05/6.10 at 5.6; kappa 2: no scaling (5.87/6.93 at 5.6).
+
+Freezing line from free energies (`scripts/heff2_line.py stage47`; 4^4 p59, p60; 6^4 p63):
+| kappa | first order | strict | relaxed | Higgs theory |
+|---|---|---|---|---|
+| 8 | 4.541 | 4.598 | 4.595 | 4.669 |
+| 6 | 4.756 | 4.863 | 4.857 | 5.157 |
+| 5 | 4.956 | 5.141 | 5.122 | 5.769 |
+| 4.5 | 5.109 | 5.372 | 5.342 | 6.344 |
+| 4 | 5.334 | 5.822 | 5.697 | 7.196 |
+| 3.5 | 5.777 | 7.07 | 6.420 | 8.536 |
+| 3.2 | - | none up to 8.5 | 7.116 | - |
+| 3 | - | none up to 8 (4^4) | 7.744 | - |
+4^4 and 6^4 agree within .06. Check on the first-order line: 4^4 4.541, 4.953, 5.340 (kappa 8, 5, 4); 6^4 5.349 (kappa 4), 5.880 (kappa 3.5; known 5.777): allow .1 at kappa <= 3.5. (HE_LAM does nothing for HE_ORD = 1; the first check runs were invalid and were redone with HE_B1, HE_B2, p62.)
+
+Ordered states (`scripts/heff2_cool.py`, p61: slow cooling and starts from the first-order crystal, 4^4): the action of the best ordered state found is below that of the frozen vacuum for beta above roughly 5.8 (kappa 2), 7.6 (2.5), 8.7 (3), 9.2 (3.5) in the relaxed form; first order: 2.77 (kappa - .593). Strict: the first-order crystal is metastable down to kappa 2.5, beta 6.5, but its free energy is 3.4-5.4 per site above the disordered phase for kappa 2-3.5, beta 5.5-7 (p65). Not a problem in the scaling region; other crystals than those found are not excluded.
+
+**Scaling region (b_eq >= 5.7 below the freezing line): first order kappa 2.0-3.7; relaxed 2.0 (1.75 fails) to 4.0; strict 2.5 to 4.2; full Higgs theory up to about 5.0.** At fixed kappa the line lies higher (kappa 3.5: 5.78 -> 6.42), i.e. finer lattices. The relaxed form is the better one: b_eq = beta, larger range at small kappa.

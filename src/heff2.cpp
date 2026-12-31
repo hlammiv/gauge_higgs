@@ -124,11 +124,11 @@ template <int N> int simulate(const char* name, const std::vector<Cmat<N>>& gens
   auto total = [&](double a, double x, Q2 q) { const double n = 6.*V - a;   // n = sum of X_p
     return ord == 1 ? b1*a - b2*x : -(d1 + 4*beta*r1*eps)*n - d2*x - d3*q.d + (ord == 2 ? beta*a - beta*beta*vv/2*x + d4*q.t : beta*q.t + beta*beta*vv/2*x); };
   const double sA = ord == 1 ? b1 : d1 + 4*beta*r1*eps + (ord == 2 ? beta : 0), sX = ord == 1 ? -b2 : -d2 + (ord == 2 ? -1 : 1)*beta*beta*vv/2, sT = ord == 2 ? d4 : beta, sD = -d3;   // S = sA A + sX X + sT t + sD d + const
-  const double bp = std::getenv("HE_BP") ? atof(std::getenv("HE_BP")) : b1; std::vector<int> st4(6*V, 0), st5(4*V, -1); int stamp = 0;
+  const double fs = std::getenv("HE_LAM") ? atof(std::getenv("HE_LAM")) : 1;   // HE_LAM: the whole action times this factor (HE_ORD > 1); dF/dlam = <S>
+  const double bp = std::getenv("HE_BP") ? atof(std::getenv("HE_BP")) : (ord > 1 ? fs : 1)*b1; Stats sS; std::vector<int> st4(6*V, 0), st5(4*V, -1); int stamp = 0;
   double A, X; full(F, A, X); Q2 Q = full2();
   if (const char* w = std::getenv("HE_DUMP")) { FILE* f = std::fopen(w, "wb"); std::array<int, 4> x; std::vector<float> o(4*V*2*N*N); for (std::int64_t s = 0; s < V; ++s) { lat.coords(s, x); std::int64_t y = 0; for (int i = 3; i >= 0; --i) y = y*L + x[i]; for (int m = 0; m < 4; ++m) for (int k = 0; k < 2*N*N; ++k) o[(4*y+m)*2*N*N+k] = G.el[U[4*s+m]][k]; } std::fwrite(o.data(), 4, o.size(), f); std::fclose(f); }
   if (std::getenv("HE_CHECK")) { std::printf("CHECK A %.8f X %.8f tree %.8f TrM2 %.8f S-S0 %.8f d1 %.8g d2 %.8g d3 %.8g d4 %.8g\n", A, X, Q.t, Q.d, total(A, X, Q) - beta*(ord == 1 ? 0 : A) , d1, d2, d3, d4); } long na = 0, nt = 0; const int n0 = G.n0, P0 = G.np0; std::vector<float> re(P0), im(P0), w(N*P0);
-  const double fs = 1;
   auto sweep = [&] {
     for (std::int64_t s = 0; s < V; ++s) for (int m = 0; m < 4; ++m) {
       const std::int64_t l = 4*s+m; Pl p[6]; int pos[6], np = 0;
@@ -164,7 +164,7 @@ template <int N> int simulate(const char* name, const std::vector<Cmat<N>>& gens
         for (int c = 0; c < nc; ++c) { const std::int64_t x = cl[c]/4; const int m2 = int(cl[c]%4); for (int n = 0; n < 4; ++n) if (n != m2) { const int k = m2 < n ? pix[m2][n] : pix[n][m2]; for (std::int64_t P : {6*x+k, 6*lat.neighbor_bwd(x, n)+k}) if (st4[P] != stamp) { st4[P] = stamp; const Pl w = plink(P);
               const std::array<MT, 3>* y[4]; for (int j = 0; j < 4; ++j) y[j] = st5[w.l[j]] >= 0 ? &ns2[st5[w.l[j]]] : &Sm[w.l[j]]; nv[npq] = pval(*y[0], *y[1], *y[2], *y[3]); dq.t += nv[npq] - pv[P]; cp[npq++] = P; } } }
         for (int c = 0; c < nc; ++c) st5[cl[c]] = -1; }
-      const double e = ord == 1 ? b2*dX - (b1 - (met ? 0 : bp))*dA : -(sA - (met ? 0 : bp))*dA - fs*(sX*dX + sT*dq.t + sD*dq.d); if (e < 0 && R() >= std::exp(e)) continue;
+      const double e = ord == 1 ? b2*dX - (b1 - (met ? 0 : bp))*dA : -(fs*sA - (met ? 0 : bp))*dA - fs*(sX*dX + sT*dq.t + sD*dq.d); if (e < 0 && R() >= std::exp(e)) continue;
       for (int c = 0; c < nc; ++c) { H[cl[c]] = nh[c]; Sm[cl[c]] = ns2[c]; } for (int i = 0; i < npq; ++i) pv[cp[i]] = nv[i]; Q.t += dq.t; Q.d += dq.d;
       ++na; U[l] = h; A += dA; X += dX; for (int k = 0; k < dG; ++k) F[l][k] += self[k];
       for (int i = 0; i < 6; ++i) for (int j = 0; j < 4; ++j) if (j != pos[i]) for (int k = 0; k < dG; ++k) F[p[i].l[j]][k] += df[i][j][k]; } };
@@ -188,7 +188,7 @@ template <int N> int simulate(const char* name, const std::vector<Cmat<N>>& gens
   double f0 = 1, f1 = 1; if (ord > 1 && std::getenv("HE_RAMP")) { std::fprintf(stderr, "no HE_RAMP with HE_ORD\n"); return 1; } if (const char* r = std::getenv("HE_RAMP")) if (std::sscanf(r, "%lf:%lf", &f0, &f1) != 2 || f0 <= 0 || f1 <= 0) { std::fprintf(stderr, "HE_RAMP=f0:f1\n"); return 1; }
   const auto t0 = std::chrono::steady_clock::now(); for (int t = 0; t < th; ++t) { const double f = f0*std::pow(f1/f0, (t+1.)/th); b1 = B1*f; b2 = B2*f; sweep(); if (t % 50 == 49) refresh(); } na = nt = 0; b1 = B1*f1; b2 = B2*f1;
   Stats sa, sx, sb, se, sp;
-  for (int t = 0; t < ms; ++t) { sweep(); if (t % 50 == 49) refresh(); const double a = A/V, x = X/V; sa.add(a); sx.add(x); a2 += a*a; x2 += x*x; if (ns && t % ns == 0) stag(); if (nts) { ta += a/nts; tx += x/nts; if (t % nts == nts-1) { std::printf("TS %d %.4f %.4f\n", t+1, ta, tx); ta = tx = 0; } } sb.add((1-c0*eps)*a - 2*beta*g0*eps*x); se.add(-beta*c0*a - beta*beta*g0*x); if (t % 5 == 0) sp.add(poly()); if (nl && t % nl == 0) loops(int(10L*t/ms)); }
+  for (int t = 0; t < ms; ++t) { sweep(); if (t % 50 == 49) refresh(); const double a = A/V, x = X/V; sa.add(a); sx.add(x); sS.add(total(A, X, Q)/V); a2 += a*a; x2 += x*x; if (ns && t % ns == 0) stag(); if (nts) { ta += a/nts; tx += x/nts; if (t % nts == nts-1) { std::printf("TS %d %.4f %.4f\n", t+1, ta, tx); ta = tx = 0; } } sb.add((1-c0*eps)*a - 2*beta*g0*eps*x); se.add(-beta*c0*a - beta*beta*g0*x); if (t % 5 == 0) sp.add(poly()); if (nl && t % nl == 0) loops(int(10L*t/ms)); }
   const double sec = std::chrono::duration<double>(std::chrono::steady_clock::now()-t0).count();
   if (std::getenv("HE_STRUCT")) {                                 // last configuration: mean 1 - Re Tr P/N per plane, histogram of Tr P, plane energy per time slice in each direction, |F|^2 per link direction
     std::vector<std::pair<Complex, long>> hg; double pl[6]{}, fd[4]{}; std::vector<double> sl(4*L); std::array<int, 4> x; int ip = 0;
@@ -202,6 +202,7 @@ template <int N> int simulate(const char* name, const std::vector<Cmat<N>>& gens
     const int hd[2] = {L, G.n}; FILE* f = std::fopen(sv, "wb"); if (!f || std::fwrite(hd, sizeof(int), 2, f) != 2 || std::fwrite(c.data(), sizeof(Id), c.size(), f) != c.size() || std::fclose(f)) { std::fprintf(stderr, "could not write %s\n", sv); return 1; } }
   std::printf("# heff group=%s L=%d kappa=%g beta=%.8g start=%s therm=%d meas=%d seed=%s b1=%.10g b2=%.10g update=%s\n", name, L, kap, beta, v[5], th, ms, v[8], b1, b2, met ? "metropolis" : "heatbath");
   std::printf("# ORD %d alpha %g parts per site: A %.5f X %.5f tree %.5f TrM2 %.5f S %.5f\n", ord, al, A/V, X/V, Q.t/V, Q.d/V, total(A, X, Q)/V);
+  std::printf("ACTION %.8g %.8f %.8f %.1f\n", fs, sS.mean(), sS.tau_error(), sS.tau_int());
   std::printf("# a err tau | x err | dSdbeta err | dSdeps err | poly err | acceptance drift ms/sweep\n");
   std::printf("%.6f %.6f %.1f  %.6f %.6f  %.6f %.6f  %.6f %.6f  %.5f %.5f  %.3f %.1e %.2f\n", sa.mean(), sa.tau_error(), sa.tau_int(), sx.mean(), sx.tau_error(), sb.mean(), sb.tau_error(), se.mean(), se.tau_error(), sp.mean(), sp.tau_error(), double(na)/nt, drift, 1e3*sec/(th+ms));
   if (nl) for (int b = 0; b < 10; ++b) { std::printf("LOOP %d", b); for (int r = 0; r < 3; ++r) for (int q = 0; q < 3; ++q) std::printf(" %.8f", wb[b][r][q]/std::max(1, wn[b])); std::printf("\n"); }
