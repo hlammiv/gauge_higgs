@@ -1,7 +1,7 @@
 // Vacuum alignment: for each crystal-like subgroup H, build the H-singlet VEV, find
 // stable multi-invariant couplings f_c that lock the gauge group to H, and report the
 // spectrum. Validates: VEV is H-invariant; a stable minimum exists with exactly
-// dim(SU(N))=N^2-1 Goldstone (zero) modes and positive massive modes (draft Obs 2).
+// dim(SU(N))=N^2-1 Goldstone (zero) modes and positive massive modes.
 // Run with arg "all" to also do the heavier SU(3) reps (Sigma 216/648/1080).
 #include "check.hpp"
 #include "action/vacuum_alignment.hpp"

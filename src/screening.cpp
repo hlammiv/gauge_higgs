@@ -11,7 +11,7 @@
 // to a roughly area-independent (perimeter-law) value; H-charged reps -> the loop
 // keeps falling with area. (In 4D the discrete theory is deconfined, hence D=3.)
 //
-//   2T branching of the low SU(2) probe spins (draft Tab. su2subduction):
+//   2T branching of the low SU(2) probe spins:
 //     j'=1/2 {1} d2 : half-integer, FAITHFUL  -> NO 2T-singlet  (H-charged)
 //     j'=1   {2} d3 : adjoint -> T (one 3-dim 2T irrep)  -> NO singlet (Goldstones)
 //     j'=3/2 {3} d4 : half-integer            -> NO 2T-singlet  (H-charged)
