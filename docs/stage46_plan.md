@@ -104,3 +104,12 @@ One 2T run (r = 1000, beta = 2.4, cold, seed 1) melted late and is excluded (pla
 The potential of Sigma(360x3) is V + .2 (1 - Re I3) (stage 8), both multiplied by r kappa. orbit_pot_su3 printed only V, and pot_check.py used V alone for the shift of the freezing line: the Sigma(360x3) line numbers in the table above (+4.4, +2.2, +.73 %) are NOT valid. The runs themselves and all plaquettes are right; 2T has one term and is not affected.
 New runs (stage46/w_*, program prints the full potential with 9 digits): line at beta = 8.536, r = 500, 1000, 3000, 6000, hot and cold, 2 seeds, 7500 sweeps; scaling point beta = 6.0: r = 3000, 6000 and the locked model with 3 more seeds, hot and cold. Rules unchanged: 1/r with chi2/dof < 2; at the largest r within 2 sigma of zero or below .5 % of beta.
 Stage 8 (kappa >= 8) used the same V alone: control at kappa = 12 with the full potential, r and beta as in stage 8.
+
+### Corrected result, Sigma(360x3) (12-31, scripts/pot_check2.py -> stage46/pot_check2.txt)
+| | shift of beta |
+|---|---|
+| line, kappa = 3.5 | +5.6, +2.8, +.94, +.47(1) % at r = 500, 1000, 3000, 6000; r^2 dPot constant, chi2 1.3/3 |
+| line, kappa = 12 | +1.05, +.53, +.26 % at r = 50, 100, 200; chi2 .1/2 |
+| scaling point, kappa = 3.5 | -.03 to -.05 %; r = 6000: -.0015(12); line in 1/r chi2 11.2/5 with the old single pair of locked runs |
+
+Line: PASSED (1/r, and .47 % < .5 % at the largest r). Scaling point: the size passes, chi2/dof 2.2 is still above 2. Open: 6 more locked runs (w_*_lock_*), which wait behind the 2T glueball runs.

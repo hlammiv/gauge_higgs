@@ -10,5 +10,5 @@ for k in (12, 20, 40):
     for n in (1, 2, 3):   # int_r^inf dV dr' = int_0^{1/r} y du
         P = np.arange(n); M = (u[ok, None]**P)/e[ok, None]; C = np.linalg.inv(M.T@M); h = C@M.T@(y[ok]/e[ok]); c2 = ((M@h-y[ok]/e[ok])**2).sum()/max(1, ok.sum()-n)
         out = []
-        for rr in R: v = (1/rr)**(P+1.)/(P+1); out.append(f"r={rr}: {k*(v@h)/D:+.5f}({k*np.sqrt(v@C@v)/D:.5f})")
+        for rr in R: v = (1/rr)**(P+1.)/(P+1); out.append(f"r={rr}: {-k*(v@h)/D:+.5f}({k*np.sqrt(v@C@v)/D:.5f})")
         print(f"   {n} terms chi2/dof {c2:.1f}  beta_c(r)-beta_c(locked):", " ".join(out))
